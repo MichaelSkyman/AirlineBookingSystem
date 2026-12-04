@@ -1,0 +1,220 @@
+﻿-- 01_schema.sql: 10 bảng, ràng buộc, 8 chỉ mục và dữ liệu mặc định (HANGVE, THAMSO).
+-- Nguồn: mục 8 tài liệu "Thiết kế kiến trúc, dữ liệu". Chạy trên CSDL mới, còn trống.
+-- Chỉ mục có điều kiện UX_VE_MaPhieuDat bắt buộc các thiết lập SET dưới đây (sqlcmd mặc định tắt QUOTED_IDENTIFIER).
+SET ANSI_NULLS, ANSI_PADDING, ANSI_WARNINGS, ARITHABORT, CONCAT_NULL_YIELDS_NULL, QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+-- ===== Bắt đầu giao dịch =====
+-- SE104 | SQL Server | Khởi tạo trên CSDL mới, trống.
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+-- ===== SANBAY =====
+CREATE TABLE SANBAY (
+ MaSanBay     VARCHAR(10)       NOT NULL,
+ TenSanBay NVARCHAR(100) NOT NULL,
+ ThanhPho     NVARCHAR(100) NOT NULL,
+ TrangThai BIT            NOT NULL CONSTRAINT DF_SANBAY_TrangThai DEFAULT (1),
+     CONSTRAINT PK_SANBAY PRIMARY KEY (MaSanBay),
+     CONSTRAINT UQ_SANBAY_TenSanBay UNIQUE (TenSanBay),
+     CONSTRAINT CK_SANBAY_Ten CHECK (LEN(LTRIM(RTRIM(TenSanBay))) > 0),
+     CONSTRAINT CK_SANBAY_ThanhPho CHECK (LEN(LTRIM(RTRIM(ThanhPho))) > 0),
+     CONSTRAINT CK_SANBAY_MaSanBay CHECK (
+          LEN(MaSanBay) BETWEEN 3 AND 10
+          AND MaSanBay COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^A-Z0-9]%'
+     )
+);
+
+-- ===== CHUYENBAY =====
+CREATE TABLE CHUYENBAY (
+     MaChuyenBay      VARCHAR(10)     NOT NULL,
+     MaSanBayDi       VARCHAR(10)    NOT NULL,
+     MaSanBayDen       VARCHAR(10)    NOT NULL,
+     NgayGioKhoiHanh DATETIME2(0)      NOT NULL,
+     ThoiGianBay     INT       NOT NULL,
+     DonGia        DECIMAL(18,0) NOT NULL,
+     DaXoa BIT NOT NULL CONSTRAINT DF_CHUYENBAY_DaXoa DEFAULT (0),
+     CONSTRAINT PK_CHUYENBAY PRIMARY KEY (MaChuyenBay),
+  CONSTRAINT FK_CHUYENBAY_SanBayDi FOREIGN KEY (MaSanBayDi) REFERENCES
+SANBAY(MaSanBay),
+  CONSTRAINT FK_CHUYENBAY_SanBayDen FOREIGN KEY (MaSanBayDen) REFERENCES
+SANBAY(MaSanBay),
+     CONSTRAINT CK_CHUYENBAY_MaChuyenBay CHECK (
+          LEN(MaChuyenBay) BETWEEN 3 AND 10
+          AND MaChuyenBay COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^A-Z0-9]%'
+     ),
+     CONSTRAINT CK_CHUYENBAY_SanBayKhacNhau CHECK (MaSanBayDi <> MaSanBayDen),
+     CONSTRAINT CK_CHUYENBAY_ThoiGianBay CHECK (ThoiGianBay > 0),
+     CONSTRAINT CK_CHUYENBAY_DonGia CHECK (DonGia > 0)
+);
+
+-- ===== CT_SANBAYTRUNGGIAN =====
+CREATE TABLE CT_SANBAYTRUNGGIAN (
+     MaChuyenBay      VARCHAR(10)     NOT NULL,
+     MaSanBay        VARCHAR(10)     NOT NULL,
+     ThuTuDung       TINYINT     NOT NULL,
+     ThoiGianDung     INT      NOT NULL,
+     GhiChu        NVARCHAR(255) NULL,
+     CONSTRAINT PK_CT_SBTG PRIMARY KEY (MaChuyenBay, MaSanBay),
+  CONSTRAINT FK_CT_SBTG_ChuyenBay FOREIGN KEY (MaChuyenBay) REFERENCES
+CHUYENBAY(MaChuyenBay),
+     CONSTRAINT FK_CT_SBTG_SanBay FOREIGN KEY (MaSanBay) REFERENCES SANBAY(MaSanBay),
+     CONSTRAINT UQ_CT_SBTG_ThuTuDung UNIQUE (MaChuyenBay, ThuTuDung),
+     CONSTRAINT CK_CT_SBTG_ThuTuDung CHECK (ThuTuDung >= 1),
+     CONSTRAINT CK_CT_SBTG_ThoiGianDung CHECK (ThoiGianDung > 0)
+);
+
+-- ===== HANGVE =====
+CREATE TABLE HANGVE (
+     MaHangVe    VARCHAR(10)    NOT NULL,
+     TenHangVe NVARCHAR(50)       NOT NULL,
+     TiLeDonGia DECIMAL(5,2)   NOT NULL,
+     TrangThai BIT      NOT NULL CONSTRAINT DF_HANGVE_TrangThai DEFAULT (1),
+     CONSTRAINT PK_HANGVE PRIMARY KEY (MaHangVe),
+     CONSTRAINT UQ_HANGVE_TenHangVe UNIQUE (TenHangVe),
+     CONSTRAINT CK_HANGVE_MaHangVe CHECK (DATALENGTH(MaHangVe) BETWEEN 2 AND 10
+       AND MaHangVe COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^A-Z0-9]%'
+       AND DATALENGTH(MaHangVe) = LEN(MaHangVe)),
+     CONSTRAINT CK_HANGVE_Ten CHECK (LEN(LTRIM(RTRIM(TenHangVe))) > 0),
+     CONSTRAINT CK_HANGVE_TiLeDonGia CHECK (TiLeDonGia > 0)
+);
+
+-- ===== CT_HANGVE_CHUYENBAY =====
+CREATE TABLE CT_HANGVE_CHUYENBAY (
+     MaChuyenBay VARCHAR(10) NOT NULL,
+     MaHangVe    VARCHAR(10) NOT NULL,
+     SoGhe      INT   NOT NULL,
+     CONSTRAINT PK_CT_HVCB PRIMARY KEY (MaChuyenBay, MaHangVe),
+  CONSTRAINT FK_CT_HVCB_ChuyenBay FOREIGN KEY (MaChuyenBay) REFERENCES
+CHUYENBAY(MaChuyenBay),
+     CONSTRAINT FK_CT_HVCB_HangVe FOREIGN KEY (MaHangVe) REFERENCES HANGVE(MaHangVe),
+     CONSTRAINT CK_CT_HVCB_SoGhe CHECK (SoGhe >= 0)
+);
+
+-- ===== NGUOIDUNG =====
+CREATE TABLE NGUOIDUNG (
+    MaNguoiDung INT IDENTITY(1,1) NOT NULL,
+    TenDangNhap VARCHAR(50)      NOT NULL,
+    MatKhauBam VARCHAR(255)       NOT NULL,
+    HoTen     NVARCHAR(100) NOT NULL,
+    VaiTro    NVARCHAR(30)    NOT NULL,
+    TrangThai BIT       NOT NULL CONSTRAINT DF_NGUOIDUNG_TrangThai DEFAULT (1),
+    CONSTRAINT PK_NGUOIDUNG PRIMARY KEY (MaNguoiDung),
+    CONSTRAINT UQ_NGUOIDUNG_TenDangNhap UNIQUE (TenDangNhap),
+    CONSTRAINT CK_NGUOIDUNG_TenDangNhap CHECK (LEN(LTRIM(RTRIM(TenDangNhap))) > 0 AND
+ TenDangNhap NOT LIKE '% %'),
+    CONSTRAINT CK_NGUOIDUNG_VaiTro CHECK (
+      VaiTro IN (N'NhanVienBanVe', N'NhanVienDieuHanh', N'QuanLy', N'QuanTriHeThong')
+    )
+ );
+
+-- ===== PHIEUDATCHO =====
+CREATE TABLE PHIEUDATCHO (
+    MaPhieuDat VARCHAR(15) NOT NULL,
+    MaChuyenBay VARCHAR(10) NOT NULL,
+    MaHangVe      VARCHAR(10) NOT NULL,
+    HoTenHanhKhach NVARCHAR(100) NOT NULL,
+    CMND        VARCHAR(12) NOT NULL,
+    DienThoai    VARCHAR(10) NOT NULL,
+    GiaTien     DECIMAL(18,0) NOT NULL,
+    NgayDat     DATETIME2(0) NOT NULL CONSTRAINT DF_PHIEUDATCHO_NgayDat DEFAULT (GETDATE()),
+    TrangThai    TINYINT    NOT NULL CONSTRAINT DF_PHIEUDATCHO_TrangThai DEFAULT (1),
+    MaNguoiDung INT         NOT NULL,
+   CONSTRAINT PK_PHIEUDATCHO PRIMARY KEY (MaPhieuDat),
+   CONSTRAINT FK_PHIEUDATCHO_CT_HANGVE FOREIGN KEY (MaChuyenBay, MaHangVe)
+     REFERENCES CT_HANGVE_CHUYENBAY(MaChuyenBay, MaHangVe),
+   CONSTRAINT FK_PHIEUDATCHO_NGUOIDUNG FOREIGN KEY (MaNguoiDung)
+     REFERENCES NGUOIDUNG(MaNguoiDung),
+   -- Ràng buộc nghiệp vụ theo BR-2.3 và BR-3.3
+   CONSTRAINT CK_PHIEUDATCHO_MaPhieuDat CHECK (
+      MaPhieuDat LIKE 'PD[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'
+   ),
+   CONSTRAINT CK_PHIEUDATCHO_HoTen CHECK (LEN(LTRIM(RTRIM(HoTenHanhKhach))) > 0),
+   CONSTRAINT CK_PHIEUDATCHO_CMND CHECK (LEN(CMND) IN (9, 12) AND CMND NOT LIKE '%[^0-9]%'),
+  CONSTRAINT CK_PHIEUDATCHO_DienThoai CHECK (
+     DienThoai LIKE '0[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'
+  ),
+  CONSTRAINT CK_PHIEUDATCHO_GiaTien CHECK (GiaTien > 0),
+  CONSTRAINT CK_PHIEUDATCHO_TrangThai CHECK (TrangThai IN (1, 2, 3))
+);
+
+-- ===== VE =====
+CREATE TABLE VE (
+   MaVe        VARCHAR(15) NOT NULL,
+   MaChuyenBay VARCHAR(10) NOT NULL,
+   MaHangVe       VARCHAR(10) NOT NULL,
+   MaPhieuDat VARCHAR(15) NULL,
+   HoTenHanhKhach NVARCHAR(100) NOT NULL,
+   CMND         VARCHAR(12) NOT NULL,
+   DienThoai     VARCHAR(10) NOT NULL,
+   GiaTien     DECIMAL(18,0) NOT NULL,
+   NgayBan       DATETIME2(0) NOT NULL CONSTRAINT DF_VE_NgayBan DEFAULT (GETDATE()),
+   MaNguoiDung INT          NOT NULL,
+  CONSTRAINT PK_VE PRIMARY KEY (MaVe),
+  CONSTRAINT FK_VE_CT_HANGVE FOREIGN KEY (MaChuyenBay, MaHangVe)
+    REFERENCES CT_HANGVE_CHUYENBAY(MaChuyenBay, MaHangVe),
+  CONSTRAINT FK_VE_PHIEUDATCHO FOREIGN KEY (MaPhieuDat)
+    REFERENCES PHIEUDATCHO(MaPhieuDat),
+  CONSTRAINT FK_VE_NGUOIDUNG FOREIGN KEY (MaNguoiDung)
+    REFERENCES NGUOIDUNG(MaNguoiDung),
+  -- Ràng buộc nghiệp vụ theo BR-2.3 và BR-2.6
+  CONSTRAINT CK_VE_MaVe CHECK (
+     MaVe LIKE 'VE[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'
+  ),
+  CONSTRAINT CK_VE_HoTen CHECK (LEN(LTRIM(RTRIM(HoTenHanhKhach))) > 0),
+  CONSTRAINT CK_VE_CMND CHECK (LEN(CMND) IN (9, 12) AND CMND NOT LIKE '%[^0-9]%'),
+  CONSTRAINT CK_VE_DienThoai CHECK (
+     DienThoai LIKE '0[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'
+  ),
+  CONSTRAINT CK_VE_GiaTien CHECK (GiaTien > 0)
+);
+
+-- ===== THAMSO =====
+CREATE TABLE THAMSO (
+   TenThamSo VARCHAR(50) NOT NULL,
+   GiaTri INT       NOT NULL,
+   MoTa     NVARCHAR(255) NULL,
+   RowVersion ROWVERSION NOT NULL,
+  CONSTRAINT PK_THAMSO PRIMARY KEY (TenThamSo),
+   CONSTRAINT CK_THAMSO_GiaTri CHECK (GiaTri >= 0)
+);
+
+-- ===== NHATKY =====
+CREATE TABLE NHATKY (
+   MaNhatKy BIGINT IDENTITY(1,1) NOT NULL,
+   MaNguoiDung INT            NULL,
+   ThoiDiem DATETIME2(0)        NOT NULL CONSTRAINT DF_NHATKY_ThoiDiem DEFAULT (GETDATE()),
+   HanhDong NVARCHAR(100)          NOT NULL,
+   DoiTuong NVARCHAR(100)         NOT NULL,
+   GiaTriCu NVARCHAR(MAX)         NULL,
+   GiaTriMoi NVARCHAR(MAX)         NULL,
+ CONSTRAINT PK_NHATKY PRIMARY KEY (MaNhatKy),
+ CONSTRAINT FK_NHATKY_NGUOIDUNG FOREIGN KEY (MaNguoiDung)
+   REFERENCES NGUOIDUNG(MaNguoiDung)
+);
+
+-- ===== Chỉ mục =====
+CREATE UNIQUE INDEX UX_VE_MaPhieuDat ON VE(MaPhieuDat) WHERE MaPhieuDat IS NOT NULL;
+CREATE INDEX IX_CHUYENBAY_TraCuu ON CHUYENBAY(MaSanBayDi, MaSanBayDen, NgayGioKhoiHanh) INCLUDE(ThoiGianBay, DonGia, DaXoa);
+CREATE INDEX IX_CHUYENBAY_KhoiHanh ON CHUYENBAY(NgayGioKhoiHanh) INCLUDE(MaSanBayDi, MaSanBayDen, DonGia);
+CREATE INDEX IX_VE_ChuyenBay_HangVe ON VE(MaChuyenBay, MaHangVe) INCLUDE(GiaTien);
+CREATE INDEX IX_PHIEUDATCHO_ChuyenBay_HangVe_TrangThai ON PHIEUDATCHO(MaChuyenBay, MaHangVe, TrangThai);
+CREATE INDEX IX_PHIEUDATCHO_TrangThai_ChuyenBay ON PHIEUDATCHO(TrangThai, MaChuyenBay);
+CREATE INDEX IX_PHIEUDATCHO_TimKiem_CMND_SDT ON PHIEUDATCHO(CMND, DienThoai);
+CREATE INDEX IX_NHATKY_ThoiDiem ON NHATKY(ThoiDiem DESC);
+
+-- ===== Dữ liệu mặc định =====
+INSERT INTO HANGVE(MaHangVe, TenHangVe, TiLeDonGia, TrangThai) VALUES
+('HV1', N'Hạng 1',105,1), ('HV2',N'Hạng 2',100,1);
+INSERT INTO THAMSO(TenThamSo, GiaTri) VALUES
+('SoSanBayToiDa', 10),
+('ThoiGianBayToiThieu', 30),
+('SoSanBayTrungGianToiDa', 2),
+('ThoiGianDungToiThieu', 10),
+('ThoiGianDungToiDa', 20),
+('SoNgayDatVeTruocToiThieu', 1),
+('SoNgayHuyPhieuTruocKhoiHanh', 0),
+('RateLimitTaiKhoanMoiPhut', 20),
+('RateLimitIPMoiPhut', 60);
+COMMIT TRANSACTION;
+GO
