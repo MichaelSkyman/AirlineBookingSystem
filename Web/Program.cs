@@ -2,6 +2,8 @@ using AirlineBooking.BLL;
 using AirlineBooking.BLL.HeThong;
 using AirlineBooking.DAL;
 using AirlineBooking.Web.BaoMat;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +23,10 @@ builder.Services.AddDal(chuoiKetNoi).AddBll();
 
 builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IAuthContext, AuthContextHttp>();
+
+// Development chạy được qua http; môi trường khác chỉ gửi cookie qua HTTPS (SE-4).
+var cookieBaoMat = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(o =>
@@ -29,24 +35,50 @@ builder.Services.AddSession(o =>
     o.Cookie.HttpOnly = true;
     o.Cookie.IsEssential = true;
     o.Cookie.SameSite = SameSiteMode.Lax;
-    o.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-        ? CookieSecurePolicy.SameAsRequest
-        : CookieSecurePolicy.Always;
+    o.Cookie.SecurePolicy = cookieBaoMat;
 });
+builder.Services.AddAntiforgery(o => o.Cookie.SecurePolicy = cookieBaoMat);
 
-if (!builder.Environment.IsDevelopment())
-{
-    throw new InvalidOperationException("Chưa có đăng nhập thật; bản này chỉ chạy ở môi trường Development.");
-}
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.LoginPath = "/dang-nhap";
+        o.ReturnUrlParameter = "returnUrl";
+        o.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+        o.SlidingExpiration = true;
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax;
+        o.Cookie.SecurePolicy = cookieBaoMat;
+        o.Events.OnValidatePrincipal = CookieDangNhap.KiemTraPhienAsync;
+        o.Events.OnRedirectToAccessDenied = context => PhanHoiLoi.TuChoiQuyenAsync(context.HttpContext);
+    });
 
-builder.Services.AddScoped<IAuthContext, AuthContextStub>();
+// Mặc định mọi trang phải đăng nhập (SE-1); trang công khai ghi rõ [AllowAnonymous].
+builder.Services.AddAuthorization(o =>
+    o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 var app = builder.Build();
 
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
 app.UseHttpsRedirection();
+app.Use((context, next) =>
+{
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    context.Response.Headers.XFrameOptions = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "same-origin";
+    return next(context);
+});
 app.UseStaticFiles();
 app.UseRouting();
+app.UseMiddleware<XuLyLoiNghiepVuMiddleware>();
 app.UseSession();
+app.UseAuthentication();
+app.UseMiddleware<GioiHanIpMiddleware>();
 app.UseAuthorization();
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");

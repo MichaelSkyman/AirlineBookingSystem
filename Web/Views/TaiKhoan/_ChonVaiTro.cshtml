@@ -1,0 +1,13 @@
+@model string?
+
+<div class="mb-3">
+    <label for="VaiTro" class="form-label">Vai trò</label>
+    <select id="VaiTro" name="VaiTro" class="form-select">
+        <option value="">-- Chọn vai trò --</option>
+        @foreach (var v in VaiTro.TatCa)
+        {
+            <option value="@v" selected="@(v == Model)">@PhanQuyen.TenVaiTro(v)</option>
+        }
+    </select>
+    <span class="text-danger">@(ViewData.ModelState.TryGetValue("VaiTro", out var muc) ? muc.Errors.FirstOrDefault()?.ErrorMessage : null)</span>
+</div>

@@ -1,0 +1,36 @@
+@model TaoTaiKhoanModel
+@{
+    ViewData["Title"] = "Tạo tài khoản";
+}
+
+<h1 class="h3 mb-3">Tạo tài khoản</h1>
+<form asp-action="Tao" method="post" class="col-md-6" autocomplete="off">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="TenDangNhap" class="form-label"></label>
+        <input asp-for="TenDangNhap" class="form-control" maxlength="50" />
+        <span asp-validation-for="TenDangNhap" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="HoTen" class="form-label"></label>
+        <input asp-for="HoTen" class="form-control" />
+        <span asp-validation-for="HoTen" class="text-danger"></span>
+    </div>
+    <partial name="_ChonVaiTro" model="Model.VaiTro" />
+    <div class="mb-3">
+        <label asp-for="MatKhau" class="form-label"></label>
+        <input asp-for="MatKhau" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="MatKhau" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="NhapLai" class="form-label"></label>
+        <input asp-for="NhapLai" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="NhapLai" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

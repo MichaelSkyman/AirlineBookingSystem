@@ -1,5 +1,8 @@
 using AirlineBooking.BLL.BaoMat;
 using AirlineBooking.BLL.HeThong;
+using AirlineBooking.BLL.TaiKhoan;
+using AirlineBooking.BLL.TanSuat;
+using AirlineBooking.BLL.XacThuc;
 using AirlineBooking.Common.ThoiGian;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,9 +16,13 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IDongHo, DongHoVietNam>();
         services.AddSingleton<IMatKhauHasher, BcryptMatKhauHasher>();
+        services.AddSingleton<BoDemDangNhapSai>();
+        services.AddSingleton<BoDemTanSuat>();
 
-        // Phase 1: bản tạm. Phase 2 thay bằng service ghi bảng NHATKY.
-        services.AddScoped<INhatKyService, NhatKyServiceStub>();
+        services.AddScoped<INhatKyService, NhatKyService>();
+        services.AddScoped<IDangNhapService, DangNhapService>();
+        services.AddScoped<ITaiKhoanService, TaiKhoanService>();
+        services.AddScoped<IGioiHanTanSuatService, GioiHanTanSuatService>();
         return services;
     }
 }
