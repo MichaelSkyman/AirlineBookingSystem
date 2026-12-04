@@ -1,0 +1,22 @@
+# SQL Server cho môi trường phát triển (tùy chọn: ai dùng SQL Server Express thì bỏ qua).
+# Chạy:  docker compose --env-file .env up -d      (tạo .env từ .env.example)
+name: airline-booking
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: airline-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Thiếu MSSQL_SA_PASSWORD, xem .env.example}"
+      # GETDATE() phải trả giờ Việt Nam, nếu không các mốc 00:00 sẽ lệch 7 tiếng.
+      TZ: "Asia/Ho_Chi_Minh"
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    restart: unless-stopped
+
+volumes:
+  sqldata:

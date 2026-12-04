@@ -1,0 +1,43 @@
+<svg viewBox="0 0 720 496" width="720" height="496" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="package-diagram-title package-diagram-desc">
+<title id="package-diagram-title">Package Diagram của solution AirlineBooking</title>
+<desc id="package-diagram-desc">Web phụ thuộc BLL, BLL phụ thuộc DAL, cả ba phụ thuộc Common; Tests phụ thuộc BLL; Program.cs của Web đăng ký DAL.</desc>
+<defs>
+<marker id="a" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#40667A"/></marker>
+<marker id="o" markerWidth="11" markerHeight="9" refX="9" refY="4.5" orient="auto"><polyline points="1 0.8, 9 4.5, 1 8.2" fill="none" stroke="#40667A" stroke-width="1.3"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M 392,112 V 168" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#o)"/>
+<path d="M 208,224 H 268" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#o)"/>
+<path d="M 452,224 H 512" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#o)"/>
+<path d="M 128,288 V 392" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#o)"/>
+<path d="M 360,288 V 392" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#o)"/>
+<path d="M 640,288 V 392" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#o)"/>
+<path d="M 176,288 V 330 Q 176,338 184,338 H 352 a 8,8 0 0,1 16,0 H 552 Q 560,338 560,330 V 288" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="2,4" marker-end="url(#o)"/>
+<rect x="206.5" y="349" width="107" height="15" rx="2" fill="#ffffff"/><text x="260" y="360" fill="#40667A" font-size="11" font-weight="400" font-family="Consolas, 'Courier New', ui-monospace, monospace" text-anchor="middle" >«DI» Program.cs</text>
+<rect x="268" y="20" width="88" height="20" rx="2" fill="#ffffff"/><rect x="268" y="20" width="88" height="20" rx="2" fill="#ffffff" stroke="#40667A" stroke-width="1.4"/>
+<rect x="268" y="40" width="184" height="72" rx="2" fill="#ffffff"/><rect x="268" y="40" width="184" height="72" rx="2" fill="#ffffff" stroke="#40667A" stroke-width="1.4"/>
+<text x="360.0" y="68" fill="#1c2b33" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Tests</text>
+<text x="360.0" y="94" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >xUnit · kiểm thử BLL</text>
+<rect x="24" y="148" width="88" height="20" rx="2" fill="#ffffff"/><rect x="24" y="148" width="88" height="20" rx="2" fill="#EFF5F8" stroke="#40667A" stroke-width="1.4"/>
+<rect x="24" y="168" width="184" height="120" rx="2" fill="#ffffff"/><rect x="24" y="168" width="184" height="120" rx="2" fill="#EFF5F8" stroke="#40667A" stroke-width="1.4"/>
+<text x="116.0" y="196" fill="#1c2b33" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Web</text>
+<text x="116.0" y="222" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Controller · View</text>
+<text x="116.0" y="242" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Program.cs</text>
+<text x="116.0" y="262" fill="#40667A" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >ASP.NET Core MVC</text>
+<rect x="268" y="148" width="88" height="20" rx="2" fill="#ffffff"/><rect x="268" y="148" width="88" height="20" rx="2" fill="#EFF5F8" stroke="#40667A" stroke-width="1.4"/>
+<rect x="268" y="168" width="184" height="120" rx="2" fill="#ffffff"/><rect x="268" y="168" width="184" height="120" rx="2" fill="#EFF5F8" stroke="#40667A" stroke-width="1.4"/>
+<text x="360.0" y="196" fill="#1c2b33" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >BLL</text>
+<text x="360.0" y="222" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Service · quy định</text>
+<text x="360.0" y="242" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >BaoMat · HeThong</text>
+<text x="360.0" y="262" fill="#40667A" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >BCrypt.Net-Next</text>
+<rect x="512" y="148" width="88" height="20" rx="2" fill="#ffffff"/><rect x="512" y="148" width="88" height="20" rx="2" fill="#D3E4ED" stroke="#40667A" stroke-width="2"/>
+<rect x="512" y="168" width="184" height="120" rx="2" fill="#ffffff"/><rect x="512" y="168" width="184" height="120" rx="2" fill="#D3E4ED" stroke="#40667A" stroke-width="2"/>
+<text x="604.0" y="196" fill="#1c2b33" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >DAL</text>
+<text x="604.0" y="222" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >DbSession</text>
+<text x="604.0" y="242" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Repository</text>
+<text x="604.0" y="262" fill="#40667A" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Microsoft.Data.SqlClient</text>
+<rect x="24" y="372" width="88" height="20" rx="2" fill="#ffffff"/><rect x="24" y="372" width="88" height="20" rx="2" fill="#EFF5F8" stroke="#40667A" stroke-width="1.4"/>
+<rect x="24" y="392" width="672" height="80" rx="2" fill="#ffffff"/><rect x="24" y="392" width="672" height="80" rx="2" fill="#EFF5F8" stroke="#40667A" stroke-width="1.4"/>
+<text x="360.0" y="420" fill="#1c2b33" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Common</text>
+<text x="360.0" y="446" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >DTO · Enum · Constants · Helper · Loi · ThoiGian · BaoMat</text>
+</svg>

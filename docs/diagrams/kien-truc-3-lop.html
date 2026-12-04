@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiến trúc ba lớp của Airline Booking System</title>
+<style>
+body { margin: 0; padding: 24px; background: #ffffff; font-family: 'Segoe UI', Arial, system-ui, sans-serif; color: #1c2b33; }
+h1 { font-size: 18px; margin: 0 0 16px; }
+.diagram-container { width: 100%; overflow-x: auto; }
+svg { display: block; width: 100%; max-width: 1008px; min-width: 720px; height: auto; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<h1>Kiến trúc ba lớp của Airline Booking System</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 720 636" width="720" height="636" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kien-truc-3-lop-title kien-truc-3-lop-desc">
+<title id="kien-truc-3-lop-title">Kiến trúc ba lớp của Airline Booking System</title>
+<desc id="kien-truc-3-lop-desc">Yêu cầu từ trình duyệt đi qua lớp trình bày, nghiệp vụ, truy cập dữ liệu rồi tới SQL Server; ba lớp dùng chung Common.</desc>
+<defs>
+<marker id="a" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#40667A"/></marker>
+<marker id="o" markerWidth="11" markerHeight="9" refX="9" refY="4.5" orient="auto"><polyline points="1 0.8, 9 4.5, 1 8.2" fill="none" stroke="#40667A" stroke-width="1.3"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M 272,72 V 120" fill="none" stroke="#40667A" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M 272,216 V 264" fill="none" stroke="#40667A" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M 272,360 V 408" fill="none" stroke="#40667A" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M 272,504 V 552" fill="none" stroke="#40667A" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M 520,584 H 432" fill="none" stroke="#40667A" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M 520,168 H 576" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#o)"/>
+<path d="M 520,312 H 576" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#o)"/>
+<path d="M 520,456 H 576" fill="none" stroke="#40667A" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#o)"/>
+<rect x="309.5" y="89" width="41" height="15" rx="2" fill="#ffffff"/><text x="330" y="100" fill="#40667A" font-size="11" font-weight="400" font-family="Consolas, 'Courier New', ui-monospace, monospace" text-anchor="middle" >HTTPS</text>
+<rect x="303.5" y="233" width="81" height="15" rx="2" fill="#ffffff"/><text x="344" y="244" fill="#40667A" font-size="11" font-weight="400" font-family="Consolas, 'Courier New', ui-monospace, monospace" text-anchor="middle" >gọi Service</text>
+<rect x="307.0" y="377" width="100" height="15" rx="2" fill="#ffffff"/><text x="357" y="388" fill="#40667A" font-size="11" font-weight="400" font-family="Consolas, 'Courier New', ui-monospace, monospace" text-anchor="middle" >gọi Repository</text>
+<rect x="307.5" y="521" width="107" height="15" rx="2" fill="#ffffff"/><text x="361" y="532" fill="#40667A" font-size="11" font-weight="400" font-family="Consolas, 'Courier New', ui-monospace, monospace" text-anchor="middle" >SQL tham số hóa</text>
+<rect x="452.0" y="563" width="48" height="15" rx="2" fill="#ffffff"/><text x="476" y="574" fill="#40667A" font-size="11" font-weight="400" font-family="Consolas, 'Courier New', ui-monospace, monospace" text-anchor="middle" >sqlcmd</text>
+<rect x="152" y="24" width="240" height="48" rx="6" fill="#ffffff"/><rect x="152" y="24" width="240" height="48" rx="6" fill="#ffffff" stroke="#40667A" stroke-width="1.4"/>
+<text x="272" y="46" fill="#1c2b33" font-size="14" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Trình duyệt tại quầy</text>
+<text x="272" y="63" fill="#40667A" font-size="11" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >nhân viên, quản lý, quản trị</text>
+<rect x="24" y="120" width="496" height="96" rx="6" fill="#ffffff"/><rect x="24" y="120" width="496" height="96" rx="6" fill="#EFF5F8" stroke="#40667A" stroke-width="1.4"/>
+<text x="40" y="140" fill="#40667A" font-size="11" font-weight="600" font-family="Consolas, 'Courier New', ui-monospace, monospace" text-anchor="start" >LỚP TRÌNH BÀY</text>
+<text x="272" y="163" fill="#1c2b33" font-size="15" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >AirlineBooking.Web</text>
+<text x="272" y="184" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >View · Controller · cookie đăng nhập · Session</text>
+<text x="272" y="202" fill="#40667A" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >phân quyền (403) · giới hạn tần suất (429) · kiểm tra định dạng</text>
+<rect x="24" y="264" width="496" height="96" rx="6" fill="#ffffff"/><rect x="24" y="264" width="496" height="96" rx="6" fill="#EFF5F8" stroke="#40667A" stroke-width="1.4"/>
+<text x="40" y="284" fill="#40667A" font-size="11" font-weight="600" font-family="Consolas, 'Courier New', ui-monospace, monospace" text-anchor="start" >LỚP NGHIỆP VỤ</text>
+<text x="272" y="307" fill="#1c2b33" font-size="15" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >AirlineBooking.BLL</text>
+<text x="272" y="328" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Service · quy định QĐ1–QĐ3 · QĐ6</text>
+<text x="272" y="346" fill="#40667A" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >mở và đóng giao dịch · yêu cầu ghi nhật ký</text>
+<rect x="24" y="408" width="496" height="96" rx="6" fill="#ffffff"/><rect x="24" y="408" width="496" height="96" rx="6" fill="#EFF5F8" stroke="#40667A" stroke-width="1.4"/>
+<text x="40" y="428" fill="#40667A" font-size="11" font-weight="600" font-family="Consolas, 'Courier New', ui-monospace, monospace" text-anchor="start" >LỚP TRUY CẬP DỮ LIỆU</text>
+<text x="272" y="451" fill="#1c2b33" font-size="15" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >AirlineBooking.DAL</text>
+<text x="272" y="472" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Repository · DbSession</text>
+<text x="272" y="490" fill="#40667A" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >ADO.NET (Microsoft.Data.SqlClient), không dùng EF</text>
+<rect x="152" y="552" width="280" height="64" rx="6" fill="#ffffff"/><rect x="152" y="552" width="280" height="64" rx="6" fill="#D3E4ED" stroke="#40667A" stroke-width="2"/>
+<text x="292" y="580" fill="#1c2b33" font-size="15" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >SQL Server</text>
+<text x="292" y="601" fill="#40667A" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >CSDL AirlineBooking · 10 bảng</text>
+<rect x="520" y="552" width="176" height="64" rx="6" fill="#ffffff"/><rect x="520" y="552" width="176" height="64" rx="6" fill="#ffffff" stroke="#40667A" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="608" y="578" fill="#1c2b33" font-size="14" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Tác vụ 00:00</text>
+<text x="608" y="598" fill="#40667A" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Task Scheduler</text>
+<rect x="576" y="120" width="120" height="384" rx="6" fill="#ffffff"/><rect x="576" y="120" width="120" height="384" rx="6" fill="#ffffff" stroke="#40667A" stroke-width="1.4"/>
+<text x="636" y="290" fill="#1c2b33" font-size="15" font-weight="600" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Common</text>
+<text x="636" y="314" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >DTO · Enum</text>
+<text x="636" y="332" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Hằng · Helper</text>
+<text x="636" y="350" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >Lỗi nghiệp vụ</text>
+<text x="636" y="368" fill="#1c2b33" font-size="12" font-weight="400" font-family="'Segoe UI', Arial, system-ui, sans-serif" text-anchor="middle" >IDongHo</text>
+</svg>
+</div>
+</body>
+</html>
