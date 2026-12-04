@@ -1,0 +1,15 @@
+@* Phần của TV1: người đang đăng nhập và nút Đăng xuất. Giữ partial này khi thay _Layout. *@
+@using System.Security.Claims
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="d-flex align-items-center gap-3">
+        @if (User.IsInRole(AirlineBooking.Common.BaoMat.VaiTro.QuanTriHeThong))
+        {
+            <a class="nav-link text-dark" asp-controller="TaiKhoan" asp-action="Index">Tài khoản</a>
+        }
+        <span class="text-muted">@User.FindFirst(ClaimTypes.GivenName)?.Value</span>
+        <form asp-controller="XacThuc" asp-action="DangXuat" method="post" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Đăng xuất</button>
+        </form>
+    </div>
+}

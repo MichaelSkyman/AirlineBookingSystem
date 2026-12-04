@@ -38,3 +38,9 @@ public sealed class QuaTanSuatException(
 {
     public override int MaHttp => 429;
 }
+
+public sealed class KhongTimThayException(string thongBao = "Không tìm thấy dữ liệu yêu cầu.")
+    : NghiepVuException(thongBao)
+{
+    public override int MaHttp => 404;
+}

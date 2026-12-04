@@ -1,0 +1,50 @@
+@model IReadOnlyList<NguoiDung>
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Quản lý tài khoản, phân quyền</h1>
+    <a class="btn btn-primary" asp-action="Tao">Tạo tài khoản</a>
+</div>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var nd in Model)
+    {
+        <tr>
+            <td>@nd.TenDangNhap</td>
+            <td>@nd.HoTen</td>
+            <td>@PhanQuyen.TenVaiTro(nd.VaiTro)</td>
+            <td><span class="badge @(nd.TrangThai ? "bg-success" : "bg-secondary")">@(nd.TrangThai ? "Hoạt động" : "Bị khóa")</span></td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" asp-action="Sua" asp-route-id="@nd.MaNguoiDung">Sửa, phân quyền</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="MatKhau" asp-route-id="@nd.MaNguoiDung">Đặt lại mật khẩu</a>
+                @if (nd.TrangThai)
+                {
+                    <form asp-action="TrangThai" asp-route-id="@nd.MaNguoiDung" method="post" class="d-inline"
+                          data-xac-nhan="Khóa tài khoản @nd.TenDangNhap?">
+                        <input type="hidden" name="hoatDong" value="false" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Khóa</button>
+                    </form>
+                }
+                <form asp-action="TrangThai" asp-route-id="@nd.MaNguoiDung" method="post" class="d-inline"
+                      data-xac-nhan="Mở khóa tài khoản @nd.TenDangNhap?">
+                    <input type="hidden" name="hoatDong" value="true" />
+                    <button type="submit" class="btn btn-sm btn-outline-success">Mở khóa</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('form[data-xac-nhan]').forEach(f =>
+            f.addEventListener('submit', e => { if (!confirm(f.dataset.xacNhan)) e.preventDefault(); }));
+    </script>
+}
