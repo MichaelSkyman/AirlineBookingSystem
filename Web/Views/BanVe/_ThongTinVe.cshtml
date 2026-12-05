@@ -1,0 +1,26 @@
+@using AirlineBooking.Common.TienIch
+@model AirlineBooking.Common.DTOs.VeDto
+
+<dl class="row mb-0">
+    <dt class="col-sm-4">Mã vé</dt>
+    <dd id="ma-ve" class="col-sm-8 fw-semibold">@Model.MaVe</dd>
+    <dt class="col-sm-4">Mã chuyến bay</dt>
+    <dd class="col-sm-8">@Model.MaChuyenBay</dd>
+    <dt class="col-sm-4">Mã hạng vé</dt>
+    <dd class="col-sm-8">@Model.MaHangVe</dd>
+    <dt class="col-sm-4">Hành khách</dt>
+    <dd class="col-sm-8 text-break">@Model.HoTenHanhKhach</dd>
+    <dt class="col-sm-4">CMND/CCCD</dt>
+    <dd class="col-sm-8">@Model.CMND</dd>
+    <dt class="col-sm-4">Điện thoại</dt>
+    <dd class="col-sm-8">@Model.DienThoai</dd>
+    <dt class="col-sm-4">Giá vé</dt>
+    <dd class="col-sm-8 fw-semibold">@DinhDangHelper.TienVnd(Model.GiaTien)</dd>
+    <dt class="col-sm-4">Ngày bán</dt>
+    <dd class="col-sm-8">@DinhDangHelper.NgayGio(Model.NgayBan)</dd>
+    @if (Model.MaPhieuDat is not null)
+    {
+        <dt class="col-sm-4">Mã phiếu đặt chỗ</dt>
+        <dd class="col-sm-8">@Model.MaPhieuDat</dd>
+    }
+</dl>

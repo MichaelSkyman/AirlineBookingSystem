@@ -1,0 +1,27 @@
+@using AirlineBooking.Common.Enums
+@using AirlineBooking.Common.TienIch
+@model AirlineBooking.Common.DTOs.PhieuDatChoDto
+
+<article class="card mb-3 col-lg-8" aria-labelledby="ma-phieu">
+    <div class="card-body">
+        <h2 id="ma-phieu" class="h5">@Model.MaPhieuDat</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Trạng thái</dt>
+            <dd id="trang-thai-phieu" class="col-sm-8">@Model.TrangThai.TenHienThi()</dd>
+            <dt class="col-sm-4">Mã chuyến bay</dt>
+            <dd class="col-sm-8">@Model.MaChuyenBay</dd>
+            <dt class="col-sm-4">Mã hạng vé</dt>
+            <dd class="col-sm-8">@Model.MaHangVe</dd>
+            <dt class="col-sm-4">Hành khách</dt>
+            <dd class="col-sm-8 text-break">@Model.HoTenHanhKhach</dd>
+            <dt class="col-sm-4">CMND/CCCD</dt>
+            <dd class="col-sm-8">@Model.CMND</dd>
+            <dt class="col-sm-4">Điện thoại</dt>
+            <dd class="col-sm-8">@Model.DienThoai</dd>
+            <dt class="col-sm-4">Giá giữ chỗ</dt>
+            <dd class="col-sm-8">@DinhDangHelper.TienVnd(Model.GiaTien)</dd>
+            <dt class="col-sm-4">Ngày đặt</dt>
+            <dd class="col-sm-8">@DinhDangHelper.NgayGio(Model.NgayDat)</dd>
+        </dl>
+    </div>
+</article>

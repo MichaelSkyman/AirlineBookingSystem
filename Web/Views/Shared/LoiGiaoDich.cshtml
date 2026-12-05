@@ -1,0 +1,12 @@
+@{
+    var loiBieuMau = Context.Response.StatusCode == 400;
+    ViewData["Title"] = loiBieuMau ? "Biểu mẫu không hợp lệ" : "Lỗi xử lý giao dịch";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<p role="alert" class="alert alert-danger">
+    @(loiBieuMau
+        ? "Phiên biểu mẫu không hợp lệ hoặc đã hết hạn. Hãy mở lại biểu mẫu và thử lại."
+        : "Hệ thống gặp lỗi khi xử lý. Hãy kiểm tra chứng từ trước khi thử lại.")
+</p>
+<a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>

@@ -1,0 +1,29 @@
+@model GiaoDichFormModel
+@{
+    ViewData["Title"] = "Đặt vé";
+}
+
+<div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Đặt vé</h1>
+    <a asp-action="TraCuuPhieu" class="btn btn-outline-primary">Tra cứu phiếu</a>
+</div>
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <partial name="_ChonChuyenHang" model="Model" />
+    </div>
+    @if (Model.ChuyenHang is not null)
+    {
+        <section class="col-lg-6" aria-labelledby="hanh-khach">
+            <form asp-action="TaoPhieu" method="post" class="card card-body" autocomplete="off">
+                <h2 id="hanh-khach" class="h5 mb-3">Hành khách</h2>
+                <partial name="_NhapHanhKhach" model="Model" />
+                <div><button type="submit" class="btn btn-primary">Tạo phiếu</button></div>
+            </form>
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

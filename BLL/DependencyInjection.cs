@@ -1,4 +1,5 @@
 using AirlineBooking.BLL.BaoMat;
+using AirlineBooking.BLL.GiaoDich;
 using AirlineBooking.BLL.HeThong;
 using AirlineBooking.BLL.TaiKhoan;
 using AirlineBooking.BLL.TanSuat;
@@ -22,6 +23,8 @@ public static class DependencyInjection
         services.AddScoped<INhatKyService, NhatKyService>();
         services.AddScoped<IDangNhapService, DangNhapService>();
         services.AddScoped<ITaiKhoanService, TaiKhoanService>();
+        services.AddScoped<IBanVeService, BanVeService>();
+        services.AddScoped<IDatVeService, DatVeService>();
         services.AddScoped<IGioiHanTanSuatService, GioiHanTanSuatService>();
         return services;
     }
