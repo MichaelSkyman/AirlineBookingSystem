@@ -6,3 +6,5 @@ obj/
 TestResults/
 coverage*/
 appsettings.*.local.json
+
+docs/tasks/
