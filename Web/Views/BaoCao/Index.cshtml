@@ -1,0 +1,150 @@
+@using AirlineBooking.Common.Enums
+@using AirlineBooking.Common.TienIch
+@model BaoCaoViewModel
+@{
+  ViewData["Title"] = "Báo cáo doanh thu (BM5)";
+}
+
+<h1 class="h3 mb-3">Báo cáo doanh thu bán vé</h1>
+
+<form method="get" asp-action="Index" class="card card-body mb-3">
+  <div asp-validation-summary="All" class="text-danger mb-2"></div>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label" for="loai">Loại báo cáo</label>
+      <select id="loai" name="loai" class="form-select">
+        <option value="@LoaiBaoCao.TheoThang" selected="@(Model.Loai == LoaiBaoCao.TheoThang)">
+          BM5.1 - Báo cáo theo tháng
+        </option>
+        <option value="@LoaiBaoCao.TheoNam" selected="@(Model.Loai == LoaiBaoCao.TheoNam)">
+          BM5.2 - Báo cáo theo năm (12 tháng)
+        </option>
+      </select>
+    </div>
+    <div class="col-md-2" id="nhomThang">
+      <label class="form-label" for="thang">Tháng</label>
+      <select id="thang" name="thang" class="form-select">
+        @for (var m = 1; m <= 12; m++)
+        {
+          <option value="@m" selected="@(Model.Thang == m)">Tháng @m</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="nam">Năm</label>
+      <input id="nam" name="nam" type="number" min="2000" max="2100" class="form-control" value="@Model.Nam" />
+    </div>
+    <div class="col-md-5 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Xem báo cáo</button>
+      <a class="btn btn-success"
+         asp-action="XuatExcel"
+         asp-route-loai="@Model.Loai"
+         asp-route-thang="@Model.Thang"
+         asp-route-nam="@Model.Nam">Xuất Excel</a>
+      <a class="btn btn-danger"
+         asp-action="XuatPdf"
+         asp-route-loai="@Model.Loai"
+         asp-route-thang="@Model.Thang"
+         asp-route-nam="@Model.Nam">Xuất PDF</a>
+    </div>
+  </div>
+</form>
+
+@if (Model.BaoCaoThang is { } bcThang)
+{
+  <h2 class="h5 mb-2">Báo cáo doanh thu bán vé tháng @bcThang.Thang.ToString("00")/@bcThang.Nam</h2>
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>STT</th>
+          <th>Chuyến bay</th>
+          <th class="text-end">Số vé</th>
+          <th class="text-end">Doanh thu</th>
+          <th class="text-end">Tỉ lệ</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (bcThang.DanhSach.Count == 0)
+        {
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">Không có chuyến bay trong tháng này.</td>
+          </tr>
+        }
+        else
+        {
+          for (var i = 0; i < bcThang.DanhSach.Count; i++)
+          {
+            var dong = bcThang.DanhSach[i];
+            <tr>
+              <td>@(i + 1)</td>
+              <td>@dong.MaChuyenBay</td>
+              <td class="text-end">@dong.SoVe</td>
+              <td class="text-end">@DinhDangHelper.TienVnd(dong.DoanhThu)</td>
+              <td class="text-end">@DinhDangHelper.PhanTram(dong.TiLePhanTram)</td>
+            </tr>
+          }
+        }
+      </tbody>
+      <tfoot class="table-secondary fw-bold">
+        <tr>
+          <td colspan="2">Tổng cộng</td>
+          <td class="text-end">@bcThang.TongSoVe</td>
+          <td class="text-end">@DinhDangHelper.TienVnd(bcThang.TongDoanhThu)</td>
+          <td class="text-end">@DinhDangHelper.PhanTram(bcThang.TongTiLe)</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+}
+else if (Model.BaoCaoNam is { } bcNam)
+{
+  <h2 class="h5 mb-2">Báo cáo doanh thu năm @bcNam.Nam</h2>
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>STT</th>
+          <th>Tháng</th>
+          <th class="text-end">Số chuyến bay</th>
+          <th class="text-end">Doanh thu</th>
+          <th class="text-end">Tỉ lệ</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (var i = 0; i < bcNam.DanhSach.Count; i++)
+        {
+          var dong = bcNam.DanhSach[i];
+          <tr>
+            <td>@(i + 1)</td>
+            <td>Tháng @dong.Thang</td>
+            <td class="text-end">@dong.SoChuyenBay</td>
+            <td class="text-end">@DinhDangHelper.TienVnd(dong.DoanhThu)</td>
+            <td class="text-end">@DinhDangHelper.PhanTram(dong.TiLePhanTram)</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot class="table-secondary fw-bold">
+        <tr>
+          <td colspan="2">Tổng cộng</td>
+          <td class="text-end">@bcNam.TongSoChuyenBay</td>
+          <td class="text-end">@DinhDangHelper.TienVnd(bcNam.TongDoanhThu)</td>
+          <td class="text-end">@DinhDangHelper.PhanTram(bcNam.TongTiLe)</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+}
+
+@section Scripts {
+  <script>
+    const chonLoai = document.getElementById('loai');
+    const nhomThang = document.getElementById('nhomThang');
+    function capNhatHienThiThang() {
+      if (!chonLoai || !nhomThang) return;
+      nhomThang.style.display = chonLoai.value === '@LoaiBaoCao.TheoNam' ? 'none' : '';
+    }
+    chonLoai?.addEventListener('change', capNhatHienThiThang);
+    capNhatHienThiThang();
+  </script>
+}

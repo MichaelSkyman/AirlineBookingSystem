@@ -14,6 +14,14 @@
             {
                 <a asp-controller="TaiKhoan" asp-action="Index">@chucNang.Ten</a>
             }
+            else if (chucNang.NhomVaiTro == PhanQuyen.TraCuu)
+            {
+                <a asp-controller="TraCuu" asp-action="Index">@chucNang.Ten</a>
+            }
+            else if (chucNang.NhomVaiTro == PhanQuyen.BaoCao)
+            {
+                <a asp-controller="BaoCao" asp-action="Index">@chucNang.Ten</a>
+            }
             else
             {
                 @chucNang.Ten
