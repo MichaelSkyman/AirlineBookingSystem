@@ -208,6 +208,9 @@ internal sealed class KhoThamSoGia : IThamSoRepository
 
     public Task<int?> LayGiaTriAsync(string tenThamSo, CancellationToken ct = default) =>
         Task.FromResult(GiaTri.TryGetValue(tenThamSo, out var v) ? v : (int?)null);
+
+    public Task<int?> KhoaGiaTriAsync(string tenThamSo, CancellationToken ct = default) =>
+        LayGiaTriAsync(tenThamSo, ct);
 }
 
 internal sealed class KhoNhatKyGia : INhatKyRepository

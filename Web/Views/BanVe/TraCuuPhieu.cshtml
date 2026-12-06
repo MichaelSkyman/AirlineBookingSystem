@@ -1,0 +1,20 @@
+@using AirlineBooking.Common.Enums
+@model TraCuuPhieuModel
+@{
+    ViewData["Title"] = "Xuất vé từ phiếu";
+}
+
+<h1 class="h3 mb-3">Xuất vé từ phiếu</h1>
+<partial name="_TimPhieu" model="Model" />
+@if (Model.Phieu is { } phieu)
+{
+    <partial name="_ThongTinPhieu" model="phieu" />
+    @if (phieu.TrangThai == TrangThaiPhieuDat.DangCho)
+    {
+        <form asp-action="XuatTuPhieu" method="post" class="mb-3">
+            <input type="hidden" name="maPhieuDat" value="@phieu.MaPhieuDat" />
+            <button type="submit" class="btn btn-primary">Xuất vé</button>
+        </form>
+    }
+}
+<a asp-action="Index" class="btn btn-outline-secondary">Bán vé trực tiếp</a>

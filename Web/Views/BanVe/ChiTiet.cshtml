@@ -1,0 +1,13 @@
+@model AirlineBooking.Common.DTOs.VeDto
+@{
+    ViewData["Title"] = "Chi tiết vé";
+}
+
+<h1 class="h3 mb-3">Chi tiết vé</h1>
+<article class="card card-body col-lg-8 mb-3">
+    <partial name="_ThongTinVe" model="Model" />
+</article>
+<div class="d-flex flex-wrap gap-2">
+    <a asp-action="In" asp-route-maVe="@Model.MaVe" class="btn btn-primary">In vé</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Bán vé khác</a>
+</div>

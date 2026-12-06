@@ -1,0 +1,10 @@
+@model TraCuuPhieuModel
+
+<form asp-action="TraCuuPhieu" method="get" class="mb-4" autocomplete="off">
+    <label for="ma-phieu-tra-cuu" class="form-label">Mã phiếu đặt chỗ</label>
+    <div class="input-group" style="max-width: 28rem">
+        <input id="ma-phieu-tra-cuu" name="maPhieuDat" value="@Model.MaPhieuDat" maxlength="15" class="form-control" required />
+        <button class="btn btn-primary" type="submit">Tìm phiếu</button>
+    </div>
+</form>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
