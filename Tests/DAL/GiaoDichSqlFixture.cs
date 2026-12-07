@@ -1,0 +1,108 @@
+using System.Data;
+using System.Text.RegularExpressions;
+using AirlineBooking.Common.BaoMat;
+using AirlineBooking.Common.DTOs;
+using AirlineBooking.Common.HangSo;
+using AirlineBooking.DAL.Data;
+using AirlineBooking.DAL.GiaoDich;
+using Microsoft.Data.SqlClient;
+
+namespace AirlineBooking.Tests.DAL;
+
+public sealed class GiaoDichSqlFixture : IAsyncLifetime
+{
+    private readonly string _tenDb = "AirlineBookingTv4Test_" + Guid.NewGuid().ToString("N");
+    private string? _chuoiKetNoiQuanTri;
+    private string? _chuoiKetNoi;
+    private bool _daTaoDb;
+    private int _maNguoiDung;
+
+    public async Task InitializeAsync()
+    {
+        var cauHinh = Environment.GetEnvironmentVariable(DbFactAttribute.TenBien);
+        if (string.IsNullOrWhiteSpace(cauHinh))
+        {
+            return;
+        }
+
+        var chuoi = new SqlConnectionStringBuilder(cauHinh) { InitialCatalog = "master", Pooling = false };
+        _chuoiKetNoiQuanTri = chuoi.ConnectionString;
+        await DoiDbAsync("DECLARE @Sql nvarchar(256) = N'CREATE DATABASE ' + QUOTENAME(@Ten); EXEC (@Sql);");
+        _daTaoDb = true;
+        chuoi.InitialCatalog = _tenDb;
+        _chuoiKetNoi = chuoi.ConnectionString;
+
+        try
+        {
+            await using var phien = TaoPhien();
+            var schema = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "01_schema.sql"));
+            foreach (var batch in Regex.Split(schema, @"^\s*GO[ \t]*\r?$", RegexOptions.Multiline | RegexOptions.IgnoreCase))
+            {
+                if (!string.IsNullOrWhiteSpace(batch))
+                {
+                    await using var lenh = await phien.CreateCommandAsync(batch);
+                    await lenh.ExecuteNonQueryAsync();
+                }
+            }
+
+            await using var duLieu = await phien.CreateCommandAsync(
+                """
+                INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho)
+                VALUES ('TVD', N'Sân bay kiểm thử đi', N'Đi'), ('TVA', N'Sân bay kiểm thử đến', N'Đến');
+                INSERT INTO NGUOIDUNG (TenDangNhap, MatKhauBam, HoTen, VaiTro)
+                OUTPUT INSERTED.MaNguoiDung VALUES ('tv4fixture', 'fixture', N'Fixture TV4', @VaiTro);
+                """);
+            duLieu.Parameters.Add("@VaiTro", SqlDbType.NVarChar, 30).Value = VaiTro.NhanVienBanVe;
+            _maNguoiDung = (int)(await duLieu.ExecuteScalarAsync())!;
+        }
+        catch
+        {
+            await DisposeAsync();
+            throw;
+        }
+    }
+
+    internal string ChuoiKetNoi => _chuoiKetNoi ?? throw new InvalidOperationException("Chưa tạo database kiểm thử TV4.");
+
+    public DbSession TaoPhien() => new(ChuoiKetNoi);
+
+    public async Task<DuLieuChungTu> TaoCapAsync(int soGhe)
+    {
+        var maChuyenBay = ("TV4" + Guid.NewGuid().ToString("N")[..7]).ToUpperInvariant();
+        var duLieu = new DuLieuChungTu(maChuyenBay, HangSoChung.HangVeMacDinh.Hang1,
+            new HanhKhachDto("Nguyễn Ánh", "012345678901", "0123456789"), 123_456m, _maNguoiDung);
+        await using var phien = TaoPhien();
+        await phien.ExecuteInTransactionAsync(async ct =>
+        {
+            await using var cmd = await phien.CreateCommandAsync(
+                """
+                INSERT INTO CHUYENBAY (MaChuyenBay, MaSanBayDi, MaSanBayDen, NgayGioKhoiHanh, ThoiGianBay, DonGia)
+                VALUES (@Ma, 'TVD', 'TVA', @Gio, 90, 120000);
+                INSERT INTO CT_HANGVE_CHUYENBAY (MaChuyenBay, MaHangVe, SoGhe) VALUES (@Ma, @Hang, @SoGhe);
+                """, ct);
+            cmd.Parameters.Add("@Ma", SqlDbType.VarChar, 10).Value = duLieu.MaChuyenBay;
+            cmd.Parameters.Add("@Hang", SqlDbType.VarChar, 10).Value = duLieu.MaHangVe;
+            cmd.Parameters.Add("@Gio", SqlDbType.DateTime2).Value = new DateTime(2060, 1, 1, 8, 0, 0);
+            cmd.Parameters.Add("@SoGhe", SqlDbType.Int).Value = soGhe;
+            await cmd.ExecuteNonQueryAsync(ct);
+        });
+        return duLieu;
+    }
+
+    public async Task DisposeAsync()
+    {
+        if (_daTaoDb)
+        {
+            await DoiDbAsync("DECLARE @Sql nvarchar(256) = N'DROP DATABASE ' + QUOTENAME(@Ten); EXEC (@Sql);");
+            _daTaoDb = false;
+        }
+    }
+
+    private async Task DoiDbAsync(string sql)
+    {
+        await using var phien = new DbSession(_chuoiKetNoiQuanTri!);
+        await using var cmd = await phien.CreateCommandAsync(sql);
+        cmd.Parameters.Add("@Ten", SqlDbType.NVarChar, 128).Value = _tenDb;
+        await cmd.ExecuteNonQueryAsync();
+    }
+}

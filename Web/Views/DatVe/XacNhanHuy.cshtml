@@ -1,0 +1,13 @@
+@model AirlineBooking.Common.DTOs.PhieuDatChoDto
+@{
+    ViewData["Title"] = "Xác nhận hủy phiếu";
+}
+
+<h1 class="h3 mb-3">Xác nhận hủy phiếu</h1>
+<p>Hủy phiếu sẽ giải phóng ghế đang giữ.</p>
+<partial name="_ThongTinPhieu" model="Model" />
+<form asp-action="HuyPhieu" method="post" class="d-flex flex-wrap gap-2">
+    <input type="hidden" name="maPhieuDat" value="@Model.MaPhieuDat" />
+    <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
+    <a asp-action="TraCuuPhieu" asp-route-maPhieuDat="@Model.MaPhieuDat" class="btn btn-outline-secondary">Quay lại</a>
+</form>

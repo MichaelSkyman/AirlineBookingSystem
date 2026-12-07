@@ -7,7 +7,12 @@
 <h1 class="h3">Hệ thống bán vé máy bay tại quầy</h1>
 <p>Vai trò: <strong>@(vaiTro is null ? "" : PhanQuyen.TenVaiTro(vaiTro))</strong>. Chức năng được phép:</p>
 <ul class="list-group col-md-6">
-    @foreach (var chucNang in PhanQuyen.DanhSach.Where(c => PhanQuyen.DuocPhep(vaiTro, c.NhomVaiTro)))
+    @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.BanVeDatVe))
+    {
+        <li class="list-group-item"><a asp-controller="BanVe" asp-action="Index">Bán vé</a></li>
+        <li class="list-group-item"><a asp-controller="DatVe" asp-action="Index">Đặt vé</a></li>
+    }
+    @foreach (var chucNang in PhanQuyen.DanhSach.Where(c => c.NhomVaiTro != PhanQuyen.BanVeDatVe && PhanQuyen.DuocPhep(vaiTro, c.NhomVaiTro)))
     {
         <li class="list-group-item">
             @if (chucNang.NhomVaiTro == PhanQuyen.QuanTriTaiKhoan)

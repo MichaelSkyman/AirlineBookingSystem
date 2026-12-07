@@ -1,0 +1,23 @@
+@model GiaoDichFormModel
+
+<input type="hidden" name="MaChuyenBay" value="@Model.MaChuyenBay" />
+<input type="hidden" name="MaHangVe" value="@Model.MaHangVe" />
+<div class="mb-3">
+    <label asp-for="HoTenHanhKhach" class="form-label"></label>
+    <input asp-for="HoTenHanhKhach" class="form-control" maxlength="100" />
+    <span asp-validation-for="HoTenHanhKhach" class="text-danger"></span>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-sm-6">
+        <label asp-for="CMND" class="form-label"></label>
+        <input asp-for="CMND" class="form-control" maxlength="12" inputmode="numeric" aria-describedby="cmnd-huong-dan" />
+        <div class="form-text" id="cmnd-huong-dan">9 hoặc 12 chữ số.</div>
+        <span asp-validation-for="CMND" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="DienThoai" class="form-label"></label>
+        <input asp-for="DienThoai" class="form-control" maxlength="10" inputmode="tel" aria-describedby="dien-thoai-huong-dan" />
+        <div class="form-text" id="dien-thoai-huong-dan">10 chữ số, bắt đầu bằng 0.</div>
+        <span asp-validation-for="DienThoai" class="text-danger"></span>
+    </div>
+</div>

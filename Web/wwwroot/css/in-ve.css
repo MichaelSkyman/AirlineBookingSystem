@@ -1,0 +1,32 @@
+.ve-in {
+    max-width: 46rem;
+}
+
+@media print {
+    @page {
+        margin: 14mm;
+    }
+
+    .ve-in {
+        max-width: none;
+        padding: .5rem !important;
+    }
+
+    .ve-in article {
+        break-inside: avoid;
+        border: 0;
+        padding: 0;
+    }
+
+    .ve-in article .row {
+        display: grid;
+        grid-template-columns: 42mm minmax(0, 1fr);
+        column-gap: 4mm;
+        margin-inline: 0;
+    }
+
+    .ve-in article .row > * {
+        width: auto;
+        padding-inline: 0;
+    }
+}
