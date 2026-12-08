@@ -1,6 +1,8 @@
+using AirlineBooking.DAL.BaoCao;
 using AirlineBooking.DAL.Data;
 using AirlineBooking.DAL.GiaoDich;
 using AirlineBooking.DAL.HeThong;
+using AirlineBooking.DAL.TraCuu;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AirlineBooking.DAL;
@@ -15,6 +17,8 @@ public static class DependencyInjection
         services.AddScoped<INguoiDungRepository, NguoiDungRepository>();
         services.AddScoped<INhatKyRepository, NhatKyRepository>();
         services.AddScoped<IThamSoRepository, ThamSoRepository>();
+        services.AddScoped<ITraCuuRepository, TraCuuRepository>();
+        services.AddScoped<IBaoCaoRepository, BaoCaoRepository>();
         services.AddScoped<ISucChuaRepository, SucChuaRepository>();
         services.AddScoped<IVeRepository, VeRepository>();
         services.AddScoped<IPhieuDatChoRepository, PhieuDatChoRepository>();

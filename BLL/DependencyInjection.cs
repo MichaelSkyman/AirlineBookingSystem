@@ -1,8 +1,10 @@
+using AirlineBooking.BLL.BaoCao;
 using AirlineBooking.BLL.BaoMat;
 using AirlineBooking.BLL.GiaoDich;
 using AirlineBooking.BLL.HeThong;
 using AirlineBooking.BLL.TaiKhoan;
 using AirlineBooking.BLL.TanSuat;
+using AirlineBooking.BLL.TraCuu;
 using AirlineBooking.BLL.XacThuc;
 using AirlineBooking.Common.ThoiGian;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +28,8 @@ public static class DependencyInjection
         services.AddScoped<IBanVeService, BanVeService>();
         services.AddScoped<IDatVeService, DatVeService>();
         services.AddScoped<IGioiHanTanSuatService, GioiHanTanSuatService>();
+        services.AddScoped<ITraCuuService, TraCuuService>();
+        services.AddScoped<IBaoCaoService, BaoCaoService>();
         return services;
     }
 }
