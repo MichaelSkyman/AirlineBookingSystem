@@ -7,33 +7,31 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/AirlineBooking.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout-tv5.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Bán vé máy bay</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Trang chủ</a>
-                        </li>
-                    </ul>
-                    <partial name="_ThanhNguoiDung" />
-                </div>
-            </div>
-        </nav>
+    <header class="app-header">
+        <a asp-controller="Home" asp-action="Index">Bán vé máy bay</a>
+        <partial name="_ThanhNguoiDung" />
     </header>
-    <div class="container">
+    <div class="app-shell">
+        <nav class="app-nav" aria-label="Điều hướng chính">
+            <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+            @if (PhanQuyen.DuocPhep(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value, PhanQuyen.BanVeDatVe))
+            {
+                <a asp-controller="BanVe" asp-action="Index">Bán vé</a>
+                <a asp-controller="DatVe" asp-action="Index">Đặt vé</a>
+            }
+            <details id="tro-giup">
+                <summary>Trợ giúp (F1)</summary>
+                <p>Chọn nghiệp vụ trong menu. Dùng Ctrl+P để in màn hình hiện tại.</p>
+            </details>
+        </nav>
         <main role="main" class="pb-3">
             @if (TempData["ThongBao"] is string thongBao)
             {
                 <div id="thong-bao" class="alert alert-success position-fixed top-0 end-0 m-3" role="status">@thongBao</div>
-                <script>setTimeout(() => document.getElementById('thong-bao')?.remove(), 3000);</script>
+
             }
             @if (TempData["Loi"] is string loi)
             {
@@ -43,7 +41,7 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top text-muted">
         <div class="container">
             SE104 · Bán vé máy bay tại quầy
         </div>
@@ -52,5 +50,6 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/layout-tv5.js" asp-append-version="true"></script>
 </body>
 </html>

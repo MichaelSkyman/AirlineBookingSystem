@@ -1,0 +1,10 @@
+body { margin-bottom: 0; }
+.app-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; padding:1rem 2rem; border-bottom:1px solid #cbd5db; }
+.app-header > a { font-weight:700; color:#153e52; text-decoration:none; }
+.app-shell { display:grid; grid-template-columns:13rem minmax(0,1fr); min-height:80vh; }
+.app-shell main { min-width:0; overflow-x:auto; padding:1.5rem; }
+.app-nav { padding:1rem; background:#edf4f6; }
+.app-nav a, .app-nav summary { display:block; padding:.55rem; color:#18485e; }
+.app-nav p { padding:.55rem; }
+@media(max-width:700px) { .app-shell { display:block; } .app-shell main { padding:.75rem; } }
+@media print { .app-nav,.app-header,footer,#thong-bao { display:none!important; } .app-shell { display:block; min-height:0; } .app-shell main { overflow:visible; padding:0; } }
