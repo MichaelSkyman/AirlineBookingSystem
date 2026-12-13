@@ -27,6 +27,7 @@ body { margin-bottom: 0; }
   .app-shell main .btn,
   .app-shell main .pagination,
   .app-shell main .cot-thao-tac,
+  .app-shell main .form-switch:has(> #batTatThaoTac),
   .app-shell main .d-print-none {
     display: none !important;
   }
