@@ -10,13 +10,13 @@
     <link rel="stylesheet" href="~/AirlineBooking.Web.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/layout-tv5.css" asp-append-version="true" />
 </head>
-<body>
     @{
         var vaiTro = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
         var controllerHienTai = ViewContext.RouteData.Values["controller"] as string;
         string? TrangHienTai(string controller) =>
             string.Equals(controllerHienTai, controller, StringComparison.OrdinalIgnoreCase) ? "page" : null;
     }
+<body data-app-page="@controllerHienTai">
     <header class="app-header">
         <a asp-controller="Home" asp-action="Index">Bán vé máy bay</a>
         <partial name="_ThanhNguoiDung" />
@@ -68,7 +68,6 @@
             @if (TempData["ThongBao"] is string thongBao)
             {
                 <div id="thong-bao" class="alert alert-success position-fixed top-0 end-0 m-3" role="status">@thongBao</div>
-
             }
             @if (TempData["Loi"] is string loi)
             {

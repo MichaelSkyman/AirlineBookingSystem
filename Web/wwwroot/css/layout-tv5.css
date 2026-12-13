@@ -1,11 +1,32 @@
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/Manrope-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 body {
   margin-bottom: 0;
 }
 
 @media screen {
   body {
-    background: #f3f6fa;
-    color: #17283f;
+    --app-ink: #192f44;
+    --app-muted: #51677b;
+    --app-blue: #0665a9;
+    --app-blue-dark: #034e85;
+    --app-blue-light: #e9f5fd;
+    --app-border: #d6e3ed;
+    --bs-body-font-family: Manrope, "Segoe UI", system-ui, sans-serif;
+    --bs-body-color: var(--app-ink);
+    --bs-body-bg: #f1f7fb;
+    --bs-body-font-size: .9375rem;
+    --bs-body-line-height: 1.55;
+    --bs-link-color: var(--app-blue);
+    --bs-link-hover-color: var(--app-blue-dark);
+    --bs-link-color-rgb: 6, 101, 169;
+    --bs-link-hover-color-rgb: 3, 78, 133;
   }
 
   .app-header {
@@ -14,59 +35,60 @@ body {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: .65rem 1rem;
-    min-height: 4rem;
-    padding: .85rem 1.5rem;
-    background: #142d4e;
-    color: #fff;
+    min-height: 4.2rem;
+    padding: .75rem clamp(1rem, 3vw, 2.5rem);
+    background: #fff;
+    border-bottom: 1px solid var(--app-border);
+    box-shadow: 0 2px 8px #184f7910;
   }
 
   .app-header > a {
-    color: #fff;
-    font-size: 1.1rem;
-    font-weight: 700;
+    color: var(--app-blue-dark);
+    font-size: 1.12rem;
+    font-weight: 800;
+    letter-spacing: -.025em;
     text-decoration: none;
   }
 
-  .app-header .text-muted,
-  .app-header .nav-link {
-    color: #e2ebf8 !important;
+  .app-header .text-muted {
+    color: var(--app-muted) !important;
+    font-weight: 650;
   }
 
   .app-header .btn-outline-secondary {
-    color: #fff;
-    border-color: #a5b6cc;
-    border-radius: .5rem;
-  }
-
-  .app-header .btn-outline-secondary:hover {
-    background: #fff;
-    color: #142d4e;
+    --bs-btn-color: var(--app-blue-dark);
+    --bs-btn-border-color: #adccdf;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--app-blue-dark);
+    --bs-btn-hover-border-color: var(--app-blue-dark);
   }
 
   .app-shell {
     display: grid;
-    grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr);
+    grid-template-columns: 14.25rem minmax(0, 1fr);
     min-height: calc(100vh - 7.5rem);
   }
 
   .app-nav {
-    padding: 1.25rem .8rem;
+    padding: 1.3rem .85rem;
     background: #fff;
-    border-right: 1px solid #dce4ef;
+    border-right: 1px solid var(--app-border);
   }
 
   .app-nav a,
   .app-nav summary {
-    padding: .6rem .7rem;
-    border-radius: .45rem;
-    color: #304665;
-    font-size: .94rem;
+    padding: .52rem .7rem;
+    border-radius: .65rem;
+    color: var(--app-muted);
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.4;
     text-decoration: none;
   }
 
   .app-nav a {
     display: block;
-    margin-bottom: .15rem;
+    margin-bottom: .2rem;
   }
 
   .app-nav summary {
@@ -75,78 +97,123 @@ body {
 
   .app-nav a:hover,
   .app-nav summary:hover {
-    background: #eff4fb;
-    color: #163f73;
+    background: #f0f7fc;
+    color: var(--app-blue-dark);
   }
 
   .app-nav a[aria-current="page"] {
-    background: #e8f0fb;
-    box-shadow: inset 3px 0 #2863a0;
-    color: #163f73;
-    font-weight: 700;
+    background: var(--app-blue-light);
+    box-shadow: inset 3px 0 #1690d0;
+    color: var(--app-blue-dark);
+    font-weight: 800;
   }
 
   .app-nav a:focus-visible,
   .app-nav summary:focus-visible {
-    outline: 2px solid #2863a0;
+    outline: 2px solid var(--app-blue);
     outline-offset: 2px;
   }
 
   .app-nav details {
     margin-top: .85rem;
-    padding-top: .6rem;
-    border-top: 1px solid #dce4ef;
+    padding-top: .65rem;
+    border-top: 1px solid var(--app-border);
   }
 
   .app-nav details p {
-    margin: .25rem .7rem;
-    color: #405573;
-    font-size: .875rem;
+    margin: .2rem .7rem;
+    color: var(--app-muted);
+    font-size: .825rem;
   }
 
   .app-nav [data-quet-huy-phieu] .btn {
-    padding: .6rem .7rem;
-    border-color: #efc9c5;
-    background: #fff4f2;
-    color: #982b24;
-    font-size: .875rem;
+    padding: .58rem .7rem;
+    border-color: #edcbc7;
+    background: #fff6f4;
+    color: #942c26;
+    font-size: .83rem;
     text-align: left;
   }
 
   .app-nav [data-quet-huy-phieu] .btn:hover {
-    border-color: #982b24;
-    background: #982b24;
+    border-color: #942c26;
+    background: #942c26;
     color: #fff;
   }
 
   .app-shell main {
     min-width: 0;
     overflow-x: auto;
-    padding: clamp(1rem, 2vw, 2rem);
+    padding: clamp(1.15rem, 2.7vw, 2.7rem);
   }
 
   .app-shell main h1 {
-    color: #142d4e;
-    font-weight: 700;
+    color: #112f4a;
+    font-size: clamp(1.5rem, 2vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.22;
+  }
+
+  .app-shell main h2 {
+    color: var(--app-ink);
+    font-weight: 750;
+    letter-spacing: -.016em;
   }
 
   .app-shell main .card,
   .app-shell main .table-responsive {
-    border: 1px solid #dce4ef;
-    border-radius: .7rem;
+    border: 1px solid var(--app-border);
+    border-radius: .9rem;
     background: #fff;
+    box-shadow: 0 4px 14px #184f790b;
   }
 
   .app-shell main .card-header {
-    background: #eff4fb;
-    color: #233e61;
+    background: #f3f9fd;
+    border-bottom-color: var(--app-border);
+    color: var(--app-ink);
+    font-weight: 750;
+  }
+
+  .app-shell main .form-label {
+    margin-bottom: .35rem;
+    color: #314d65;
+    font-size: .875rem;
+    font-weight: 750;
   }
 
   .app-shell main .form-control,
   .app-shell main .form-select {
     min-width: 0;
-    border-color: #bccadd;
-    border-radius: .45rem;
+    border-color: #b8cddd;
+    border-radius: .62rem;
+    background-color: #fff;
+  }
+
+  .app-shell main .form-control:focus,
+  .app-shell main .form-select:focus {
+    border-color: var(--app-blue);
+    box-shadow: 0 0 0 .19rem #1b8ed124;
+  }
+
+  .app-header .btn,
+  .app-nav .btn,
+  .app-shell main .btn {
+    border-radius: .6rem;
+    font-weight: 750;
+  }
+
+  .app-shell main .btn-primary {
+    --bs-btn-bg: #be450b;
+    --bs-btn-border-color: #be450b;
+    --bs-btn-hover-bg: #a43908;
+    --bs-btn-hover-border-color: #a43908;
+    --bs-btn-active-bg: #933406;
+    --bs-btn-active-border-color: #933406;
+    --bs-btn-disabled-bg: #be450b;
+    --bs-btn-disabled-border-color: #be450b;
+    --bs-btn-focus-shadow-rgb: 190, 69, 11;
   }
 
   .app-shell main .table-responsive {
@@ -157,10 +224,22 @@ body {
     margin-bottom: 0;
   }
 
+  .app-shell main .table {
+    --bs-table-border-color: #e0e9f0;
+    --bs-table-hover-bg: #edf7fe;
+    font-size: .86rem;
+    font-variant-numeric: tabular-nums;
+  }
+
   .app-shell main .table thead th {
-    --bs-table-bg: #eaf0f8;
-    --bs-table-color: #233e61;
+    --bs-table-bg: #eaf5fc;
+    --bs-table-color: #24475f;
     vertical-align: middle;
+    font-weight: 800;
+  }
+
+  .app-shell main .table > :not(caption) > * > * {
+    padding: .6rem .68rem;
   }
 
   .app-shell main .cot-thao-tac .btn {
@@ -169,6 +248,38 @@ body {
 
   .app-shell main form.card > .row > .d-flex {
     flex-wrap: wrap;
+  }
+
+  body[data-app-page="Home"] .app-shell main > .list-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .75rem;
+    width: 100%;
+    max-width: 52rem;
+  }
+
+  body[data-app-page="Home"] .app-shell main > .list-group > .list-group-item {
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: .8rem .95rem;
+    border: 1px solid var(--app-border);
+    border-radius: .75rem;
+    background: #fff;
+    color: var(--app-muted);
+  }
+
+  body[data-app-page="Home"] .list-group-item > a {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+    flex: 1;
+    font-weight: 750;
+    text-decoration: none;
+  }
+
+  body[data-app-page="Home"] .list-group-item > a:hover {
+    text-decoration: underline;
   }
 
   #thong-bao {
@@ -189,7 +300,7 @@ body {
 
     .app-nav {
       border-right: 0;
-      border-bottom: 1px solid #dce4ef;
+      border-bottom: 1px solid var(--app-border);
     }
   }
 }
