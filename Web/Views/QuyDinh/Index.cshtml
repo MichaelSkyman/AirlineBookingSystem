@@ -1,0 +1,166 @@
+@model BangQuyDinhViewModel
+@{
+    ViewData["Title"] = "Thay đổi quy định (QĐ6)";
+}
+
+<div class="mb-3">
+    <h1 class="h3 mb-1">Thay đổi quy định (QĐ6)</h1>
+    <p class="text-muted small mb-0">Quy định mới có hiệu lực ngay ở giao dịch kế tiếp và không hồi tố vé, phiếu hoặc chuyến bay đã lập (BR-6.5).</p>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+<section class="card mb-4">
+    <div class="card-header fw-semibold">Tham số quy định hệ thống (QĐ1, QĐ3, Giới hạn tần suất)</div>
+    <div class="card-body">
+        <form asp-action="XemTruocThamSo" method="post" autocomplete="off">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Nhóm</th>
+                            <th>Tham số</th>
+                            <th class="text-end">Giá trị hiện hành</th>
+                            <th style="width: 12rem">Giá trị mới</th>
+                            <th>Miền hợp lệ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.ThamSo.Count; i++)
+                    {
+                        var ts = Model.ThamSo[i];
+                        <tr>
+                            <td><span class="badge bg-secondary">@ts.Nhom</span></td>
+                            <td>
+                                <div class="fw-semibold">@ts.TenHienThi</div>
+                                <div class="small text-muted">@ts.TenThamSo</div>
+                                <input type="hidden" name="ThamSo[@i].TenThamSo" value="@ts.TenThamSo" />
+                                <input type="hidden" name="ThamSo[@i].RowVersionBase64" value="@ts.RowVersionBase64" />
+                            </td>
+                            <td class="text-end">@ts.GiaTriHienHanh @ts.DonVi</td>
+                            <td>
+                                <input name="ThamSo[@i].GiaTriMoi" value="@ts.GiaTriMoi" type="number" step="1" class="form-control" />
+                                <span class="text-danger small">
+                                    @(ViewData.ModelState.TryGetValue($"ThamSo[{i}].GiaTriMoi", out var muc) ? muc.Errors.FirstOrDefault()?.ErrorMessage : null)
+                                </span>
+                            </td>
+                            <td class="small text-muted">@ts.MienHopLe</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Lưu</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Làm mới</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<div class="row g-4">
+    <section class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Danh mục sân bay (QĐ1 · Đang hoạt động: @Model.SanBay.Count(s => s.TrangThai))</span>
+                <a asp-action="TaoSanBay" class="btn btn-sm btn-primary">Thêm sân bay</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>Mã</th><th>Tên sân bay</th><th>Thành phố</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+                        <tbody>
+                        @foreach (var sb in Model.SanBay)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@sb.MaSanBay</td>
+                                <td>@sb.TenSanBay</td>
+                                <td>@sb.ThanhPho</td>
+                                <td>
+                                    <span class="badge @(sb.TrangThai ? "bg-success" : "bg-secondary")">
+                                        @(sb.TrangThai ? "Hoạt động" : "Ngừng")
+                                    </span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="SuaSanBay" asp-route-ma="@sb.MaSanBay" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                    <form asp-action="TrangThaiSanBay" asp-route-ma="@sb.MaSanBay" method="post" class="d-inline"
+                                          data-xac-nhan="@(sb.TrangThai ? $"Ngừng sử dụng sân bay {sb.MaSanBay}?" : $"Kích hoạt lại sân bay {sb.MaSanBay}?")">
+                                        <input type="hidden" name="hoatDong" value="@(sb.TrangThai ? "false" : "true")" />
+                                        <input type="hidden" name="trangThaiCu" value="@(sb.TrangThai ? "true" : "false")" />
+                                        <button type="submit" class="btn btn-sm @(sb.TrangThai ? "btn-outline-warning" : "btn-outline-success")">
+                                            @(sb.TrangThai ? "Ngừng" : "Kích hoạt")
+                                        </button>
+                                    </form>
+                                    @if (!sb.DangDuocThamChieu)
+                                    {
+                                        <form asp-action="XoaSanBay" asp-route-ma="@sb.MaSanBay" method="post" class="d-inline"
+                                              data-xac-nhan="Xóa vĩnh viễn sân bay @sb.MaSanBay?">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Danh mục hạng vé (QĐ2 · Hoạt động: @Model.HangVe.Count(h => h.TrangThai))</span>
+                <a asp-action="TaoHangVe" class="btn btn-sm btn-primary">Thêm hạng vé</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>Mã</th><th>Tên hạng vé</th><th class="text-end">Tỉ lệ</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+                        <tbody>
+                        @foreach (var hv in Model.HangVe)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@hv.MaHangVe</td>
+                                <td>@hv.TenHangVe</td>
+                                <td class="text-end">@hv.TiLeDonGia.ToString("0.##")%</td>
+                                <td>
+                                    <span class="badge @(hv.TrangThai ? "bg-success" : "bg-secondary")">
+                                        @(hv.TrangThai ? "Hoạt động" : "Ngừng")
+                                    </span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="SuaHangVe" asp-route-ma="@hv.MaHangVe" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                    <form asp-action="TrangThaiHangVe" asp-route-ma="@hv.MaHangVe" method="post" class="d-inline"
+                                          data-xac-nhan="@(hv.TrangThai ? $"Ngừng sử dụng hạng vé {hv.MaHangVe}?" : $"Kích hoạt lại hạng vé {hv.MaHangVe}?")">
+                                        <input type="hidden" name="hoatDong" value="@(hv.TrangThai ? "false" : "true")" />
+                                        <input type="hidden" name="trangThaiCu" value="@(hv.TrangThai ? "true" : "false")" />
+                                        <button type="submit" class="btn btn-sm @(hv.TrangThai ? "btn-outline-warning" : "btn-outline-success")">
+                                            @(hv.TrangThai ? "Ngừng" : "Kích hoạt")
+                                        </button>
+                                    </form>
+                                    @if (!hv.DangDuocThamChieu)
+                                    {
+                                        <form asp-action="XoaHangVe" asp-route-ma="@hv.MaHangVe" method="post" class="d-inline"
+                                              data-xac-nhan="Xóa vĩnh viễn hạng vé @hv.MaHangVe?">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('form[data-xac-nhan]').forEach(f =>
+            f.addEventListener('submit', e => { if (!confirm(f.dataset.xacNhan)) e.preventDefault(); }));
+    </script>
+}
