@@ -242,12 +242,149 @@ body {
     padding: .6rem .68rem;
   }
 
-  .app-shell main .cot-thao-tac .btn {
+  /* BM1 and BM4: keep complete values together. Only names need to wrap. */
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) main:has(> .table-responsive > .table-hover) {
+    padding-inline: clamp(1rem, 1.45vw, 2rem);
+  }
+
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) main > .table-responsive > .table-hover {
+    --cell-x: clamp(.36rem, calc(1.4vw - .8rem), .85rem);
+    line-height: 1.45;
+    font-weight: 500;
+  }
+
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) .app-shell main > .table-responsive > .table-hover > :is(thead, tbody) > tr > :is(th, td) {
+    padding: .68rem var(--cell-x, .68rem);
+    vertical-align: middle;
+    border-inline-width: 0;
+  }
+
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) .app-shell main > .table-responsive > .table-hover thead th {
+    background-color: #eaf5fc;
+    color: #294b65;
+    border-bottom: 1px solid #cddfe9;
+    font-size: .8125rem;
+    font-weight: 750;
+    text-wrap: balance;
+  }
+
+  body[data-app-page="ChuyenBay"] main > .table-responsive .table-hover td:not(:nth-child(2), :nth-child(3)),
+  body[data-app-page="TraCuu"] main > .table-responsive td:not(:nth-child(3), :nth-child(4), [colspan]),
+  body[data-app-page="BaoCao"] main > .table-responsive td.text-end {
     white-space: nowrap;
+  }
+
+  body[data-app-page="ChuyenBay"] main > .table-responsive .table-hover td:is(:nth-child(2), :nth-child(3)),
+  body[data-app-page="TraCuu"] main > .table-responsive td:is(:nth-child(3), :nth-child(4)) {
+    min-width: 7.4rem;
+    text-wrap: balance;
+  }
+
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) .app-shell main > .table-responsive .table-hover .btn {
+    white-space: nowrap;
+    padding: .34rem .46rem;
+    font-size: .8125rem;
+    border-radius: .48rem;
+  }
+
+  .app-shell main .cot-thao-tac {
+    text-align: center;
+    width: 1%;
+  }
+
+  .app-shell main .cot-thao-tac .btn-group {
+    gap: .35rem;
+  }
+
+  .app-shell main .cot-thao-tac .btn-group > .btn {
+    margin: 0;
   }
 
   .app-shell main form.card > .row > .d-flex {
     flex-wrap: wrap;
+  }
+
+  /* BM4: size the filters by available space inside the card. */
+  body[data-app-page="TraCuu"] main > form.card {
+    container-type: inline-size;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card > .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+    margin: 0;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card > .row > div {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card > .row > .d-flex {
+    flex-wrap: nowrap;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card :is(.form-control, .form-select, .btn) {
+    min-height: 2.625rem;
+    font-size: .9rem;
+    padding-inline-start: .6rem;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+    padding-inline: .5rem;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card .btn-primary {
+    color: white;
+    background-color: var(--app-blue);
+    border-color: var(--app-blue);
+  }
+
+  body[data-app-page="TraCuu"] main > form.card .btn-primary:is(:hover, :active) {
+    background-color: var(--app-blue-dark);
+    border-color: var(--app-blue-dark);
+  }
+
+  body[data-app-page="TraCuu"] main > form.card + .d-flex {
+    flex-wrap: wrap;
+    gap: .5rem;
+    font-size: .9rem;
+  }
+
+  @container (min-width: 26rem) {
+    body[data-app-page="TraCuu"] main > form.card > .row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 64rem) {
+    body[data-app-page="TraCuu"] main > form.card > .row {
+      grid-template-columns: repeat(2, minmax(0, 1.35fr)) repeat(2, 9.5rem) minmax(9rem, 1fr) 11.5rem;
+    }
+  }
+
+  /* BM5: leave room for the full report title and keep export controls together. */
+  body[data-app-page="BaoCao"] main > form.card > .row > :first-child {
+    flex: 1 1 21rem;
+    min-width: min(100%, 20rem);
+  }
+
+  body[data-app-page="BaoCao"] main > form.card > .row > .col-md-2 {
+    flex: 1 1 8rem;
+  }
+
+  body[data-app-page="BaoCao"] main > form.card > .row > .d-flex {
+    flex: 1 1 24rem;
+    gap: .5rem;
   }
 
   body[data-app-page="Home"] .app-shell main > .list-group {
