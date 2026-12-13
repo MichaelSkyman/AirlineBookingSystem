@@ -8,3 +8,38 @@ body { margin-bottom: 0; }
 .app-nav p { padding:.55rem; }
 @media(max-width:700px) { .app-shell { display:block; } .app-shell main { padding:.75rem; } }
 @media print { .app-nav,.app-header,footer,#thong-bao { display:none!important; } .app-shell { display:block; min-height:0; } .app-shell main { overflow:visible; padding:0; } }
+
+.app-shell main .form-control,
+.app-shell main .form-select {
+  min-width: 0;
+}
+
+.app-shell main .table-responsive {
+  overflow-x: auto;
+}
+
+
+.app-shell main form.card > .row > .d-flex {
+  flex-wrap: wrap;
+}
+
+@media print {
+  .app-shell main .btn,
+  .app-shell main .pagination,
+  .app-shell main .cot-thao-tac,
+  .app-shell main .d-print-none {
+    display: none !important;
+  }
+
+  .app-shell main .table-responsive {
+    overflow: visible;
+  }
+
+  .app-shell main table {
+    width: 100%;
+  }
+
+  .app-shell main tr {
+    break-inside: avoid;
+  }
+}

@@ -2,6 +2,7 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_HuyPhieuQuaHan
+    @MaNguoiDung int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -26,7 +27,7 @@ BEGIN
           AND DATEDIFF(day, @luc, c.NgayGioKhoiHanh) <= @soNgay;
 
         INSERT dbo.NHATKY(MaNguoiDung, ThoiDiem, HanhDong, DoiTuong, GiaTriCu, GiaTriMoi)
-        SELECT NULL, @luc, N'Hủy phiếu quá hạn', CONCAT(N'PHIEUDATCHO ', MaPhieuDat),
+        SELECT @MaNguoiDung, @luc, N'Hủy phiếu quá hạn', CONCAT(N'PHIEUDATCHO ', MaPhieuDat),
                N'{"TrangThai":1}', N'{"TrangThai":3}' FROM @daHuy;
         COMMIT;
         SELECT COUNT(*) AS SoPhieuDaHuy FROM @daHuy;

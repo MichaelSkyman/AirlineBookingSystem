@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IPhieuDatChoRepository, PhieuDatChoRepository>();
         services.AddScoped<IChuyenBayRepository, ChuyenBayRepository>();
         services.AddScoped<IQuyDinhRepository, QuyDinhRepository>();
+        services.AddScoped<HuyPhieuQuaHanRepository>();
         return services;
     }
 }
