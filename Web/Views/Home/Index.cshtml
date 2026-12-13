@@ -23,7 +23,7 @@
             {
                 <a asp-controller="TraCuu" asp-action="Index">@chucNang.Ten</a>
             }
-            else if (chucNang.NhomVaiTro == PhanQuyen.BaoCao)
+            else if (chucNang.NhomVaiTro == PhanQuyen.BaoCao && chucNang.Ten == "Lập báo cáo")
             {
                 <a asp-controller="BaoCao" asp-action="Index">@chucNang.Ten</a>
             }

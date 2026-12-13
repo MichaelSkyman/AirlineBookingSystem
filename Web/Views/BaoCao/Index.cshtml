@@ -10,7 +10,7 @@
 <form method="get" asp-action="Index" class="card card-body mb-3">
   <div asp-validation-summary="All" class="text-danger mb-2"></div>
   <div class="row g-2 align-items-end">
-    <div class="col-md-3">
+    <div class="col-lg-3 col-md-5">
       <label class="form-label" for="loai">Loại báo cáo</label>
       <select id="loai" name="loai" class="form-select">
         <option value="@LoaiBaoCao.TheoThang" selected="@(Model.Loai == LoaiBaoCao.TheoThang)">
@@ -21,7 +21,7 @@
         </option>
       </select>
     </div>
-    <div class="col-md-2" id="nhomThang">
+    <div class="col-lg-2 col-md-3 col-sm-6" id="nhomThang">
       <label class="form-label" for="thang">Tháng</label>
       <select id="thang" name="thang" class="form-select">
         @for (var m = 1; m <= 12; m++)
@@ -30,18 +30,18 @@
         }
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-lg-2 col-md-4 col-sm-6">
       <label class="form-label" for="nam">Năm</label>
       <input id="nam" name="nam" type="number" min="2000" max="2100" class="form-control" value="@Model.Nam" />
     </div>
-    <div class="col-md-5 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Xem báo cáo</button>
-      <a class="btn btn-success"
+    <div class="col-lg-5 col-md-12 d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary text-nowrap">Xem báo cáo</button>
+      <a class="btn btn-success text-nowrap"
          asp-action="XuatExcel"
          asp-route-loai="@Model.Loai"
          asp-route-thang="@Model.Thang"
          asp-route-nam="@Model.Nam">Xuất Excel</a>
-      <a class="btn btn-danger"
+      <a class="btn btn-danger text-nowrap"
          asp-action="XuatPdf"
          asp-route-loai="@Model.Loai"
          asp-route-thang="@Model.Thang"

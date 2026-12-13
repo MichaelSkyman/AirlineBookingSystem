@@ -9,7 +9,7 @@
 <form method="get" asp-action="Index" class="card card-body mb-3">
   <div asp-validation-summary="All" class="text-danger mb-2"></div>
   <div class="row g-2 align-items-end">
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="maSanBayDi">Sân bay đi</label>
       <select id="maSanBayDi" name="maSanBayDi" class="form-select">
         <option value="">-- Tất cả --</option>
@@ -21,7 +21,7 @@
         }
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="maSanBayDen">Sân bay đến</label>
       <select id="maSanBayDen" name="maSanBayDen" class="form-select">
         <option value="">-- Tất cả --</option>
@@ -33,17 +33,17 @@
         }
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="tuNgay">Từ ngày</label>
       <input id="tuNgay" name="tuNgay" type="date" class="form-control"
              value="@(Model.TuNgay?.ToString("yyyy-MM-dd"))" />
     </div>
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="denNgay">Đến ngày</label>
       <input id="denNgay" name="denNgay" type="date" class="form-control"
              value="@(Model.DenNgay?.ToString("yyyy-MM-dd"))" />
     </div>
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="maHangVe">Hạng vé</label>
       <select id="maHangVe" name="maHangVe" class="form-select">
         <option value="">-- Tất cả --</option>
@@ -55,9 +55,9 @@
         }
       </select>
     </div>
-    <div class="col-md-2 d-flex gap-2">
-      <button type="submit" class="btn btn-primary w-100">Tra cứu</button>
-      <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+    <div class="col-xl-2 col-md-4 col-sm-6 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-fill text-nowrap">Tra cứu</button>
+      <a asp-action="Index" class="btn btn-outline-secondary text-nowrap">Đặt lại</a>
     </div>
   </div>
 </form>
