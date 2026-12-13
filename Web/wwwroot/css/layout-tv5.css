@@ -204,6 +204,10 @@ body {
     font-weight: 750;
   }
 
+  .app-shell main a.btn:is(:hover, :focus-visible) {
+    text-decoration: none;
+  }
+
   .app-shell main .btn-primary {
     --bs-btn-bg: #be450b;
     --bs-btn-border-color: #be450b;
@@ -415,8 +419,30 @@ body {
     text-decoration: none;
   }
 
-  body[data-app-page="Home"] .list-group-item > a:hover {
-    text-decoration: underline;
+  body[data-app-page="Home"] .app-shell main > .list-group > .list-group-item:has(> a) {
+    padding: 0;
+  }
+
+  body[data-app-page="Home"] .list-group-item > a {
+    align-self: stretch;
+    border-radius: inherit;
+    padding: .8rem .95rem;
+    color: var(--app-blue);
+  }
+
+  body[data-app-page="Home"] .list-group-item > a:is(:hover, :focus-visible) {
+    background-color: var(--app-blue-light);
+    color: var(--app-blue-dark);
+    box-shadow: inset 0 0 0 1px #8dbddc;
+  }
+
+  body[data-app-page="Home"] .list-group-item > a:focus-visible {
+    outline: 2px solid var(--app-blue);
+    outline-offset: 2px;
+  }
+
+  body[data-app-page="Home"] .list-group-item > a:active {
+    background-color: #d9edf9;
   }
 
   #thong-bao {
