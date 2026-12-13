@@ -138,7 +138,7 @@ else if (khoiTao.SanBayHoatDong.Count > qd.SoSanBayToiDa)
                             <th>Sân bay trung gian</th>
                             <th style="width: 12rem">Thời gian dừng (phút)</th>
                             <th>Ghi chú</th>
-                            <th style="width: 5rem"></th>
+                            <th class="d-print-none" style="width: 5rem"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -168,7 +168,7 @@ else if (khoiTao.SanBayHoatDong.Count > qd.SoSanBayToiDa)
                                        value="@Model.SanBayTrungGian[i].GhiChu"
                                        maxlength="255" class="form-control tg-ghi-chu" />
                             </td>
-                            <td class="text-end">
+                            <td class="text-end d-print-none">
                                 <button type="button" class="btn btn-sm btn-outline-danger btn-xoa-tg">Xóa</button>
                             </td>
                         </tr>

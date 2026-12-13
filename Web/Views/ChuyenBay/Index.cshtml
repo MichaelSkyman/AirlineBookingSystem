@@ -31,7 +31,7 @@ else
                     <th class="text-end">Đơn giá</th>
                     <th class="text-end">Tổng ghế</th>
                     <th>Giao dịch</th>
-                    <th class="text-end">Thao tác</th>
+                    <th class="text-end d-print-none">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -56,7 +56,7 @@ else
                             <span class="badge bg-secondary">@dong.SoVeDaBan vé · @dong.SoPhieuHoatDong phiếu</span>
                         }
                     </td>
-                    <td class="text-end text-nowrap">
+                    <td class="text-end d-print-none">
                         <a class="btn btn-sm btn-outline-secondary" asp-action="ChiTiet" asp-route-ma="@cb.MaChuyenBay">Chi tiết</a>
                         @if (dong.CoTheSuaXoa)
                         {

@@ -34,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<IGioiHanTanSuatService, GioiHanTanSuatService>();
         services.AddScoped<ITraCuuService, TraCuuService>();
         services.AddScoped<IBaoCaoService, BaoCaoService>();
+        services.AddScoped<HuyPhieuQuaHanService>();
         return services;
     }
 }

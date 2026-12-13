@@ -25,12 +25,34 @@ BEGIN TRY
         THROW 50106, N'Sai số dòng nhật ký.', 1;
     IF NOT EXISTS (SELECT 1 FROM dbo.PHIEUDATCHO WHERE MaPhieuDat='PD2026120599104' AND TrangThai=2)
         THROW 50107, N'Sai trạng thái phiếu đã xuất vé.', 1;
+    IF NOT EXISTS (
+        SELECT 1 FROM dbo.NHATKY WHERE HanhDong=N'Hủy phiếu quá hạn'
+            AND DoiTuong=N'PHIEUDATCHO PD2026120599105' AND MaNguoiDung IS NULL
+    )
+        THROW 50111, N'Lần chạy tự động phải ghi tác nhân hệ thống.', 1;
+
     -- Mô phỏng máy bỏ lỡ ngày quét. Phiếu đang giữ của chuyến hôm qua phải được xử lý.
     UPDATE dbo.PHIEUDATCHO SET TrangThai=1 WHERE MaPhieuDat='PD2026120599106';
     UPDATE dbo.CHUYENBAY SET NgayGioKhoiHanh=DATEADD(day,-1,@nay) WHERE MaChuyenBay=@cb;
     EXEC dbo.usp_HuyPhieuQuaHan;
     IF NOT EXISTS (SELECT 1 FROM dbo.PHIEUDATCHO WHERE MaPhieuDat='PD2026120599106' AND TrangThai=3)
         THROW 50108, N'Bỏ sót phiếu khi chạy bù.', 1;
+    DECLARE @quanLy int = (
+        SELECT MaNguoiDung FROM dbo.NGUOIDUNG WHERE TenDangNhap='tv4.demo.quanly'
+    );
+    IF @quanLy IS NULL
+        THROW 50112, N'Thiếu tài khoản quản lý mẫu.', 1;
+
+    DECLARE @nhatKyTruoc bigint = (SELECT ISNULL(MAX(MaNhatKy), 0) FROM dbo.NHATKY);
+    UPDATE dbo.PHIEUDATCHO SET TrangThai=1 WHERE MaPhieuDat='PD2026120599106';
+    EXEC dbo.usp_HuyPhieuQuaHan @MaNguoiDung=@quanLy;
+    IF NOT EXISTS (
+        SELECT 1 FROM dbo.NHATKY WHERE MaNhatKy > @nhatKyTruoc
+            AND HanhDong=N'Hủy phiếu quá hạn' AND DoiTuong=N'PHIEUDATCHO PD2026120599106'
+            AND MaNguoiDung=@quanLy
+    )
+        THROW 50113, N'Lần quét từ Web chưa ghi đúng người thực hiện.', 1;
+
     ROLLBACK;
     PRINT N'PASS - Da rollback du lieu thu.';
 END TRY
