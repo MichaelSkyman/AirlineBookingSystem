@@ -1,29 +1,216 @@
-body { margin-bottom: 0; }
-.app-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; padding:1rem 2rem; border-bottom:1px solid #cbd5db; }
-.app-header > a { font-weight:700; color:#153e52; text-decoration:none; }
-.app-shell { display:grid; grid-template-columns:13rem minmax(0,1fr); min-height:80vh; }
-.app-shell main { min-width:0; overflow-x:auto; padding:1.5rem; }
-.app-nav { padding:1rem; background:#edf4f6; }
-.app-nav a, .app-nav summary { display:block; padding:.55rem; color:#18485e; }
-.app-nav p { padding:.55rem; }
-@media(max-width:700px) { .app-shell { display:block; } .app-shell main { padding:.75rem; } }
-@media print { .app-nav,.app-header,footer,#thong-bao { display:none!important; } .app-shell { display:block; min-height:0; } .app-shell main { overflow:visible; padding:0; } }
-
-.app-shell main .form-control,
-.app-shell main .form-select {
-  min-width: 0;
+body {
+  margin-bottom: 0;
 }
 
-.app-shell main .table-responsive {
-  overflow-x: auto;
-}
+@media screen {
+  body {
+    background: #f3f6fa;
+    color: #17283f;
+  }
 
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .65rem 1rem;
+    min-height: 4rem;
+    padding: .85rem 1.5rem;
+    background: #142d4e;
+    color: #fff;
+  }
 
-.app-shell main form.card > .row > .d-flex {
-  flex-wrap: wrap;
+  .app-header > a {
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .app-header .text-muted,
+  .app-header .nav-link {
+    color: #e2ebf8 !important;
+  }
+
+  .app-header .btn-outline-secondary {
+    color: #fff;
+    border-color: #a5b6cc;
+    border-radius: .5rem;
+  }
+
+  .app-header .btn-outline-secondary:hover {
+    background: #fff;
+    color: #142d4e;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr);
+    min-height: calc(100vh - 7.5rem);
+  }
+
+  .app-nav {
+    padding: 1.25rem .8rem;
+    background: #fff;
+    border-right: 1px solid #dce4ef;
+  }
+
+  .app-nav a,
+  .app-nav summary {
+    padding: .6rem .7rem;
+    border-radius: .45rem;
+    color: #304665;
+    font-size: .94rem;
+    text-decoration: none;
+  }
+
+  .app-nav a {
+    display: block;
+    margin-bottom: .15rem;
+  }
+
+  .app-nav summary {
+    cursor: pointer;
+  }
+
+  .app-nav a:hover,
+  .app-nav summary:hover {
+    background: #eff4fb;
+    color: #163f73;
+  }
+
+  .app-nav a[aria-current="page"] {
+    background: #e8f0fb;
+    box-shadow: inset 3px 0 #2863a0;
+    color: #163f73;
+    font-weight: 700;
+  }
+
+  .app-nav a:focus-visible,
+  .app-nav summary:focus-visible {
+    outline: 2px solid #2863a0;
+    outline-offset: 2px;
+  }
+
+  .app-nav details {
+    margin-top: .85rem;
+    padding-top: .6rem;
+    border-top: 1px solid #dce4ef;
+  }
+
+  .app-nav details p {
+    margin: .25rem .7rem;
+    color: #405573;
+    font-size: .875rem;
+  }
+
+  .app-nav [data-quet-huy-phieu] .btn {
+    padding: .6rem .7rem;
+    border-color: #efc9c5;
+    background: #fff4f2;
+    color: #982b24;
+    font-size: .875rem;
+    text-align: left;
+  }
+
+  .app-nav [data-quet-huy-phieu] .btn:hover {
+    border-color: #982b24;
+    background: #982b24;
+    color: #fff;
+  }
+
+  .app-shell main {
+    min-width: 0;
+    overflow-x: auto;
+    padding: clamp(1rem, 2vw, 2rem);
+  }
+
+  .app-shell main h1 {
+    color: #142d4e;
+    font-weight: 700;
+  }
+
+  .app-shell main .card,
+  .app-shell main .table-responsive {
+    border: 1px solid #dce4ef;
+    border-radius: .7rem;
+    background: #fff;
+  }
+
+  .app-shell main .card-header {
+    background: #eff4fb;
+    color: #233e61;
+  }
+
+  .app-shell main .form-control,
+  .app-shell main .form-select {
+    min-width: 0;
+    border-color: #bccadd;
+    border-radius: .45rem;
+  }
+
+  .app-shell main .table-responsive {
+    overflow: auto;
+  }
+
+  .app-shell main .table-responsive > table {
+    margin-bottom: 0;
+  }
+
+  .app-shell main .table thead th {
+    --bs-table-bg: #eaf0f8;
+    --bs-table-color: #233e61;
+    vertical-align: middle;
+  }
+
+  .app-shell main .cot-thao-tac .btn {
+    white-space: nowrap;
+  }
+
+  .app-shell main form.card > .row > .d-flex {
+    flex-wrap: wrap;
+  }
+
+  #thong-bao {
+    z-index: 1080;
+    max-width: min(30rem, calc(100vw - 2rem));
+    box-shadow: 0 .3rem 1rem #142d4e26;
+  }
+
+  body > footer {
+    padding-block: .8rem;
+    background: #fff;
+  }
+
+  @media (max-width: 700px) {
+    .app-shell {
+      display: block;
+    }
+
+    .app-nav {
+      border-right: 0;
+      border-bottom: 1px solid #dce4ef;
+    }
+  }
 }
 
 @media print {
+  .app-nav,
+  .app-header,
+  body > footer,
+  #thong-bao {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  .app-shell main {
+    overflow: visible;
+    padding: 0;
+  }
+
   .app-shell main .btn,
   .app-shell main .pagination,
   .app-shell main .cot-thao-tac,

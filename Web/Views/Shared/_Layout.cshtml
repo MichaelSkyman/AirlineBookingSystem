@@ -11,38 +11,43 @@
     <link rel="stylesheet" href="~/css/layout-tv5.css" asp-append-version="true" />
 </head>
 <body>
-    @{ var vaiTro = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value; }
+    @{
+        var vaiTro = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        var controllerHienTai = ViewContext.RouteData.Values["controller"] as string;
+        string? TrangHienTai(string controller) =>
+            string.Equals(controllerHienTai, controller, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    }
     <header class="app-header">
         <a asp-controller="Home" asp-action="Index">Bán vé máy bay</a>
         <partial name="_ThanhNguoiDung" />
     </header>
     <div class="app-shell">
         <nav class="app-nav" aria-label="Điều hướng chính">
-            <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+            <a asp-controller="Home" asp-action="Index" aria-current="@(TrangHienTai("Home"))">Trang chủ</a>
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.BanVeDatVe))
             {
-                <a asp-controller="BanVe" asp-action="Index">Bán vé</a>
-                <a asp-controller="DatVe" asp-action="Index">Đặt vé</a>
+                <a asp-controller="BanVe" asp-action="Index" aria-current="@(TrangHienTai("BanVe"))">Bán vé</a>
+                <a asp-controller="DatVe" asp-action="Index" aria-current="@(TrangHienTai("DatVe"))">Đặt vé</a>
             }
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.NhanLichBay))
             {
-                <a asp-controller="ChuyenBay" asp-action="Index">Nhận lịch chuyến bay</a>
+                <a asp-controller="ChuyenBay" asp-action="Index" aria-current="@(TrangHienTai("ChuyenBay"))">Nhận lịch chuyến bay</a>
             }
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.QuyDinh))
             {
-                <a asp-controller="QuyDinh" asp-action="Index">Thay đổi quy định</a>
+                <a asp-controller="QuyDinh" asp-action="Index" aria-current="@(TrangHienTai("QuyDinh"))">Thay đổi quy định</a>
             }
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.TraCuu))
             {
-                <a asp-controller="TraCuu" asp-action="Index">Tra cứu chuyến bay</a>
+                <a asp-controller="TraCuu" asp-action="Index" aria-current="@(TrangHienTai("TraCuu"))">Tra cứu chuyến bay</a>
             }
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.BaoCao))
             {
-                <a asp-controller="BaoCao" asp-action="Index">Báo cáo doanh thu</a>
+                <a asp-controller="BaoCao" asp-action="Index" aria-current="@(TrangHienTai("BaoCao"))">Báo cáo doanh thu</a>
             }
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.QuanTriTaiKhoan))
             {
-                <a asp-controller="TaiKhoan" asp-action="Index">Quản lý tài khoản</a>
+                <a asp-controller="TaiKhoan" asp-action="Index" aria-current="@(TrangHienTai("TaiKhoan"))">Quản lý tài khoản</a>
             }
             @if (PhanQuyen.DuocPhep(vaiTro, HuyPhieuQuaHanService.VaiTroDuocQuet))
             {
@@ -55,7 +60,7 @@
                 <p>Dùng Ctrl+P để xem trước bản in.</p>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a asp-controller="TroGiup" asp-action="Index">Hướng dẫn sử dụng</a>
+                    <a asp-controller="TroGiup" asp-action="Index" aria-current="@(TrangHienTai("TroGiup"))">Hướng dẫn sử dụng</a>
                 }
             </details>
         </nav>
