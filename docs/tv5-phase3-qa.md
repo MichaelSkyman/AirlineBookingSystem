@@ -1,0 +1,60 @@
+# Phase 3 · Kiểm thử và báo cáo QA của TV5
+
+Đối chiếu mã nguồn trên `develop` tại commit `48b522e6`, SRS mục 4.3–4.5 và bảng phân công Phase 3. Bảng dưới đây bao phủ phần trực tiếp của TV5. Các mã REQ/BR ngoài phạm vi này cần lấy từ kết quả kiểm thử của TV1–TV4 để chốt báo cáo toàn nhóm.
+
+**Trạng thái:** Đạt giới hạn = có kết quả ở lượt trước hoặc chỉ đã kiểm tra một phần yêu cầu. Qua rà mã = đã xác định sai lệch bằng mã nguồn. Chưa chạy = thiếu kết quả thực nghiệm. Số liệu demo từng thấy chỉ dùng làm bằng chứng cho lượt đã chạy.
+
+## Bảng ca kiểm thử
+
+| ID | Mã SRS | Cách kiểm thử | Kết quả kỳ vọng | Trạng thái và bằng chứng |
+|---|---|---|---|---|
+| JOB-01 | REQ-3.4, BR-3.4 | Để máy demo hoạt động qua 00:00 UTC+7. Kiểm tra lịch sử task và dữ liệu demo trước/sau. | Tác vụ được kích hoạt bởi lịch 00:00, action thành công, phiếu đủ điều kiện chuyển 1 → 3 và có nhật ký. | Chưa chạy. Next Run Time chỉ xác nhận cấu hình. |
+| JOB-02 | REQ-3.4, BR-3.4 | Đối chiếu tác vụ thử khi bỏ lỡ lịch và chạy script SQL trên DB demo có seed gốc. | Tác vụ chạy bù, thủ tục xử lý cả phiếu còn giữ chỗ từ ngày trước. | Đạt giới hạn. Task thử hẹn 19:34:21, chạy lúc 19:41:06, mã 0. Script SQL mô phỏng phiếu chuyến hôm qua đã PASS. |
+| JOB-03 | REQ-3.4, BR-3.4, REQ-4.3 | Trên DB demo dùng chuyến/hạng có 10 ghế, 4 vé, 2 phiếu giữ chỗ quá hạn. Đo ghế trống và số nhật ký ở trước lần đầu, sau lần đầu và sau lần hai. | Ghế trống 4 → 6 → 6. Lần hai hủy 0 phiếu và ghi thêm 0 nhật ký hủy. | Đạt giới hạn. Script cũ đã xác nhận hủy lặp 0 và không ghi trùng kỳ vọng. Chưa đo trực tiếp ba mốc ghế. |
+| JOB-04 | REQ-3.4, BR-3.4 | Chạy `database/kiem_tra/kiem_tra_job_huy_phieu.sql` trên DB test riêng có seed gốc. | Phiếu ngoài ngưỡng còn ở trạng thái 1. Phiếu đúng ngưỡng chuyển 3. Phiếu đã xuất vé giữ trạng thái 2. Nhật ký tự động có tác nhân hệ thống. Dữ liệu thử được rollback. | Đạt giới hạn. Lượt trước script trả 0, 2, 1, 1 và PASS rollback. |
+| JOB-05 | Yêu cầu Phase 2, SE-3 | Đăng nhập từng vai trò vào web demo. Quản lý quét phiếu, quét lại, kiểm tra NHATKY. | Quản lý và Quản trị được quét. Nhân viên bán vé bị hạn chế. Nhật ký ghi đúng người quét. | Đạt giới hạn. Quản lý hủy 2 phiếu, nhật ký ghi `tv4.demo.quanly`. Đã kiểm tra hiển thị nút theo vai trò. |
+| BM4-01 | REQ-4.1, BR-4.1 | Mở BM4, lọc Nội Bài, rồi thêm sân bay đến, hạng vé và khoảng ngày. Đối chiếu các chuyến khớp tất cả tiêu chí riêng với DB demo. | Bộ lọc AND, mặc định theo khoảng ngày và chuyến chưa khởi hành. | Đạt giới hạn. Lượt Edge trước 9 → 2 chuyến đi Nội Bài → 9 sau Đặt lại. Chưa đối chiếu tổ hợp với DB. |
+| BM4-02 | REQ-4.1, BR-4.3 | Tìm theo mã và thử cờ chỉ còn ghế với dữ liệu có chuyến đủ ghế và hết ghế. | Có thể dùng hai tiêu chí theo SRS. Kết quả rỗng có thông báo phù hợp. | Qua rà mã. Form hiện tại trên `develop` thiếu bộ lọc mã chuyến và cờ chỉ còn ghế. Cần TV2 xác nhận yêu cầu hoặc phiên bản SRS áp dụng. |
+| BM4-03 | REQ-4.1, BR-4.2 | Thử sân bay đi trùng sân bay đến, đảo từ/đến ngày, khoảng ngày dài hơn một năm. | Báo lỗi từng trường hợp, không trả dữ liệu tìm kiếm. | Chưa chạy. |
+| BM4-04 | REQ-4.2 | Thêm đủ chuyến để vượt một trang, lọc và chuyển trang. | Thứ tự nhất quán, giữ bộ lọc, không lặp hay mất dòng giữa các trang. | Chưa chạy. |
+| BM4-05 | REQ-4.3 | Đối chiếu từng hạng với tổng ghế, vé đã bán và phiếu trạng thái 1. Dùng cả phiếu trạng thái 2, 3. | Ghế trống = tổng ghế − vé đã bán − phiếu trạng thái 1. Không trừ thêm phiếu đã xuất vé hay đã hủy. | Chưa chạy trên DB đối chiếu. |
+| BM4-06 | REQ-4.4, BR-4.4 | Từ một dòng BM4 thử mở Chi tiết, Bán vé và Đặt vé. Thử chuyến còn ghế nhưng đã quá hạn đặt, và chuyến hết ghế. | Mở đúng chuyến ở Chi tiết/BM2/BM3. Nút Bán và Đặt tuân thủ hai điều kiện riêng. | Qua rà mã. BM4 thiếu thao tác Chi tiết. Hai nút dùng chung điều kiện còn ghế và chưa khởi hành, chưa thấy kiểm tra hạn đặt riêng trong view. Chưa thử ca biên trên web. |
+| BM4-07 | REQ-4.2, BR-4.5 | Đo thời gian tra cứu trên dữ liệu đại diện, thử giới hạn truy vấn dài trong môi trường test. | Tra cứu dưới 2 giây theo PE-1. Quá 10 giây thì dừng và đề nghị thu hẹp điều kiện. | Chưa đo. |
+| BM5-01 | REQ-5.1, REQ-5.3, BR-3.6, BR-5.3, BR-5.4 | Chọn tháng có vé bán trực tiếp, vé xuất từ phiếu và chuyến chưa bán vé. Đối chiếu danh sách chuyến trong tháng, số vé và tổng giá lưu trong VE. | Có chuyến 0 vé. Vé xuất từ phiếu được tính một lần. Phiếu đặt hoặc đã hủy không tạo doanh thu. | Đạt giới hạn. Đã mở được báo cáo tháng và thấy chuyến 0 vé. Chưa đối chiếu tổng với VE. |
+| BM5-02 | REQ-5.2, REQ-5.3, BR-5.4, BR-5.6 | Chọn cả năm, đối chiếu từng dòng với tổng BM5.1 của tháng tương ứng. | Đủ 12 tháng. Từng tổng tháng khớp, tiền VNĐ có phân cách hàng nghìn. | Đạt giới hạn. Edge đã hiển thị đủ 12 tháng của 2026. Chưa đối chiếu 12 tổng. |
+| BM5-03 | REQ-5.3, BR-5.5 | Dùng kỳ doanh thu bằng 0 và kỳ có nhiều dòng gây lệch làm tròn. | Kỳ 0 có toàn bộ tỉ lệ 0,00%. Kỳ dương làm tròn hai chữ số, dòng lớn nhất bù sai số để tổng đúng 100,00%. | Chưa chạy. |
+| BM5-04 | BR-5.1 | Kiểm tra đường dẫn báo cáo và URL xuất tệp bằng Quản lý và vai trò không được phép. | Quản lý được truy cập. Vai trò khác bị từ chối truy cập. | Đạt giới hạn. Đã mở báo cáo bằng Quản lý. Chưa thử truy cập URL bằng vai trò khác. |
+| BM5-05 | BR-5.2 | Chọn kỳ tương lai và kỳ hiện tại theo giờ UTC+7. | Kỳ tương lai bị từ chối. Kỳ hiện tại hiển thị ngày tạm tính. | Chưa chạy. |
+| BM5-06 | REQ-5.4 | Với từng loại báo cáo, xuất PDF, Excel và in thử. Mở tệp, so tiêu đề, kỳ, số dòng, tổng doanh thu với màn hình. | Tệp mở được, đúng kỳ và số liệu. Bản in đọc được và ẩn menu. | Đạt giới hạn. Đã xem trước bản in, chưa xác nhận nội dung tệp xuất. |
+
+## Thu bằng chứng Task 00:00 trên Windows
+
+Chạy bằng **PowerShell thường** trên máy đã tạo task, dùng cửa sổ Admin nếu quyền đọc nhật ký bị từ chối. Các lệnh sau chỉ đọc dữ liệu.
+
+~~~powershell
+$taskName = 'SE104-HuyPhieuQuaHan'
+$task = Get-ScheduledTask -TaskName $taskName -ErrorAction Stop
+$task | Get-ScheduledTaskInfo | Format-List LastRunTime, LastTaskResult, NextRunTime
+$task.Triggers | Select-Object StartBoundary, Enabled
+$task.Settings | Select-Object StartWhenAvailable, MultipleInstances
+
+$taskFullName = "$($task.TaskPath)$($task.TaskName)"
+$logName = 'Microsoft-Windows-TaskScheduler/Operational'
+$log = Get-WinEvent -ListLog $logName -ErrorAction Stop
+if (-not $log.IsEnabled) {
+    Write-Output 'Task History chua bat. Can doi lan chay tiep theo sau khi bat History.'
+} else {
+    $filter = "*[EventData[Data[@Name='TaskName']='$taskFullName']]"
+    Get-WinEvent -LogName $logName -FilterXPath $filter -MaxEvents 25 |
+        Select-Object TimeCreated, Id, Message | Format-List
+}
+~~~
+
+Đối chiếu sự kiện kích hoạt theo lịch quanh 00:00 và sự kiện hoàn tất cùng lượt. Ghi giờ địa phương, ngày chạy, mã thoát và mã phiếu demo. Nếu lịch sử đã tắt, bật **Enable All Tasks History** trong Task Scheduler rồi lấy bằng chứng ở lần chạy tiếp theo. Mã 0 của một lần chạy tay không chứng minh giờ kích hoạt tự động. Khi thử SQL hoặc chạy lặp có dữ liệu, dùng DB demo riêng.
+
+## Test Report · Bản đang tổng hợp
+
+- **Phạm vi đã có bằng chứng:** Luồng SQL hủy và rollback, task chạy bù mô phỏng, quét trên web kèm tác nhân, thao tác tra cứu cơ bản, báo cáo tháng/năm và xem trước bản in.
+- **Sai lệch cần theo dõi:** BM4 thiếu thao tác xem chi tiết theo REQ-4.4 và thiếu một số tiêu chí theo REQ-4.1. Điều kiện riêng cho nút Đặt vé cần kiểm tra theo BR-4.4. Chuyển các mục BM4 cho TV2 xác nhận. PR #9 sửa liên kết và bố cục, cần kiểm tra lại các luồng bị ảnh hưởng sau khi gộp.
+- **Kiểm thử tự động:** File test của TV3 trên bản `develop` đối chiếu còn cú pháp `N"..."` trong C#, gây CS1003. Kết quả chạy xUnit và mức bao phủ ≥70% của TV5 chưa được xác nhận.
+- **Điều kiện chốt:** Thu log JOB-01, đo ghế ở JOB-03, chạy các ca đối chiếu BM4/BM5 và nhận kết quả test của TV1–TV4. Tổng hợp mỗi ca theo ID, kết quả, commit/môi trường, bằng chứng và lỗi cần xử lý.
