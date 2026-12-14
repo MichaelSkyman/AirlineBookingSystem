@@ -40,7 +40,7 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
         await repo.ThemAsync(
             cb,
             [new("CB901", "HV1", 10), new("CB901", "HV2", 20)],
-            [new("CB901", "TVC", 1, 15, N"Dừng kỹ thuật")]);
+            [new("CB901", "TVC", 1, 15, "Dừng kỹ thuật")]);
 
         var chiTiet = await repo.LayChiTietAsync("CB901");
         Assert.NotNull(chiTiet);
