@@ -1,5 +1,7 @@
 using AirlineBooking.BLL;
 using AirlineBooking.BLL.HeThong;
+using AirlineBooking.BLL.KhaiThacBay;
+using AirlineBooking.BLL.QuyDinh;
 using AirlineBooking.BLL.TaiKhoan;
 using AirlineBooking.BLL.TanSuat;
 using AirlineBooking.BLL.XacThuc;
@@ -62,6 +64,8 @@ public class NhatKyServiceTests
         Assert.IsType<NhatKyService>(phamVi.ServiceProvider.GetRequiredService<INhatKyService>());
         phamVi.ServiceProvider.GetRequiredService<IDangNhapService>();
         phamVi.ServiceProvider.GetRequiredService<ITaiKhoanService>();
+        phamVi.ServiceProvider.GetRequiredService<IChuyenBayService>();
+        phamVi.ServiceProvider.GetRequiredService<IQuyDinhService>();
         phamVi.ServiceProvider.GetRequiredService<IGioiHanTanSuatService>();
     }
 }

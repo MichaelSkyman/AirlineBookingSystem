@@ -1,10 +1,507 @@
-body { margin-bottom: 0; }
-.app-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; padding:1rem 2rem; border-bottom:1px solid #cbd5db; }
-.app-header > a { font-weight:700; color:#153e52; text-decoration:none; }
-.app-shell { display:grid; grid-template-columns:13rem minmax(0,1fr); min-height:80vh; }
-.app-shell main { min-width:0; overflow-x:auto; padding:1.5rem; }
-.app-nav { padding:1rem; background:#edf4f6; }
-.app-nav a, .app-nav summary { display:block; padding:.55rem; color:#18485e; }
-.app-nav p { padding:.55rem; }
-@media(max-width:700px) { .app-shell { display:block; } .app-shell main { padding:.75rem; } }
-@media print { .app-nav,.app-header,footer,#thong-bao { display:none!important; } .app-shell { display:block; min-height:0; } .app-shell main { overflow:visible; padding:0; } }
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/Manrope-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+body {
+  margin-bottom: 0;
+}
+
+@media screen {
+  body {
+    --app-ink: #192f44;
+    --app-muted: #51677b;
+    --app-blue: #0665a9;
+    --app-blue-dark: #034e85;
+    --app-blue-light: #e9f5fd;
+    --app-border: #d6e3ed;
+    --bs-body-font-family: Manrope, "Segoe UI", system-ui, sans-serif;
+    --bs-body-color: var(--app-ink);
+    --bs-body-bg: #f1f7fb;
+    --bs-body-font-size: .9375rem;
+    --bs-body-line-height: 1.55;
+    --bs-link-color: var(--app-blue);
+    --bs-link-hover-color: var(--app-blue-dark);
+    --bs-link-color-rgb: 6, 101, 169;
+    --bs-link-hover-color-rgb: 3, 78, 133;
+  }
+
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .65rem 1rem;
+    min-height: 4.2rem;
+    padding: .75rem clamp(1rem, 3vw, 2.5rem);
+    background: #fff;
+    border-bottom: 1px solid var(--app-border);
+    box-shadow: 0 2px 8px #184f7910;
+  }
+
+  .app-header > a {
+    color: var(--app-blue-dark);
+    font-size: 1.12rem;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    text-decoration: none;
+  }
+
+  .app-header .text-muted {
+    color: var(--app-muted) !important;
+    font-weight: 650;
+  }
+
+  .app-header .btn-outline-secondary {
+    --bs-btn-color: var(--app-blue-dark);
+    --bs-btn-border-color: #adccdf;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--app-blue-dark);
+    --bs-btn-hover-border-color: var(--app-blue-dark);
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 14.25rem minmax(0, 1fr);
+    min-height: calc(100vh - 7.5rem);
+  }
+
+  .app-nav {
+    padding: 1.3rem .85rem;
+    background: #fff;
+    border-right: 1px solid var(--app-border);
+  }
+
+  .app-nav a,
+  .app-nav summary {
+    padding: .52rem .7rem;
+    border-radius: .65rem;
+    color: var(--app-muted);
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .app-nav a {
+    display: block;
+    margin-bottom: .2rem;
+  }
+
+  .app-nav summary {
+    cursor: pointer;
+  }
+
+  .app-nav a:hover,
+  .app-nav summary:hover {
+    background: #f0f7fc;
+    color: var(--app-blue-dark);
+  }
+
+  .app-nav a[aria-current="page"] {
+    background: var(--app-blue-light);
+    box-shadow: inset 3px 0 #1690d0;
+    color: var(--app-blue-dark);
+    font-weight: 800;
+  }
+
+  .app-nav a:focus-visible,
+  .app-nav summary:focus-visible {
+    outline: 2px solid var(--app-blue);
+    outline-offset: 2px;
+  }
+
+  .app-nav details {
+    margin-top: .85rem;
+    padding-top: .65rem;
+    border-top: 1px solid var(--app-border);
+  }
+
+  .app-nav details p {
+    margin: .2rem .7rem;
+    color: var(--app-muted);
+    font-size: .825rem;
+  }
+
+  .app-nav [data-quet-huy-phieu] .btn {
+    padding: .58rem .7rem;
+    border-color: #edcbc7;
+    background: #fff6f4;
+    color: #942c26;
+    font-size: .83rem;
+    text-align: left;
+  }
+
+  .app-nav [data-quet-huy-phieu] .btn:hover {
+    border-color: #942c26;
+    background: #942c26;
+    color: #fff;
+  }
+
+  .app-shell main {
+    min-width: 0;
+    overflow-x: auto;
+    padding: clamp(1.15rem, 2.7vw, 2.7rem);
+  }
+
+  .app-shell main h1 {
+    color: #112f4a;
+    font-size: clamp(1.5rem, 2vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.22;
+  }
+
+  .app-shell main h2 {
+    color: var(--app-ink);
+    font-weight: 750;
+    letter-spacing: -.016em;
+  }
+
+  .app-shell main .card,
+  .app-shell main .table-responsive {
+    border: 1px solid var(--app-border);
+    border-radius: .9rem;
+    background: #fff;
+    box-shadow: 0 4px 14px #184f790b;
+  }
+
+  .app-shell main .card-header {
+    background: #f3f9fd;
+    border-bottom-color: var(--app-border);
+    color: var(--app-ink);
+    font-weight: 750;
+  }
+
+  .app-shell main .form-label {
+    margin-bottom: .35rem;
+    color: #314d65;
+    font-size: .875rem;
+    font-weight: 750;
+  }
+
+  .app-shell main .form-control,
+  .app-shell main .form-select {
+    min-width: 0;
+    border-color: #b8cddd;
+    border-radius: .62rem;
+    background-color: #fff;
+  }
+
+  .app-shell main .form-control:focus,
+  .app-shell main .form-select:focus {
+    border-color: var(--app-blue);
+    box-shadow: 0 0 0 .19rem #1b8ed124;
+  }
+
+  .app-header .btn,
+  .app-nav .btn,
+  .app-shell main .btn {
+    border-radius: .6rem;
+    font-weight: 750;
+  }
+
+  .app-shell main a.btn:is(:hover, :focus-visible) {
+    text-decoration: none;
+  }
+
+  .app-shell main .btn-primary {
+    --bs-btn-bg: #be450b;
+    --bs-btn-border-color: #be450b;
+    --bs-btn-hover-bg: #a43908;
+    --bs-btn-hover-border-color: #a43908;
+    --bs-btn-active-bg: #933406;
+    --bs-btn-active-border-color: #933406;
+    --bs-btn-disabled-bg: #be450b;
+    --bs-btn-disabled-border-color: #be450b;
+    --bs-btn-focus-shadow-rgb: 190, 69, 11;
+  }
+
+  .app-shell main .table-responsive {
+    overflow: auto;
+  }
+
+  .app-shell main .table-responsive > table {
+    margin-bottom: 0;
+  }
+
+  .app-shell main .table {
+    --bs-table-border-color: #e0e9f0;
+    --bs-table-hover-bg: #edf7fe;
+    font-size: .86rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app-shell main .table thead th {
+    --bs-table-bg: #eaf5fc;
+    --bs-table-color: #24475f;
+    vertical-align: middle;
+    font-weight: 800;
+  }
+
+  .app-shell main .table > :not(caption) > * > * {
+    padding: .6rem .68rem;
+  }
+
+  /* BM1 and BM4: keep complete values together. Only names need to wrap. */
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) main:has(> .table-responsive > .table-hover) {
+    padding-inline: clamp(1rem, 1.45vw, 2rem);
+  }
+
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) main > .table-responsive > .table-hover {
+    --cell-x: clamp(.36rem, calc(1.4vw - .8rem), .85rem);
+    line-height: 1.45;
+    font-weight: 500;
+  }
+
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) .app-shell main > .table-responsive > .table-hover > :is(thead, tbody) > tr > :is(th, td) {
+    padding: .68rem var(--cell-x, .68rem);
+    vertical-align: middle;
+    border-inline-width: 0;
+  }
+
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) .app-shell main > .table-responsive > .table-hover thead th {
+    background-color: #eaf5fc;
+    color: #294b65;
+    border-bottom: 1px solid #cddfe9;
+    font-size: .8125rem;
+    font-weight: 750;
+    text-wrap: balance;
+  }
+
+  body[data-app-page="ChuyenBay"] main > .table-responsive .table-hover td:not(:nth-child(2), :nth-child(3)),
+  body[data-app-page="TraCuu"] main > .table-responsive td:not(:nth-child(3), :nth-child(4), [colspan]),
+  body[data-app-page="BaoCao"] main > .table-responsive td.text-end {
+    white-space: nowrap;
+  }
+
+  body[data-app-page="ChuyenBay"] main > .table-responsive .table-hover td:is(:nth-child(2), :nth-child(3)),
+  body[data-app-page="TraCuu"] main > .table-responsive td:is(:nth-child(3), :nth-child(4)) {
+    min-width: 7.4rem;
+    text-wrap: balance;
+  }
+
+  body:is([data-app-page="ChuyenBay"], [data-app-page="TraCuu"]) .app-shell main > .table-responsive .table-hover .btn {
+    white-space: nowrap;
+    padding: .34rem .46rem;
+    font-size: .8125rem;
+    border-radius: .48rem;
+  }
+
+  .app-shell main .cot-thao-tac {
+    text-align: center;
+    width: 1%;
+  }
+
+  .app-shell main .cot-thao-tac .btn-group {
+    gap: .35rem;
+  }
+
+  .app-shell main .cot-thao-tac .btn-group > .btn {
+    margin: 0;
+  }
+
+  .app-shell main form.card > .row > .d-flex {
+    flex-wrap: wrap;
+  }
+
+  /* BM4: size the filters by available space inside the card. */
+  body[data-app-page="TraCuu"] main > form.card {
+    container-type: inline-size;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card > .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+    margin: 0;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card > .row > div {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card > .row > .d-flex {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-app-page="TraCuu"] main > form.card :is(.form-control, .form-select, .btn) {
+    min-height: 2.625rem;
+    font-size: .9rem;
+    padding-inline-start: .6rem;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    white-space: nowrap;
+    padding-inline: .5rem;
+  }
+
+  body[data-app-page="TraCuu"] main > form.card .btn-primary {
+    color: white;
+    background-color: var(--app-blue);
+    border-color: var(--app-blue);
+  }
+
+  body[data-app-page="TraCuu"] main > form.card .btn-primary:is(:hover, :active) {
+    background-color: var(--app-blue-dark);
+    border-color: var(--app-blue-dark);
+  }
+
+  body[data-app-page="TraCuu"] main > form.card + .d-flex {
+    flex-wrap: wrap;
+    gap: .5rem;
+    font-size: .9rem;
+  }
+
+  @container (min-width: 26rem) {
+    body[data-app-page="TraCuu"] main > form.card > .row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 64rem) {
+    body[data-app-page="TraCuu"] main > form.card > .row {
+      grid-template-columns: repeat(2, minmax(0, 1.35fr)) repeat(2, 9.5rem) minmax(9rem, 1fr) 11.5rem;
+    }
+  }
+
+  /* BM5: leave room for the full report title and keep export controls together. */
+  body[data-app-page="BaoCao"] main > form.card > .row > :first-child {
+    flex: 1 1 21rem;
+    min-width: min(100%, 20rem);
+  }
+
+  body[data-app-page="BaoCao"] main > form.card > .row > :has(> :is(#thang, #nam)) {
+    flex: 1 1 8rem;
+  }
+
+  body[data-app-page="BaoCao"] main > form.card > .row > .d-flex {
+    flex: 1 1 24rem;
+    gap: .5rem;
+  }
+
+  body[data-app-page="Home"] .app-shell main > .list-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .75rem;
+    width: 100%;
+    max-width: 52rem;
+  }
+
+  body[data-app-page="Home"] .app-shell main > .list-group > .list-group-item {
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: .8rem .95rem;
+    border: 1px solid var(--app-border);
+    border-radius: .75rem;
+    background: #fff;
+    color: var(--app-muted);
+  }
+
+  body[data-app-page="Home"] .list-group-item > a {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+    flex: 1;
+    font-weight: 750;
+    text-decoration: none;
+  }
+
+  body[data-app-page="Home"] .app-shell main > .list-group > .list-group-item:has(> a) {
+    padding: 0;
+  }
+
+  body[data-app-page="Home"] .list-group-item > a {
+    align-self: stretch;
+    border-radius: inherit;
+    padding: .8rem .95rem;
+    color: var(--app-blue);
+  }
+
+  body[data-app-page="Home"] .list-group-item > a:is(:hover, :focus-visible) {
+    background-color: var(--app-blue-light);
+    color: var(--app-blue-dark);
+    box-shadow: inset 0 0 0 1px #8dbddc;
+  }
+
+  body[data-app-page="Home"] .list-group-item > a:focus-visible {
+    outline: 2px solid var(--app-blue);
+    outline-offset: 2px;
+  }
+
+  body[data-app-page="Home"] .list-group-item > a:active {
+    background-color: #d9edf9;
+  }
+
+  #thong-bao {
+    z-index: 1080;
+    max-width: min(30rem, calc(100vw - 2rem));
+    box-shadow: 0 .3rem 1rem #142d4e26;
+  }
+
+  body > footer {
+    padding-block: .8rem;
+    background: #fff;
+  }
+
+  @media (max-width: 700px) {
+    .app-shell {
+      display: block;
+    }
+
+    .app-nav {
+      border-right: 0;
+      border-bottom: 1px solid var(--app-border);
+    }
+  }
+}
+
+@media print {
+  .app-nav,
+  .app-header,
+  body > footer,
+  #thong-bao {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  .app-shell main {
+    overflow: visible;
+    padding: 0;
+  }
+
+  .app-shell main .btn,
+  .app-shell main .pagination,
+  .app-shell main .cot-thao-tac,
+  .app-shell main .form-switch:has(> #batTatThaoTac),
+  .app-shell main .d-print-none {
+    display: none !important;
+  }
+
+  .app-shell main .table-responsive {
+    overflow: visible;
+  }
+
+  .app-shell main table {
+    width: 100%;
+  }
+
+  .app-shell main tr {
+    break-inside: avoid;
+  }
+}

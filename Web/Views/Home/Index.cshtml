@@ -15,7 +15,15 @@
     @foreach (var chucNang in PhanQuyen.DanhSach.Where(c => c.NhomVaiTro != PhanQuyen.BanVeDatVe && PhanQuyen.DuocPhep(vaiTro, c.NhomVaiTro)))
     {
         <li class="list-group-item">
-            @if (chucNang.NhomVaiTro == PhanQuyen.QuanTriTaiKhoan)
+            @if (chucNang.NhomVaiTro == PhanQuyen.NhanLichBay)
+            {
+                <a asp-controller="ChuyenBay" asp-action="Index">@chucNang.Ten</a>
+            }
+            else if (chucNang.NhomVaiTro == PhanQuyen.QuyDinh)
+            {
+                <a asp-controller="QuyDinh" asp-action="Index">@chucNang.Ten</a>
+            }
+            else if (chucNang.NhomVaiTro == PhanQuyen.QuanTriTaiKhoan)
             {
                 <a asp-controller="TaiKhoan" asp-action="Index">@chucNang.Ten</a>
             }

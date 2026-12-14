@@ -1,0 +1,324 @@
+@using System.Globalization
+@using System.Text.Json
+@model ChuyenBayFormModel
+@{
+    var khoiTao = Model.KhoiTao!;
+    var qd = khoiTao.QuyDinh;
+    var duDanhMuc = khoiTao.DuDanhMucNen && khoiTao.SanBayHoatDong.Count <= qd.SoSanBayToiDa;
+    ViewData["Title"] = Model.DangSua ? $"Sửa lịch chuyến bay {Model.MaChuyenBay}" : "Nhận lịch chuyến bay (BM1)";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+        <p class="text-muted small mb-0">
+            QĐ1 hiện hành: thời gian bay ≥ <strong>@qd.ThoiGianBayToiThieu phút</strong>,
+            tối đa <strong>@qd.SoSanBayTrungGianToiDa</strong> sân bay trung gian
+            (dừng <strong>@qd.ThoiGianDungToiThieu–@qd.ThoiGianDungToiDa phút</strong>),
+            sân bay hoạt động: <strong>@khoiTao.SanBayHoatDong.Count / @qd.SoSanBayToiDa</strong>.
+        </p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Danh sách lịch bay</a>
+</div>
+
+@if (!khoiTao.DuDanhMucNen)
+{
+    <div class="alert alert-danger" role="alert">
+        Chưa đủ danh mục nền để nhận lịch chuyến bay: cần tối thiểu 2 sân bay và 1 hạng vé đang hoạt động (BR-1.2).
+    </div>
+}
+else if (khoiTao.SanBayHoatDong.Count > qd.SoSanBayToiDa)
+{
+    <div class="alert alert-danger" role="alert">
+        Số sân bay đang hoạt động (@khoiTao.SanBayHoatDong.Count) vượt quá số sân bay tối đa (@qd.SoSanBayToiDa) (BR-1.2).
+    </div>
+}
+
+<form id="bm1-form"
+      asp-action="@(Model.DangSua ? "Sua" : "Tao")"
+      asp-route-ma="@(Model.DangSua ? Model.MaChuyenBay : null)"
+      method="post"
+      autocomplete="off">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+    <div class="card mb-3">
+        <div class="card-header fw-semibold">Thông tin chung chuyến bay</div>
+        <div class="card-body row g-3">
+            <div class="col-md-6">
+                <label asp-for="MaChuyenBay" class="form-label"></label>
+                @if (Model.DangSua)
+                {
+                    <input asp-for="MaChuyenBay" class="form-control" readonly />
+                }
+                else
+                {
+                    <input asp-for="MaChuyenBay" class="form-control text-uppercase" maxlength="10" placeholder="VD: VN201" />
+                }
+                <span asp-validation-for="MaChuyenBay" class="text-danger"></span>
+                <div id="ma-cb-kiem-tra" class="small mt-1"></div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DonGia" class="form-label"></label>
+                <input asp-for="DonGia" type="number" step="1" min="1" class="form-control" placeholder="VD: 1500000" />
+                <span asp-validation-for="DonGia" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MaSanBayDi" class="form-label"></label>
+                <select asp-for="MaSanBayDi" class="form-select">
+                    <option value="">-- Chọn sân bay đi --</option>
+                    @foreach (var sb in khoiTao.SanBayHoatDong)
+                    {
+                        <option value="@sb.MaSanBay">@sb.TenSanBay - @sb.ThanhPho (@sb.MaSanBay)</option>
+                    }
+                </select>
+                <span asp-validation-for="MaSanBayDi" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MaSanBayDen" class="form-label"></label>
+                <select asp-for="MaSanBayDen" class="form-select">
+                    <option value="">-- Chọn sân bay đến --</option>
+                    @foreach (var sb in khoiTao.SanBayHoatDong)
+                    {
+                        <option value="@sb.MaSanBay">@sb.TenSanBay - @sb.ThanhPho (@sb.MaSanBay)</option>
+                    }
+                </select>
+                <span asp-validation-for="MaSanBayDen" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="NgayGioKhoiHanh" class="form-label"></label>
+                <input name="NgayGioKhoiHanh" id="NgayGioKhoiHanh" type="datetime-local"
+                       value="@(Model.NgayGioKhoiHanh?.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture))"
+                       class="form-control" />
+                <span asp-validation-for="NgayGioKhoiHanh" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ThoiGianBay" class="form-label"></label>
+                <input asp-for="ThoiGianBay" type="number" step="1" min="@qd.ThoiGianBayToiThieu" class="form-control" />
+                <span asp-validation-for="ThoiGianBay" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Số lượng ghế theo hạng vé đang hoạt động</span>
+            <span class="badge bg-primary" id="tong-so-ghe">Tổng số ghế: @Model.HangVe.Sum(x => x.SoGhe)</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                @for (var i = 0; i < Model.HangVe.Count; i++)
+                {
+                    <div class="col-md-4">
+                        <input type="hidden" name="HangVe[@i].MaHangVe" value="@Model.HangVe[i].MaHangVe" />
+                        <label class="form-label" for="HangVe_@(i)__SoGhe">
+                            @Model.HangVe[i].TenHangVe (@Model.HangVe[i].MaHangVe · @Model.HangVe[i].TiLeDonGia.ToString("0.##")%)
+                        </label>
+                        <input id="HangVe_@(i)__SoGhe" name="HangVe[@i].SoGhe"
+                               value="@Model.HangVe[i].SoGhe"
+                               type="number" min="0" step="1"
+                               class="form-control input-so-ghe" />
+                    </div>
+                }
+            </div>
+            <span asp-validation-for="HangVe" class="text-danger d-block mt-2"></span>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Sân bay trung gian (tối đa @qd.SoSanBayTrungGianToiDa)</span>
+            <button type="button" id="btn-them-tg" class="btn btn-sm btn-outline-primary">Thêm dòng</button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0" id="bang-trung-gian">
+                    <thead>
+                        <tr>
+                            <th style="width: 4rem">STT</th>
+                            <th>Sân bay trung gian</th>
+                            <th style="width: 12rem">Thời gian dừng (phút)</th>
+                            <th>Ghi chú</th>
+                            <th class="d-print-none" style="width: 5rem"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.SanBayTrungGian.Count; i++)
+                    {
+                        <tr>
+                            <td class="stt-col">@(i + 1)</td>
+                            <td>
+                                <select name="SanBayTrungGian[@i].MaSanBay" class="form-select tg-san-bay">
+                                    <option value="">-- Chọn sân bay --</option>
+                                    @foreach (var sb in khoiTao.SanBayHoatDong)
+                                    {
+                                        <option value="@sb.MaSanBay" selected="@(sb.MaSanBay == Model.SanBayTrungGian[i].MaSanBay)">
+                                            @sb.TenSanBay (@sb.MaSanBay)
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <input name="SanBayTrungGian[@i].ThoiGianDung"
+                                       value="@Model.SanBayTrungGian[i].ThoiGianDung"
+                                       type="number" min="@qd.ThoiGianDungToiThieu" max="@qd.ThoiGianDungToiDa" step="1"
+                                       class="form-control tg-thoi-gian" />
+                            </td>
+                            <td>
+                                <input name="SanBayTrungGian[@i].GhiChu"
+                                       value="@Model.SanBayTrungGian[i].GhiChu"
+                                       maxlength="255" class="form-control tg-ghi-chu" />
+                            </td>
+                            <td class="text-end d-print-none">
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-xoa-tg">Xóa</button>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <span asp-validation-for="SanBayTrungGian" class="text-danger d-block mt-2"></span>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" disabled="@(!duDanhMuc)">Lưu (Ctrl+S)</button>
+        <a class="btn btn-outline-secondary" asp-action="@(Model.DangSua ? "Sua" : "Tao")"
+           asp-route-ma="@(Model.DangSua ? Model.MaChuyenBay : null)">Làm mới</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Hủy (Esc)</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const toiDaTg = @qd.SoSanBayTrungGianToiDa;
+            const dungMin = @qd.ThoiGianDungToiThieu;
+            const dungMax = @qd.ThoiGianDungToiDa;
+            const dsSanBay = @Html.Raw(JsonSerializer.Serialize(khoiTao.SanBayHoatDong.Select(s => new { s.MaSanBay, s.TenSanBay })));
+            const tbody = document.querySelector('#bang-trung-gian tbody');
+            const btnThem = document.getElementById('btn-them-tg');
+
+            function capNhatTongGhe() {
+                let tong = 0;
+                document.querySelectorAll('.input-so-ghe').forEach(el => {
+                    const v = parseInt(el.value || '0', 10);
+                    if (!isNaN(v) && v > 0) tong += v;
+                });
+                document.getElementById('tong-so-ghe').textContent = 'Tổng số ghế: ' + tong;
+            }
+            document.querySelectorAll('.input-so-ghe').forEach(el => el.addEventListener('input', capNhatTongGhe));
+
+            function capNhatTrangThaiBang() {
+                const rows = tbody.querySelectorAll('tr');
+                rows.forEach((tr, idx) => {
+                    tr.querySelector('.stt-col').textContent = (idx + 1).toString();
+                    tr.querySelector('.tg-san-bay').name = `SanBayTrungGian[${idx}].MaSanBay`;
+                    tr.querySelector('.tg-thoi-gian').name = `SanBayTrungGian[${idx}].ThoiGianDung`;
+                    tr.querySelector('.tg-ghi-chu').name = `SanBayTrungGian[${idx}].GhiChu`;
+                });
+                btnThem.disabled = rows.length >= toiDaTg;
+            }
+
+            function taoDong(idx) {
+                const tr = document.createElement('tr');
+
+                const tdStt = document.createElement('td');
+                tdStt.className = 'stt-col';
+                tdStt.textContent = (idx + 1).toString();
+
+                const tdSb = document.createElement('td');
+                const sel = document.createElement('select');
+                sel.className = 'form-select tg-san-bay';
+                const optMacDinh = document.createElement('option');
+                optMacDinh.value = '';
+                optMacDinh.textContent = '-- Chọn sân bay --';
+                sel.appendChild(optMacDinh);
+                for (const s of dsSanBay) {
+                    const opt = document.createElement('option');
+                    opt.value = s.MaSanBay;
+                    opt.textContent = `${s.TenSanBay} (${s.MaSanBay})`;
+                    sel.appendChild(opt);
+                }
+                tdSb.appendChild(sel);
+
+                const tdTg = document.createElement('td');
+                const inpTg = document.createElement('input');
+                inpTg.type = 'number';
+                inpTg.min = String(dungMin);
+                inpTg.max = String(dungMax);
+                inpTg.value = String(dungMin);
+                inpTg.step = '1';
+                inpTg.className = 'form-control tg-thoi-gian';
+                tdTg.appendChild(inpTg);
+
+                const tdGhiChu = document.createElement('td');
+                const inpGc = document.createElement('input');
+                inpGc.maxLength = 255;
+                inpGc.className = 'form-control tg-ghi-chu';
+                tdGhiChu.appendChild(inpGc);
+
+                const tdXoa = document.createElement('td');
+                tdXoa.className = 'text-end';
+                const btnXoa = document.createElement('button');
+                btnXoa.type = 'button';
+                btnXoa.className = 'btn btn-sm btn-outline-danger btn-xoa-tg';
+                btnXoa.textContent = 'Xóa';
+                tdXoa.appendChild(btnXoa);
+
+                tr.append(tdStt, tdSb, tdTg, tdGhiChu, tdXoa);
+                return tr;
+            }
+
+            btnThem.addEventListener('click', () => {
+                const count = tbody.querySelectorAll('tr').length;
+                if (count >= toiDaTg) return;
+                tbody.appendChild(taoDong(count));
+                capNhatTrangThaiBang();
+            });
+
+            tbody.addEventListener('click', e => {
+                if (e.target.classList.contains('btn-xoa-tg')) {
+                    e.target.closest('tr').remove();
+                    capNhatTrangThaiBang();
+                }
+            });
+
+            capNhatTrangThaiBang();
+
+            const maInput = document.getElementById('MaChuyenBay');
+            const ketQuaMa = document.getElementById('ma-cb-kiem-tra');
+            if (maInput && !maInput.readOnly) {
+                maInput.addEventListener('blur', async () => {
+                    const ma = maInput.value.trim().toUpperCase();
+                    maInput.value = ma;
+                    if (!ma) { ketQuaMa.textContent = ''; return; }
+                    try {
+                        const res = await fetch(`@Url.Action("KiemTraMa")?maChuyenBay=${encodeURIComponent(ma)}`);
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        ketQuaMa.className = data.hopLe ? 'small mt-1 text-success' : 'small mt-1 text-danger';
+                        ketQuaMa.textContent = data.hopLe ? 'Mã hợp lệ, có thể sử dụng.' : data.thongBao;
+                    } catch { /* bỏ qua lỗi mạng tạm thời */ }
+                });
+            }
+
+            document.addEventListener('keydown', e => {
+                if (e.ctrlKey && e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                    document.getElementById('bm1-form').requestSubmit();
+                } else if (e.key === 'Escape') {
+                    window.location.href = '@Url.Action("Index")';
+                } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.type !== 'submit') {
+                    const form = document.getElementById('bm1-form');
+                    const fields = Array.from(form.querySelectorAll('input:not([type="hidden"]):not([disabled]):not([readonly]), select:not([disabled])'));
+                    const idx = fields.indexOf(e.target);
+                    if (idx >= 0 && idx + 1 < fields.length) {
+                        e.preventDefault();
+                        fields[idx + 1].focus();
+                    }
+                }
+            });
+        })();
+    </script>
+}
