@@ -207,7 +207,7 @@ public sealed class ChuyenBayRepository(IDbSession session) : IChuyenBayReposito
         await using var cmd = await session.CreateCommandAsync(
             """
             SELECT DaXoa
-            FROM CHUYENBAY WITH (UPDLOCK, HOLDLOCK)
+            FROM CHUYENBAY WITH (XLOCK, HOLDLOCK)
             WHERE MaChuyenBay = @Ma;
 
             SELECT CASE WHEN EXISTS (SELECT 1 FROM VE WITH (HOLDLOCK) WHERE MaChuyenBay = @Ma)
