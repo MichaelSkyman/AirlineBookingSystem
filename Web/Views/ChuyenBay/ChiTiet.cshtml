@@ -1,0 +1,102 @@
+@using AirlineBooking.Common.DTOs
+@using AirlineBooking.Common.TienIch
+@model ChiTietChuyenBayDto
+@{
+    ViewData["Title"] = $"Chi tiết chuyến bay {Model.ChuyenBay.MaChuyenBay}";
+    var cb = Model.ChuyenBay;
+    var tenSanBay = ViewBag.TenSanBay as IReadOnlyDictionary<string, string> ?? new Dictionary<string, string>();
+    var tenHangVe = ViewBag.TenHangVe as IReadOnlyDictionary<string, string> ?? new Dictionary<string, string>();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Chuyến bay @cb.MaChuyenBay</h1>
+    <div class="d-flex gap-2">
+        @if (Model.CoTheSuaXoa)
+        {
+            <a class="btn btn-primary" asp-action="Sua" asp-route-ma="@cb.MaChuyenBay">Sửa lịch</a>
+            <form asp-action="Xoa" asp-route-ma="@cb.MaChuyenBay" method="post" class="d-inline"
+                  data-xac-nhan="Xác nhận xóa lịch chuyến bay @cb.MaChuyenBay?">
+                <button type="submit" class="btn btn-outline-danger">Xóa lịch</button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Hành trình</dt>
+            <dd class="col-sm-9">@Model.TenSanBayDi (@cb.MaSanBayDi) → @Model.TenSanBayDen (@cb.MaSanBayDen)</dd>
+            <dt class="col-sm-3">Ngày – giờ khởi hành</dt>
+            <dd class="col-sm-9">@DinhDangHelper.NgayGio(cb.NgayGioKhoiHanh)</dd>
+            <dt class="col-sm-3">Thời gian bay</dt>
+            <dd class="col-sm-9">@DinhDangHelper.ThoiGianBay(cb.ThoiGianBay)</dd>
+            <dt class="col-sm-3">Đơn giá</dt>
+            <dd class="col-sm-9">@DinhDangHelper.TienVnd(cb.DonGia)</dd>
+            <dt class="col-sm-3">Trạng thái sửa/xóa</dt>
+            <dd class="col-sm-9">
+                @(Model.CoTheSuaXoa
+                    ? "Chưa phát sinh giao dịch (cho phép sửa/xóa – BR-1.7)"
+                    : "Đã có vé hoặc phiếu đặt (không cho sửa/xóa – BR-1.7)")
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Sức chứa theo hạng vé (Tổng: @Model.HangVe.Sum(x => x.SoGhe) ghế)</div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead><tr><th>Hạng vé</th><th class="text-end">Số ghế</th></tr></thead>
+                    <tbody>
+                    @foreach (var hv in Model.HangVe)
+                    {
+                        <tr>
+                            <td>@(tenHangVe.TryGetValue(hv.MaHangVe, out var ten) ? $"{ten} ({hv.MaHangVe})" : hv.MaHangVe)</td>
+                            <td class="text-end">@hv.SoGhe</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Sân bay trung gian</div>
+            <div class="card-body p-0">
+                @if (Model.SanBayTrungGian.Count == 0)
+                {
+                    <p class="p-3 mb-0 text-muted">Bay thẳng, không có sân bay trung gian.</p>
+                }
+                else
+                {
+                    <table class="table mb-0">
+                        <thead><tr><th>STT</th><th>Sân bay</th><th>Thời gian dừng</th><th>Ghi chú</th></tr></thead>
+                        <tbody>
+                        @foreach (var tg in Model.SanBayTrungGian)
+                        {
+                            <tr>
+                                <td>@tg.ThuTuDung</td>
+                                <td>@(tenSanBay.TryGetValue(tg.MaSanBay, out var tenSb) ? $"{tenSb} ({tg.MaSanBay})" : tg.MaSanBay)</td>
+                                <td>@tg.ThoiGianDung phút</td>
+                                <td>@(tg.GhiChu ?? "—")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('form[data-xac-nhan]').forEach(f =>
+            f.addEventListener('submit', e => { if (!confirm(f.dataset.xacNhan)) e.preventDefault(); }));
+    </script>
+}

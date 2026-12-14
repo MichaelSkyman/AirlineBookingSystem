@@ -1,0 +1,82 @@
+@using AirlineBooking.Common.DTOs
+@using AirlineBooking.Common.TienIch
+@model IReadOnlyList<TomTatChuyenBayDto>
+@{
+    ViewData["Title"] = "Quản lý lịch chuyến bay";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Quản lý lịch chuyến bay (BM1)</h1>
+        <p class="text-muted small mb-0">Chỉ được sửa hoặc xóa (xóa mềm) chuyến bay chưa phát sinh vé hoặc phiếu đặt (BR-1.7).</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Tao">Nhận lịch chuyến bay mới</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Chưa có chuyến bay nào đang khai thác.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Mã CB</th>
+                    <th>Sân bay đi</th>
+                    <th>Sân bay đến</th>
+                    <th>Khởi hành</th>
+                    <th>Thời gian bay</th>
+                    <th class="text-end">Đơn giá</th>
+                    <th class="text-end">Tổng ghế</th>
+                    <th>Giao dịch</th>
+                    <th class="text-end d-print-none">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var dong in Model)
+            {
+                var cb = dong.ChuyenBay;
+                <tr>
+                    <td class="fw-semibold">@cb.MaChuyenBay</td>
+                    <td>@dong.TenSanBayDi (@cb.MaSanBayDi)</td>
+                    <td>@dong.TenSanBayDen (@cb.MaSanBayDen)</td>
+                    <td>@DinhDangHelper.NgayGio(cb.NgayGioKhoiHanh)</td>
+                    <td>@DinhDangHelper.ThoiGianBay(cb.ThoiGianBay)</td>
+                    <td class="text-end">@DinhDangHelper.TienVnd(cb.DonGia)</td>
+                    <td class="text-end">@dong.TongSoGhe</td>
+                    <td>
+                        @if (dong.CoTheSuaXoa)
+                        {
+                            <span class="badge bg-success">Chưa phát sinh</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@dong.SoVeDaBan vé · @dong.SoPhieuHoatDong phiếu</span>
+                        }
+                    </td>
+                    <td class="text-end d-print-none">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="ChiTiet" asp-route-ma="@cb.MaChuyenBay">Chi tiết</a>
+                        @if (dong.CoTheSuaXoa)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Sua" asp-route-ma="@cb.MaChuyenBay">Sửa</a>
+                            <form asp-action="Xoa" asp-route-ma="@cb.MaChuyenBay" method="post" class="d-inline"
+                                  data-xac-nhan="Xác nhận xóa lịch chuyến bay @cb.MaChuyenBay?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('form[data-xac-nhan]').forEach(f =>
+            f.addEventListener('submit', e => { if (!confirm(f.dataset.xacNhan)) e.preventDefault(); }));
+    </script>
+}

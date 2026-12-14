@@ -1,0 +1,53 @@
+@model SanBayFormModel
+@{
+    ViewData["Title"] = Model.DangSua ? $"Sửa sân bay {Model.MaSanBay}" : "Thêm sân bay";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="@(Model.DangSua ? "SuaSanBay" : "TaoSanBay")"
+      asp-route-ma="@(Model.DangSua ? Model.MaSanBay : null)"
+      method="post" class="col-md-6" autocomplete="off"
+      data-xac-nhan="Xác nhận lưu thông tin sân bay này?">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <input type="hidden" asp-for="TenSanBayCu" />
+    <input type="hidden" asp-for="ThanhPhoCu" />
+    <input type="hidden" asp-for="TrangThaiCu" />
+
+    <div class="mb-3">
+        <label asp-for="MaSanBay" class="form-label"></label>
+        @if (Model.DangSua)
+        {
+            <input asp-for="MaSanBay" class="form-control" readonly />
+        }
+        else
+        {
+            <input asp-for="MaSanBay" class="form-control text-uppercase" maxlength="10" placeholder="VD: UIH" />
+        }
+        <span asp-validation-for="MaSanBay" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="TenSanBay" class="form-label"></label>
+        <input asp-for="TenSanBay" class="form-control" maxlength="100" />
+        <span asp-validation-for="TenSanBay" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ThanhPho" class="form-label"></label>
+        <input asp-for="ThanhPho" class="form-control" maxlength="100" />
+        <span asp-validation-for="ThanhPho" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="TrangThai" class="form-check-input" />
+        <label asp-for="TrangThai" class="form-check-label"></label>
+        <span asp-validation-for="TrangThai" class="text-danger d-block"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Xác nhận lưu</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('form[data-xac-nhan]').forEach(f =>
+            f.addEventListener('submit', e => { if (!confirm(f.dataset.xacNhan)) e.preventDefault(); }));
+    </script>
+}
