@@ -26,7 +26,7 @@
 | BM5-02 | REQ-5.2, REQ-5.3, BR-5.4, BR-5.6 | Chọn cả năm, đối chiếu từng dòng với tổng BM5.1 của tháng tương ứng. | Đủ 12 tháng. Từng tổng tháng khớp, tiền VNĐ có phân cách hàng nghìn. | Đạt giới hạn. Edge đã hiển thị đủ 12 tháng của 2026. Chưa đối chiếu 12 tổng. |
 | BM5-03 | REQ-5.3, BR-5.5 | Dùng kỳ doanh thu bằng 0 và kỳ có nhiều dòng gây lệch làm tròn. | Kỳ 0 có toàn bộ tỉ lệ 0,00%. Kỳ dương làm tròn hai chữ số, dòng lớn nhất bù sai số để tổng đúng 100,00%. | Chưa chạy. |
 | BM5-04 | BR-5.1 | Kiểm tra đường dẫn báo cáo và URL xuất tệp bằng Quản lý và vai trò không được phép. | Quản lý được truy cập. Vai trò khác bị từ chối truy cập. | Đạt giới hạn. Đã mở báo cáo bằng Quản lý. Chưa thử truy cập URL bằng vai trò khác. |
-| BM5-05 | BR-5.2 | Chọn kỳ tương lai và kỳ hiện tại theo giờ UTC+7. | Kỳ tương lai bị từ chối. Kỳ hiện tại hiển thị ngày tạm tính. | Chưa chạy. |
+| BM5-05 | BR-5.2 | Chọn kỳ tương lai và kỳ hiện tại theo giờ UTC+7. | Kỳ tương lai bị từ chối. Kỳ hiện tại hiển thị ngày tạm tính. | Không đạt tình huống kỳ tương lai trên `develop` (`48b522e`). Ngày thử 18/12/2026, BM5.1 chấp nhận tháng 01/2027 và hiển thị VN110 với 0 vé, 0 VNĐ, 0,00%. Không hiện thông báo từ chối theo BR-5.2. Còn kiểm tra ghi chú tạm tính của kỳ hiện tại. |
 | BM5-06 | REQ-5.4 | Với từng loại báo cáo, xuất PDF, Excel và in thử. Mở tệp, so tiêu đề, kỳ, số dòng, tổng doanh thu với màn hình. | Tệp mở được, đúng kỳ và số liệu. Bản in đọc được và ẩn menu. | Đạt giới hạn. Đã xem trước bản in, chưa xác nhận nội dung tệp xuất. |
 
 ## Thu bằng chứng Task 00:00 trên Windows
