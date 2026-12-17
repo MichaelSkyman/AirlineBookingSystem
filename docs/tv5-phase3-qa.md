@@ -2,17 +2,19 @@
 
 Đối chiếu mã nguồn trên `develop` tại commit `48b522e6`, SRS mục 4.3–4.5 và bảng phân công Phase 3. Bảng dưới đây bao phủ phần trực tiếp của TV5. Các mã REQ/BR ngoài phạm vi này cần lấy từ kết quả kiểm thử của TV1–TV4 để chốt báo cáo toàn nhóm.
 
-**Trạng thái:** Đạt giới hạn = có kết quả ở lượt trước hoặc chỉ đã kiểm tra một phần yêu cầu. Qua rà mã = đã xác định sai lệch bằng mã nguồn. Chưa chạy = thiếu kết quả thực nghiệm. Số liệu demo từng thấy chỉ dùng làm bằng chứng cho lượt đã chạy.
+**Trạng thái:** Đạt = đủ bằng chứng cho kết quả kỳ vọng. Đạt giới hạn = có kết quả ở lượt trước hoặc chỉ đã kiểm tra một phần yêu cầu. Qua rà mã = đã xác định sai lệch bằng mã nguồn. Chưa chạy = thiếu kết quả thực nghiệm. Số liệu demo từng thấy chỉ dùng làm bằng chứng cho lượt đã chạy.
 
 ## Bảng ca kiểm thử
 
 | ID | Mã SRS | Cách kiểm thử | Kết quả kỳ vọng | Trạng thái và bằng chứng |
 |---|---|---|---|---|
-| JOB-01 | REQ-3.4, BR-3.4 | Để máy demo hoạt động qua 00:00 UTC+7. Kiểm tra lịch sử task và dữ liệu demo trước/sau. | Tác vụ được kích hoạt bởi lịch 00:00, action thành công, phiếu đủ điều kiện chuyển 1 → 3 và có nhật ký. | Chưa chạy. Next Run Time chỉ xác nhận cấu hình. |
+| JOB-01 | REQ-3.4, BR-3.4 | Để máy demo hoạt động qua 00:00 UTC+7. Kiểm tra lịch sử task và dữ liệu demo trước/sau. | Tác vụ được kích hoạt bởi lịch 00:00, action thành công, phiếu đủ điều kiện chuyển 1 → 3 và có nhật ký. | Đạt giới hạn. Windows báo lượt gần nhất lúc 00:00:01 ngày 17/12/2026, mã 0. Lịch sử đang tắt khi kiểm tra, nên còn thiếu sự kiện kích hoạt theo lịch và đối chiếu phiếu đủ điều kiện trước/sau. |
 | JOB-02 | REQ-3.4, BR-3.4 | Đối chiếu tác vụ thử khi bỏ lỡ lịch và chạy script SQL trên DB demo có seed gốc. | Tác vụ chạy bù, thủ tục xử lý cả phiếu còn giữ chỗ từ ngày trước. | Đạt giới hạn. Task thử hẹn 19:34:21, chạy lúc 19:41:06, mã 0. Script SQL mô phỏng phiếu chuyến hôm qua đã PASS. |
 | JOB-03 | REQ-3.4, BR-3.4, REQ-4.3 | Trên DB demo dùng chuyến/hạng có 10 ghế, 4 vé, 2 phiếu giữ chỗ quá hạn. Đo ghế trống và số nhật ký ở trước lần đầu, sau lần đầu và sau lần hai. | Ghế trống 4 → 6 → 6. Lần hai hủy 0 phiếu và ghi thêm 0 nhật ký hủy. | Đạt giới hạn. Script cũ đã xác nhận hủy lặp 0 và không ghi trùng kỳ vọng. Chưa đo trực tiếp ba mốc ghế. |
 | JOB-04 | REQ-3.4, BR-3.4 | Chạy `database/kiem_tra/kiem_tra_job_huy_phieu.sql` trên DB test riêng có seed gốc. | Phiếu ngoài ngưỡng còn ở trạng thái 1. Phiếu đúng ngưỡng chuyển 3. Phiếu đã xuất vé giữ trạng thái 2. Nhật ký tự động có tác nhân hệ thống. Dữ liệu thử được rollback. | Đạt giới hạn. Lượt trước script trả 0, 2, 1, 1 và PASS rollback. |
 | JOB-05 | Yêu cầu Phase 2, SE-3 | Đăng nhập từng vai trò vào web demo. Quản lý quét phiếu, quét lại, kiểm tra NHATKY. | Quản lý và Quản trị được quét. Nhân viên bán vé bị hạn chế. Nhật ký ghi đúng người quét. | Đạt giới hạn. Quản lý hủy 2 phiếu, nhật ký ghi `tv4.demo.quanly`. Đã kiểm tra hiển thị nút theo vai trò. |
+| CON-01 | REQ-2.4, BR-2.4 | Phối hợp TV4 dùng hai phiên bán cùng một ghế cuối. | Chỉ một giao dịch tạo vé, giao dịch còn lại báo hết ghế. | Chưa có bằng chứng chạy. |
+| CON-02 | REQ-2.5, REQ-3.4, BR-3.4 | Phối hợp TV4 cho xuất vé và chạy job hủy trên cùng phiếu đủ điều kiện trong DB test. | Phiếu chỉ nhận một kết quả cuối, trạng thái khớp với dữ liệu `VE` và `NHATKY`. | Chưa có bằng chứng chạy. |
 | BM4-01 | REQ-4.1, BR-4.1 | Mở BM4, lọc Nội Bài, rồi thêm sân bay đến, hạng vé và khoảng ngày. Đối chiếu các chuyến khớp tất cả tiêu chí riêng với DB demo. | Bộ lọc AND, mặc định theo khoảng ngày và chuyến chưa khởi hành. | Đạt giới hạn. Lượt Edge trước 9 → 2 chuyến đi Nội Bài → 9 sau Đặt lại. Chưa đối chiếu tổ hợp với DB. |
 | BM4-02 | REQ-4.1, BR-4.3 | Tìm theo mã và thử cờ chỉ còn ghế với dữ liệu có chuyến đủ ghế và hết ghế. | Có thể dùng hai tiêu chí theo SRS. Kết quả rỗng có thông báo phù hợp. | Qua rà mã. Form hiện tại trên `develop` thiếu bộ lọc mã chuyến và cờ chỉ còn ghế. Cần TV2 xác nhận yêu cầu hoặc phiên bản SRS áp dụng. |
 | BM4-03 | REQ-4.1, BR-4.2 | Thử sân bay đi trùng sân bay đến, đảo từ/đến ngày, khoảng ngày dài hơn một năm. | Báo lỗi từng trường hợp, không trả dữ liệu tìm kiếm. | Chưa chạy. |
@@ -56,5 +58,5 @@ if (-not $log.IsEnabled) {
 
 - **Phạm vi đã có bằng chứng:** Luồng SQL hủy và rollback, task chạy bù mô phỏng, quét trên web kèm tác nhân, thao tác tra cứu cơ bản, báo cáo tháng/năm và xem trước bản in.
 - **Sai lệch cần theo dõi:** BM4 thiếu thao tác xem chi tiết theo REQ-4.4 và thiếu một số tiêu chí theo REQ-4.1. Điều kiện riêng cho nút Đặt vé cần kiểm tra theo BR-4.4. Chuyển các mục BM4 cho TV2 xác nhận. PR #9 sửa liên kết và bố cục, cần kiểm tra lại các luồng bị ảnh hưởng sau khi gộp.
-- **Kiểm thử tự động:** File test của TV3 trên bản `develop` đối chiếu còn cú pháp `N"..."` trong C#, gây CS1003. Kết quả chạy xUnit và mức bao phủ ≥70% của TV5 chưa được xác nhận.
-- **Điều kiện chốt:** Thu log JOB-01, đo ghế ở JOB-03, chạy các ca đối chiếu BM4/BM5 và nhận kết quả test của TV1–TV4. Tổng hợp mỗi ca theo ID, kết quả, commit/môi trường, bằng chứng và lỗi cần xử lý.
+- **Kiểm thử tự động:** Lượt chạy trên máy Windows với .NET 8 sau khi sửa hai lỗi biên dịch trong `KhaiThacBayQuyDinhSqlTests.cs` cho thấy `HuyPhieuQuaHanServiceTests` đạt 7/7. Toàn project có 256 đạt, 0 lỗi và 59 bỏ qua trên tổng 315 ca. `AirlineBooking.BLL` đạt line coverage **89,54%**, vượt ngưỡng 70%. Các ca bỏ qua chưa có kết quả. Báo cáo Cobertura từ lượt chạy này nằm ở `Tests/TestResults/47916c3b-ca19-4da9-ae02-b6ec19c27498/coverage.cobertura.xml` trên máy kiểm thử.
+- **Điều kiện chốt:** Thu log và đối chiếu dữ liệu cho JOB-01, đo ghế ở JOB-03, phối hợp TV4 chạy CON-01/02, chạy các ca còn thiếu bằng chứng ở BM4/BM5 và nhận kết quả test của TV1–TV4. Tổng hợp mỗi ca theo ID, kết quả, commit/môi trường, bằng chứng và lỗi cần xử lý.
