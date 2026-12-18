@@ -23,17 +23,9 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
     [DbFact]
     public async Task ChuyenBayRepository_TaoSuaXoaVaBaoToanFkKhiCoPhieuDaHuy()
     {
+        await DamBaoBonSanBayAsync();
         await using var phien = db.TaoPhien();
         await phien.BeginTransactionAsync();
-
-        await using (var cmd = await phien.CreateCommandAsync(
-            """
-            INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho, TrangThai)
-            VALUES ('TVC', N'Sân bay trung gian thử', N'Đà Nẵng', 1);
-            """))
-        {
-            await cmd.ExecuteNonQueryAsync();
-        }
 
         var repo = new ChuyenBayRepository(phien);
         var ngayBay = new DateTime(2032, 6, 15, 9, 30, 0);
