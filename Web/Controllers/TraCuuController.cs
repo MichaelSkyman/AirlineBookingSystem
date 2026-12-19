@@ -28,8 +28,6 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
         bool baoGomDaKhoiHanh = false,
         CancellationToken ct = default)
     {
-        var boLoc = await service.LayBoLocAsync(ct);
-
         var tuNgayHienThi = tuNgay;
         var denNgayHienThi = denNgay;
         if (tuNgayHienThi is null && denNgayHienThi is null)
@@ -44,21 +42,22 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
             MaChuyenBay = maChuyenBay,
             ChiConGhe = chiConGhe,
             BaoGomDaKhoiHanh = baoGomDaKhoiHanh,
-            SoNgayDatVeTruoc = boLoc.SoNgayDatVeTruoc,
             MaSanBayDi = maSanBayDi,
             MaSanBayDen = maSanBayDen,
             TuNgay = tuNgayHienThi,
             DenNgay = denNgayHienThi,
             MaHangVe = maHangVe,
             Trang = Math.Max(1, trang),
-            SanBays = boLoc.SanBays,
-            HangVes = boLoc.HangVes,
             CoQuyenBanDatVe = User.IsInRole(VaiTro.NhanVienBanVe) || User.IsInRole(VaiTro.QuanLy),
             ThoiDiemHienTai = dongHo.BayGio,
         };
 
         try
         {
+            var boLoc = await service.LayBoLocAsync(ct);
+            vm.SanBays = boLoc.SanBays;
+            vm.HangVes = boLoc.HangVes;
+            vm.SoNgayDatVeTruoc = boLoc.SoNgayDatVeTruoc;
             var dieuKien = new DieuKienTraCuuChuyenBay(
                 maSanBayDi,
                 maSanBayDen,

@@ -161,4 +161,47 @@ public class TraCuuServiceTests
         var service = new TraCuuService(new TraCuuRepositoryGia(), new DongHoGia(new(2026, 12, 16)));
         Assert.Equal(404, (await Assert.ThrowsAsync<KhongTimThayException>(() => service.LayChiTietAsync("VN123"))).MaHttp);
     }
+
+    [Theory]
+    [InlineData("MaSanBayDi", "ABCDEFGHIJK")]
+    [InlineData("MaSanBayDen", "ABCDEFGHIJK")]
+    [InlineData("MaHangVe", "ZYXWVUTSRQX")]
+    [InlineData("MaChuyenBay", "ABCDEFGHIJK")]
+    [InlineData("MaSanBayDi", "AB")]
+    [InlineData("MaSanBayDen", "AB")]
+    [InlineData("MaHangVe", "A")]
+    [InlineData("MaChuyenBay", "AB")]
+    [InlineData("MaSanBayDi", "SG-")]
+    [InlineData("MaSanBayDen", "HÀN")]
+    [InlineData("MaHangVe", "HV_")]
+    [InlineData("MaChuyenBay", "VN.1")]
+    public async Task MaBoLocNgoaiMienSchema_BaoLoiTruocKhiTruyVan(string truong, string ma)
+    {
+        var repo = new TraCuuRepositoryGia();
+        var service = new TraCuuService(repo, new DongHoGia(new(2026, 12, 16)));
+        var loc = truong switch
+        {
+            "MaSanBayDi" => new DieuKienTraCuuChuyenBay(MaSanBayDi: ma),
+            "MaSanBayDen" => new DieuKienTraCuuChuyenBay(MaSanBayDen: ma),
+            "MaHangVe" => new DieuKienTraCuuChuyenBay(MaHangVe: ma),
+            _ => new DieuKienTraCuuChuyenBay(MaChuyenBay: ma),
+        };
+        var loi = await Assert.ThrowsAsync<DuLieuKhongHopLeException>(() => service.TraCuuChuyenBayAsync(loc));
+        Assert.Equal("BR-4.2", loi.MaQuyDinh);
+        Assert.Equal(truong, loi.TenTruong);
+        Assert.Null(repo.DieuKienNhanDuoc);
+    }
+
+    [Fact]
+    public async Task MaBoLocDu10KyTu_DuocChuanHoaVaGiuNguyenKhongCat()
+    {
+        var repo = new TraCuuRepositoryGia();
+        var service = new TraCuuService(repo, new DongHoGia(new(2026, 12, 16)));
+        await service.TraCuuChuyenBayAsync(new(MaSanBayDi: " abcdefghij ", MaSanBayDen: " klmnopqrst ",
+            MaHangVe: " zyxwvutsrq ", MaChuyenBay: " vn12345678 "));
+        Assert.Equal("ABCDEFGHIJ", repo.DieuKienNhanDuoc!.MaSanBayDi);
+        Assert.Equal("KLMNOPQRST", repo.DieuKienNhanDuoc.MaSanBayDen);
+        Assert.Equal("ZYXWVUTSRQ", repo.DieuKienNhanDuoc.MaHangVe);
+        Assert.Equal("VN12345678", repo.DieuKienNhanDuoc.MaChuyenBay);
+    }
 }

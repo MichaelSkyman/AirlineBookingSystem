@@ -11,7 +11,7 @@ namespace AirlineBooking.DAL.TraCuu;
 
 public sealed class TraCuuRepository(IDbSession session) : ITraCuuRepository
 {
-    public async Task<int> LaySoNgayDatVeTruocAsync(CancellationToken ct = default)
+    public Task<int> LaySoNgayDatVeTruocAsync(CancellationToken ct = default) => XuLyTimeoutAsync(async () =>
     {
         await using var cmd = await session.CreateCommandAsync("SELECT GiaTri FROM THAMSO WHERE TenThamSo = @Ten;", ct);
         cmd.CommandTimeout = HangSoChung.TraCuu.ThoiGianChoTruyVanGiay;
@@ -19,9 +19,10 @@ public sealed class TraCuuRepository(IDbSession session) : ITraCuuRepository
         var giaTri = await cmd.ExecuteScalarAsync(ct);
         return giaTri is int soNgay && soNgay >= 0 ? soNgay
             : throw new InvalidOperationException("Thiếu hoặc sai quy định số ngày đặt vé trước tối thiểu.");
-    }
+    });
 
-    public async Task<ChiTietTraCuuDto?> LayChiTietAsync(string maChuyenBay, CancellationToken ct = default)
+    public Task<ChiTietTraCuuDto?> LayChiTietAsync(string maChuyenBay, CancellationToken ct = default) =>
+        XuLyTimeoutAsync<ChiTietTraCuuDto?>(async () =>
     {
         var tim = await TraCuuChuyenBayAsync(new(MaChuyenBay: maChuyenBay, BaoGomDaKhoiHanh: true), ct);
         var chuyenBay = tim.DanhSach.SingleOrDefault();
@@ -56,9 +57,10 @@ public sealed class TraCuuRepository(IDbSession session) : ITraCuuRepository
                 trungGian.Add(new(doc.GetString(0), doc.GetString(1), doc.GetByte(2), doc.GetInt32(3),
                     doc.IsDBNull(4) ? null : doc.GetString(4)));
         return new(chuyenBay, hangVes, trungGian);
-    }
+    });
 
-    public async Task<IReadOnlyList<SanBayDto>> LayDanhSachSanBayHoatDongAsync(CancellationToken ct = default)
+    public Task<IReadOnlyList<SanBayDto>> LayDanhSachSanBayHoatDongAsync(CancellationToken ct = default) =>
+        XuLyTimeoutAsync<IReadOnlyList<SanBayDto>>(async () =>
     {
         await using var cmd = await session.CreateCommandAsync(
             """
@@ -81,9 +83,10 @@ public sealed class TraCuuRepository(IDbSession session) : ITraCuuRepository
         }
 
         return ketQua;
-    }
+    });
 
-    public async Task<IReadOnlyList<HangVeDto>> LayDanhSachHangVeHoatDongAsync(CancellationToken ct = default)
+    public Task<IReadOnlyList<HangVeDto>> LayDanhSachHangVeHoatDongAsync(CancellationToken ct = default) =>
+        XuLyTimeoutAsync<IReadOnlyList<HangVeDto>>(async () =>
     {
         await using var cmd = await session.CreateCommandAsync(
             """
@@ -106,11 +109,11 @@ public sealed class TraCuuRepository(IDbSession session) : ITraCuuRepository
         }
 
         return ketQua;
-    }
+    });
 
-    public async Task<KetQuaPhanTrang<KetQuaTraCuuChuyenBay>> TraCuuChuyenBayAsync(
+    public Task<KetQuaPhanTrang<KetQuaTraCuuChuyenBay>> TraCuuChuyenBayAsync(
         DieuKienTraCuuChuyenBay dieuKien,
-        CancellationToken ct = default)
+        CancellationToken ct = default) => XuLyTimeoutAsync(async () =>
     {
         // Cùng một mệnh đề lọc cho COUNT và dữ liệu trang, kể cả cờ còn ghế.
         const string nguon =
@@ -191,41 +194,46 @@ public sealed class TraCuuRepository(IDbSession session) : ITraCuuRepository
         cmd.Parameters.Add("@BoQua", SqlDbType.BigInt).Value = boQua;
         cmd.Parameters.Add("@KichThuocTrang", SqlDbType.Int).Value = kichThuoc;
 
+        await using var doc = await cmd.ExecuteReaderAsync(ct);
+        var tongSoDong = 0;
+        if (await doc.ReadAsync(ct))
+        {
+            tongSoDong = doc.GetInt32(0);
+        }
+
+        var danhSach = new List<KetQuaTraCuuChuyenBay>();
+        if (await doc.NextResultAsync(ct))
+        {
+            while (await doc.ReadAsync(ct))
+            {
+                danhSach.Add(new KetQuaTraCuuChuyenBay(
+                    doc.GetString(0),
+                    doc.GetString(1),
+                    doc.GetString(2),
+                    doc.GetString(3),
+                    doc.GetString(4),
+                    doc.GetDateTime(5),
+                    doc.GetInt32(6),
+                    doc.GetDecimal(7),
+                    doc.GetInt32(8),
+                    doc.GetInt32(9),
+                    doc.GetInt32(10),
+                    doc.GetInt32(11)));
+            }
+        }
+
+        return new KetQuaPhanTrang<KetQuaTraCuuChuyenBay>(danhSach, tongSoDong, trang, kichThuoc);
+    });
+
+    private static async Task<T> XuLyTimeoutAsync<T>(Func<Task<T>> truyVan)
+    {
         try
         {
-            await using var doc = await cmd.ExecuteReaderAsync(ct);
-            var tongSoDong = 0;
-            if (await doc.ReadAsync(ct))
-            {
-                tongSoDong = doc.GetInt32(0);
-            }
-
-            var danhSach = new List<KetQuaTraCuuChuyenBay>();
-            if (await doc.NextResultAsync(ct))
-            {
-                while (await doc.ReadAsync(ct))
-                {
-                    danhSach.Add(new KetQuaTraCuuChuyenBay(
-                        doc.GetString(0),
-                        doc.GetString(1),
-                        doc.GetString(2),
-                        doc.GetString(3),
-                        doc.GetString(4),
-                        doc.GetDateTime(5),
-                        doc.GetInt32(6),
-                        doc.GetDecimal(7),
-                        doc.GetInt32(8),
-                        doc.GetInt32(9),
-                        doc.GetInt32(10),
-                        doc.GetInt32(11)));
-                }
-            }
-
-            return new KetQuaPhanTrang<KetQuaTraCuuChuyenBay>(danhSach, tongSoDong, trang, kichThuoc);
+            return await truyVan();
         }
         catch (SqlException loi) when (loi.Number == -2)
         {
-            throw new DuLieuKhongHopLeException("Tra cứu quá 10 giây. Vui lòng thu hẹp điều kiện tìm kiếm.", "BR-4.5");
+            throw new DuLieuKhongHopLeException("Tra cứu quá 10 giây. Vui lòng thử lại sau hoặc thu hẹp điều kiện tìm kiếm.", "BR-4.5");
         }
     }
 }

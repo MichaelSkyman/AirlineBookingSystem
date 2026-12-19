@@ -32,11 +32,10 @@ public sealed class TraCuuService(ITraCuuRepository repository, IDongHo dongHo) 
     {
         ArgumentNullException.ThrowIfNull(dieuKien);
 
-        var maSanBayDi = string.IsNullOrWhiteSpace(dieuKien.MaSanBayDi) ? null : dieuKien.MaSanBayDi.Trim().ToUpperInvariant();
-        var maSanBayDen = string.IsNullOrWhiteSpace(dieuKien.MaSanBayDen) ? null : dieuKien.MaSanBayDen.Trim().ToUpperInvariant();
-        var maChuyenBay = string.IsNullOrWhiteSpace(dieuKien.MaChuyenBay) ? null : dieuKien.MaChuyenBay.Trim().ToUpperInvariant();
-        if (maChuyenBay is not null && (maChuyenBay.Length is < 3 or > 10 || !maChuyenBay.All(char.IsAsciiLetterOrDigit)))
-            throw new DuLieuKhongHopLeException("Mã chuyến bay phải gồm 3–10 chữ cái hoặc chữ số.", "BR-4.2", "MaChuyenBay");
+        var maSanBayDi = ChuanHoaMaBoLoc(dieuKien.MaSanBayDi, 3, nameof(dieuKien.MaSanBayDi), "Mã sân bay đi");
+        var maSanBayDen = ChuanHoaMaBoLoc(dieuKien.MaSanBayDen, 3, nameof(dieuKien.MaSanBayDen), "Mã sân bay đến");
+        var maChuyenBay = ChuanHoaMaBoLoc(dieuKien.MaChuyenBay, 3, nameof(dieuKien.MaChuyenBay), "Mã chuyến bay");
+        var maHangVe = ChuanHoaMaBoLoc(dieuKien.MaHangVe, 2, nameof(dieuKien.MaHangVe), "Mã hạng vé");
 
         if (maSanBayDi is not null && maSanBayDen is not null &&
             string.Equals(maSanBayDi, maSanBayDen, StringComparison.OrdinalIgnoreCase))
@@ -72,7 +71,6 @@ public sealed class TraCuuService(ITraCuuRepository repository, IDongHo dongHo) 
             denNgay = homNay.AddDays(HangSoChung.TraCuu.SoNgayMacDinh).ToDateTime(TimeOnly.MinValue);
         }
 
-        var maHangVe = string.IsNullOrWhiteSpace(dieuKien.MaHangVe) ? null : dieuKien.MaHangVe.Trim().ToUpperInvariant();
         var trang = Math.Max(1, dieuKien.Trang);
         var kichThuocTrang = dieuKien.KichThuocTrang <= 0
             ? HangSoChung.TraCuu.SoDongMoiTrang
@@ -92,5 +90,15 @@ public sealed class TraCuuService(ITraCuuRepository repository, IDongHo dongHo) 
             dieuKien.BaoGomDaKhoiHanh ? null : dongHo.BayGio);
 
         return repository.TraCuuChuyenBayAsync(dieuKienChuan, ct);
+    }
+
+    private static string? ChuanHoaMaBoLoc(string? giaTri, int toiThieu, string tenTruong, string nhan)
+    {
+        if (string.IsNullOrWhiteSpace(giaTri)) return null;
+        var ma = giaTri.Trim().ToUpperInvariant();
+        if (ma.Length < toiThieu || ma.Length > 10 || !ma.All(char.IsAsciiLetterOrDigit))
+            throw new DuLieuKhongHopLeException(
+                $"{nhan} phải gồm từ {toiThieu} đến 10 ký tự A-Z hoặc 0-9.", "BR-4.2", tenTruong);
+        return ma;
     }
 }

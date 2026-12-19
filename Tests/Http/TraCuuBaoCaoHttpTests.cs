@@ -79,22 +79,28 @@ public sealed class TraCuuBaoCaoHttpTests(GiaoDichHttpFixture fixture) : IClassF
     [DbFact]
     public async Task TraCuu_QuaHanDatNhungChuaKhoiHanh_ChiBatBanVe()
     {
-        var cap = await fixture.TaoCapAsync(10);
-        await using (var phien = fixture.TaoPhien())
-        await using (var cmd = await phien.CreateCommandAsync("UPDATE CHUYENBAY SET NgayGioKhoiHanh = @Gio WHERE MaChuyenBay = @Ma;"))
+        // Một giờ nữa có thể sang ngày hôm sau, nhưng luôn chưa đủ quy định đặt trước hai ngày.
+        var soNgayDatCu = await DoiSoNgayDatAsync(2);
+        try
         {
-            cmd.Parameters.Add("@Gio", SqlDbType.DateTime2).Value = new DongHoVietNam(TimeProvider.System).BayGio.AddHours(1);
-            cmd.Parameters.Add("@Ma", SqlDbType.VarChar, 10).Value = cap.MaChuyenBay;
-            await cmd.ExecuteNonQueryAsync();
+            var cap = await fixture.TaoCapAsync(10);
+            await using (var phien = fixture.TaoPhien())
+            await using (var cmd = await phien.CreateCommandAsync("UPDATE CHUYENBAY SET NgayGioKhoiHanh = @Gio WHERE MaChuyenBay = @Ma;"))
+            {
+                cmd.Parameters.Add("@Gio", SqlDbType.DateTime2).Value = new DongHoVietNam(TimeProvider.System).BayGio.AddHours(1);
+                cmd.Parameters.Add("@Ma", SqlDbType.VarChar, 10).Value = cap.MaChuyenBay;
+                await cmd.ExecuteNonQueryAsync();
+            }
+            var (client, _) = await fixture.DangNhapAsync(VaiTro.NhanVienBanVe);
+            using (client)
+            {
+                var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/tra-cuu?maChuyenBay={cap.MaChuyenBay}&maHangVe=HV1"));
+                Assert.Contains($"/ban-ve?maChuyenBay={cap.MaChuyenBay}", html);
+                Assert.DoesNotContain($"/dat-ve?maChuyenBay={cap.MaChuyenBay}", html);
+                Assert.Contains("Không thể đặt", html);
+            }
         }
-        var (client, _) = await fixture.DangNhapAsync(VaiTro.NhanVienBanVe);
-        using (client)
-        {
-            var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/tra-cuu?maChuyenBay={cap.MaChuyenBay}&maHangVe=HV1"));
-            Assert.Contains($"/ban-ve?maChuyenBay={cap.MaChuyenBay}", html);
-            Assert.DoesNotContain($"/dat-ve?maChuyenBay={cap.MaChuyenBay}", html);
-            Assert.Contains("Không thể đặt", html);
-        }
+        finally { await DoiSoNgayDatAsync(soNgayDatCu); }
     }
 
     [DbFact]
@@ -118,5 +124,76 @@ public sealed class TraCuuBaoCaoHttpTests(GiaoDichHttpFixture fixture) : IClassF
                     Assert.Equal(HttpStatusCode.BadRequest, tuongLai.StatusCode);
                 }
         }
+    }
+
+    [DbFact]
+    public Task TraCuu_TimeoutSanBay_HienLoiNghiepVuVaPhucHoi() => KiemTraTimeoutBoLocAsync("SANBAY");
+
+    [DbFact]
+    public Task TraCuu_TimeoutHangVe_HienLoiNghiepVuVaPhucHoi() => KiemTraTimeoutBoLocAsync("HANGVE");
+
+    [DbFact]
+    public Task TraCuu_TimeoutThamSo_HienLoiNghiepVuVaPhucHoi() => KiemTraTimeoutBoLocAsync("THAMSO");
+
+    private async Task KiemTraTimeoutBoLocAsync(string bang)
+    {
+        var (client, _) = await fixture.DangNhapAsync(VaiTro.QuanLy);
+        using (client)
+        {
+            await using var khoa = fixture.TaoPhien();
+            await khoa.BeginTransactionAsync();
+            try
+            {
+                // Tên bảng chỉ lấy từ ba ca kiểm thử cố định ở trên.
+                await using (var cmd = await khoa.CreateCommandAsync($"SELECT TOP 1 * FROM {bang} WITH (TABLOCKX, HOLDLOCK);"))
+                    await cmd.ExecuteScalarAsync();
+                using var phanHoi = await client.GetAsync("/tra-cuu");
+                Assert.Equal(HttpStatusCode.OK, phanHoi.StatusCode);
+                Assert.Contains("thu hẹp", WebUtility.HtmlDecode(await phanHoi.Content.ReadAsStringAsync()));
+            }
+            finally { await khoa.RollbackAsync(); }
+            var binhThuong = WebUtility.HtmlDecode(await client.GetStringAsync("/tra-cuu"));
+            Assert.DoesNotContain("thu hẹp", binhThuong);
+            Assert.Contains("Tìm thấy", binhThuong);
+        }
+    }
+
+    [DbFact]
+    public async Task TraCuu_MaQuaDaiKhongDuocCatThanhMaHopLe()
+    {
+        const string maCb = "TV2MAX001";
+        await using (var phien = fixture.TaoPhien())
+        await using (var cmd = await phien.CreateCommandAsync("""
+            INSERT INTO SANBAY (MaSanBay,TenSanBay,ThanhPho) VALUES ('ABCDEFGHIJ', N'Sân bay biên độ dài', N'Test');
+            INSERT INTO HANGVE (MaHangVe,TenHangVe,TiLeDonGia) VALUES ('ZYXWVUTSRQ', N'Hạng biên độ dài',100);
+            INSERT INTO CHUYENBAY (MaChuyenBay,MaSanBayDi,MaSanBayDen,NgayGioKhoiHanh,ThoiGianBay,DonGia)
+            VALUES ('TV2MAX001','ABCDEFGHIJ','TVA','2060-01-10T09:00:00',90,1000000);
+            INSERT INTO CT_HANGVE_CHUYENBAY (MaChuyenBay,MaHangVe,SoGhe) VALUES ('TV2MAX001','ZYXWVUTSRQ',10);
+            """))
+            await cmd.ExecuteNonQueryAsync();
+        var (client, _) = await fixture.DangNhapAsync(VaiTro.NhanVienBanVe);
+        using (client)
+        {
+            const string ky = "tuNgay=2060-01-01&denNgay=2060-01-31";
+            var hopLe = WebUtility.HtmlDecode(await client.GetStringAsync($"/tra-cuu?{ky}&maSanBayDi=ABCDEFGHIJ&maHangVe=ZYXWVUTSRQ"));
+            Assert.Contains($"/tra-cuu/chi-tiet/{maCb}", hopLe);
+            foreach (var (loc, nhan) in new[] { ("maSanBayDi=ABCDEFGHIJK", "Mã sân bay đi"), ("maHangVe=ZYXWVUTSRQX", "Mã hạng vé") })
+            {
+                var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/tra-cuu?{ky}&{loc}"));
+                Assert.Contains(nhan, html);
+                Assert.DoesNotContain($"/tra-cuu/chi-tiet/{maCb}", html);
+            }
+        }
+    }
+
+    private async Task<int> DoiSoNgayDatAsync(int giaTri)
+    {
+        await using var phien = fixture.TaoPhien();
+        await using var cmd = await phien.CreateCommandAsync("""
+            UPDATE THAMSO SET GiaTri=@Moi OUTPUT DELETED.GiaTri
+            WHERE TenThamSo='SoNgayDatVeTruocToiThieu';
+            """);
+        cmd.Parameters.Add("@Moi", SqlDbType.Int).Value = giaTri;
+        return (int)(await cmd.ExecuteScalarAsync())!;
     }
 }

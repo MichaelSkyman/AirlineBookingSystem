@@ -96,3 +96,17 @@ Lượt kiểm tra tiếp theo cùng ngày 16/12/2026, theo yêu cầu rà lại
 4. **Tích hợp/phát hành chưa chốt.** PR #8, #9, #13 vẫn mở; nhánh `feature/tv5-phase3` còn thay đổi chưa vào `develop`; `main` vẫn ở commit khởi tạo. API GitHub trả 0 workflow và 0 lượt Actions, nên chưa có bằng chứng CI từ GitHub. Trong repo chưa thấy User Manual PDF hoặc slide bàn giao; có thể các tài liệu này đang được giữ ngoài repo.
 
 Bằng chứng lượt bổ sung: `TestResults/tv2-phase12/project-audit.trx`, `link-hang-ve-before.trx`, `link-hang-ve-after.trx`, `project-probe.txt`. Các file này đều thuộc thư mục đã gitignore. Không sửa procedure/job hoặc locking protocol của TV3/TV4/TV5 trong lần rà này.
+
+## Đóng ba finding P2 sau deep review local
+
+Các sửa bổ sung nằm trong PR #9; PR #8 giữ nguyên phạm vi QA độc lập.
+
+| Finding | Sửa và regression |
+|---|---|
+| Timeout danh mục trả HTTP 500 | Toàn bộ truy vấn của TraCuuRepository dùng chung xử lý command timeout. Controller tải danh mục trong khối xử lý lỗi nghiệp vụ, giữ được biểu mẫu/thông báo khi thất bại. Ba HTTP test giữ khóa lần lượt SANBAY, HANGVE, THAMSO xác nhận có thông báo hướng dẫn; sau rollback, request tiếp theo hoạt động bình thường. |
+| Mã bộ lọc bị SQL cắt ngắn | BLL kiểm tra độ dài/ký tự của mã sân bay đi, đến, hạng vé và chuyến bay trước DAL. Có 12 ca mã sai bị chặn trước truy vấn, ca mã hợp lệ đúng 10 ký tự và HTTP regression xác nhận mã 11 ký tự không còn khớp nhầm chuyến của mã 10 ký tự. |
+| Test hạn Đặt phụ thuộc giờ sau 23:00 | Ca HTTP đặt quy định tối thiểu 2 ngày trong DB fixture và khôi phục giá trị cũ bằng finally. Chuyến khởi hành sau 1 giờ luôn chưa đủ hạn Đặt, kể cả qua nửa đêm. Đã kiểm tra model thật tại 12:00, 22:59, 23:00, 23:30, 23:59: Bán được, Đặt bị chặn đúng kỳ vọng. |
+
+Kết quả sau sửa: build Release **0 warning/error**; regression tập trung **35/35 đạt**; toàn suite **364/364 đạt, 0 lỗi, 0 skip**, khoảng 42 giây. BLL line coverage **93,37%**, branch coverage **83,41%**. Các regression đã tái hiện lỗi trên bản trước khi sửa; kết quả lưu trong `TestResults/tv2-reviewfix/before-fix.trx`, `after-fix.trx`, `final/full.trx` và báo cáo Cobertura dưới `final/` (đều gitignore).
+
+Việc đóng ba finding P2 của TV2 không thay trạng thái blocker deadlock của issue #11 hay tự nghiệm thu các phần ngoài phạm vi TV2.
