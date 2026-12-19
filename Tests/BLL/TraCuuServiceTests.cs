@@ -17,6 +17,11 @@ public class TraCuuServiceTests
 
     private sealed class TraCuuRepositoryGia : ITraCuuRepository
     {
+        public Task<int> LaySoNgayDatVeTruocAsync(CancellationToken ct = default) => Task.FromResult(3);
+
+        public Task<ChiTietTraCuuDto?> LayChiTietAsync(string maChuyenBay, CancellationToken ct = default) =>
+            Task.FromResult<ChiTietTraCuuDto?>(null);
+
         public DieuKienTraCuuChuyenBay? DieuKienNhanDuoc { get; private set; }
 
         public Task<IReadOnlyList<SanBayDto>> LayDanhSachSanBayHoatDongAsync(CancellationToken ct = default) =>
@@ -63,7 +68,7 @@ public class TraCuuServiceTests
         var loi = await Assert.ThrowsAsync<DuLieuKhongHopLeException>(() =>
             service.TraCuuChuyenBayAsync(new DieuKienTraCuuChuyenBay(MaSanBayDi: "SGN", MaSanBayDen: "sgn")));
 
-        Assert.Equal("BR-1.1", loi.MaQuyDinh);
+        Assert.Equal("BR-4.2", loi.MaQuyDinh);
     }
 
     [Fact]
@@ -111,5 +116,49 @@ public class TraCuuServiceTests
         var service = new TraCuuService(new TraCuuRepositoryGia(), new DongHoGia(new DateOnly(2026, 12, 5)));
 
         await Assert.ThrowsAsync<ArgumentNullException>(() => service.TraCuuChuyenBayAsync(null!));
+    }
+
+    [Fact]
+    public async Task KhoangHonMotNam_BaoLoiTruocKhiTruyVan_KhoangDungMotNamHopLe()
+    {
+        var repo = new TraCuuRepositoryGia();
+        var service = new TraCuuService(repo, new DongHoGia(new(2026, 12, 16)));
+        var loi = await Assert.ThrowsAsync<DuLieuKhongHopLeException>(() => service.TraCuuChuyenBayAsync(
+            new(TuNgay: new(2024, 2, 29), DenNgay: new(2025, 3, 1))));
+        Assert.Equal("BR-4.2", loi.MaQuyDinh);
+        Assert.Null(repo.DieuKienNhanDuoc);
+        await service.TraCuuChuyenBayAsync(new(TuNgay: new(2024, 2, 29), DenNgay: new(2025, 2, 28)));
+        Assert.NotNull(repo.DieuKienNhanDuoc);
+    }
+
+    [Fact]
+    public async Task ChuanHoaMaVaCoGhe_MacDinhChiChuyenChuaKhoiHanh()
+    {
+        var repo = new TraCuuRepositoryGia();
+        var service = new TraCuuService(repo, new DongHoGia(new(2026, 12, 16)));
+        await service.TraCuuChuyenBayAsync(new(MaChuyenBay: " vn123 ", ChiConGhe: true, KichThuocTrang: 1000));
+        Assert.Equal("VN123", repo.DieuKienNhanDuoc!.MaChuyenBay);
+        Assert.True(repo.DieuKienNhanDuoc.ChiConGhe);
+        Assert.Equal(new DateTime(2026, 12, 16, 9, 0, 0), repo.DieuKienNhanDuoc.KhoiHanhSau);
+        Assert.Equal(20, repo.DieuKienNhanDuoc.KichThuocTrang);
+        await service.TraCuuChuyenBayAsync(new(BaoGomDaKhoiHanh: true));
+        Assert.Null(repo.DieuKienNhanDuoc!.KhoiHanhSau);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("A")]
+    [InlineData("BAD'CODE")]
+    public async Task ChiTiet_MaSaiBiChan(string ma)
+    {
+        var service = new TraCuuService(new TraCuuRepositoryGia(), new DongHoGia(new(2026, 12, 16)));
+        await Assert.ThrowsAsync<DuLieuKhongHopLeException>(() => service.LayChiTietAsync(ma));
+    }
+
+    [Fact]
+    public async Task ChiTiet_KhongTonTaiTra404()
+    {
+        var service = new TraCuuService(new TraCuuRepositoryGia(), new DongHoGia(new(2026, 12, 16)));
+        Assert.Equal(404, (await Assert.ThrowsAsync<KhongTimThayException>(() => service.LayChiTietAsync("VN123"))).MaHttp);
     }
 }

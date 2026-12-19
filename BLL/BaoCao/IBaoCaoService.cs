@@ -8,14 +8,16 @@ public sealed record KetQuaBaoCaoThang(
     IReadOnlyList<DongBaoCaoThangDto> DanhSach,
     int TongSoVe,
     decimal TongDoanhThu,
-    decimal TongTiLe);
+    decimal TongTiLe,
+    DateTime? TamTinhDen = null);
 
 public sealed record KetQuaBaoCaoNam(
     int Nam,
     IReadOnlyList<DongBaoCaoNamDto> DanhSach,
     int TongSoChuyenBay,
     decimal TongDoanhThu,
-    decimal TongTiLe);
+    decimal TongTiLe,
+    DateTime? TamTinhDen = null);
 
 public interface IBaoCaoService
 {

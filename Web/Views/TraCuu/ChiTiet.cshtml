@@ -1,0 +1,47 @@
+@using AirlineBooking.Common.TienIch
+@model TraCuuViewModel
+@{
+    var chiTiet = Model.ChiTiet!;
+    var cb = chiTiet.ChuyenBay;
+    ViewData["Title"] = $"Chi tiết chuyến bay {cb.MaChuyenBay}";
+}
+<h1 class="h3">Chuyến bay @cb.MaChuyenBay</h1>
+<p>@cb.TenSanBayDi (@cb.MaSanBayDi) → @cb.TenSanBayDen (@cb.MaSanBayDen)</p>
+<p>Khởi hành: <strong>@DinhDangHelper.NgayGio(cb.NgayGioKhoiHanh)</strong> · Thời gian bay: @DinhDangHelper.ThoiGianBay(cb.ThoiGianBay)</p>
+<h2 class="h5">Ghế theo hạng vé</h2>
+<div class="table-responsive">
+  <table class="table table-bordered align-middle">
+    <thead><tr><th>Hạng vé</th><th>Tổng ghế</th><th>Đã bán</th><th>Đang đặt</th><th>Còn trống</th><th>Giá vé hiện tại</th>@if (Model.CoQuyenBanDatVe) { <th>Thao tác</th> }</tr></thead>
+    <tbody>
+    @foreach (var h in chiTiet.HangVes)
+    {
+      <tr>
+        <td>@h.TenHangVe (@h.MaHangVe) @if (!h.DangHoatDong) { <span class="badge bg-secondary">Ngừng hoạt động</span> }</td>
+        <td>@h.TongSoGhe</td><td>@h.SoGheDaBan</td><td>@h.SoGheDangDat</td><td>@h.SoGheTrong</td><td>@DinhDangHelper.TienVnd(h.GiaVe)</td>
+        @if (Model.CoQuyenBanDatVe)
+        {
+          <td>
+            @if (h.DangHoatDong && Model.ChoPhepBan(h.SoGheTrong, cb.NgayGioKhoiHanh))
+            { <a class="btn btn-sm btn-success" asp-controller="BanVe" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@h.MaHangVe">Bán vé</a> }
+            @if (h.DangHoatDong && Model.ChoPhepDat(h.SoGheTrong, cb.NgayGioKhoiHanh))
+            { <a class="btn btn-sm btn-outline-primary" asp-controller="DatVe" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@h.MaHangVe">Đặt vé</a> }
+          </td>
+        }
+      </tr>
+    }
+    </tbody>
+  </table>
+</div>
+<p class="text-muted">Đặt vé trước ngày khởi hành ít nhất @Model.SoNgayDatVeTruoc ngày theo quy định hiện hành.</p>
+<h2 class="h5">Sân bay trung gian</h2>
+@if (chiTiet.SanBayTrungGian.Count == 0)
+{ <p>Chuyến bay không có sân bay trung gian.</p> }
+else
+{
+  <div class="table-responsive"><table class="table table-bordered">
+    <thead><tr><th>Thứ tự</th><th>Sân bay</th><th>Thời gian dừng</th><th>Ghi chú</th></tr></thead>
+    <tbody>@foreach (var s in chiTiet.SanBayTrungGian)
+    { <tr><td>@s.ThuTuDung</td><td>@s.TenSanBay (@s.MaSanBay)</td><td>@s.ThoiGianDung phút</td><td>@s.GhiChu</td></tr> }</tbody>
+  </table></div>
+}
+<a asp-action="Index" class="btn btn-outline-secondary">Về tra cứu</a>

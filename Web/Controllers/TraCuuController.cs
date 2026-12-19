@@ -23,6 +23,9 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
         DateTime? denNgay,
         string? maHangVe,
         int trang = 1,
+        string? maChuyenBay = null,
+        bool chiConGhe = false,
+        bool baoGomDaKhoiHanh = false,
         CancellationToken ct = default)
     {
         var boLoc = await service.LayBoLocAsync(ct);
@@ -38,6 +41,10 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
 
         var vm = new TraCuuViewModel
         {
+            MaChuyenBay = maChuyenBay,
+            ChiConGhe = chiConGhe,
+            BaoGomDaKhoiHanh = baoGomDaKhoiHanh,
+            SoNgayDatVeTruoc = boLoc.SoNgayDatVeTruoc,
             MaSanBayDi = maSanBayDi,
             MaSanBayDen = maSanBayDen,
             TuNgay = tuNgayHienThi,
@@ -59,9 +66,13 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
                 denNgay,
                 maHangVe,
                 trang,
-                HangSoChung.TraCuu.SoDongMoiTrang);
+                HangSoChung.TraCuu.SoDongMoiTrang,
+                maChuyenBay,
+                chiConGhe,
+                baoGomDaKhoiHanh);
 
-            vm.KetQua = await service.TraCuuChuyenBayAsync(dieuKien, ct);
+            if (ModelState.IsValid)
+                vm.KetQua = await service.TraCuuChuyenBayAsync(dieuKien, ct);
         }
         catch (DuLieuKhongHopLeException loi)
         {
@@ -69,5 +80,19 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
         }
 
         return View(vm);
+    }
+
+    [HttpGet("chi-tiet/{maChuyenBay}")]
+    public async Task<IActionResult> ChiTiet(string maChuyenBay, CancellationToken ct)
+    {
+        var chiTiet = await service.LayChiTietAsync(maChuyenBay, ct);
+        var boLoc = await service.LayBoLocAsync(ct);
+        return View(new TraCuuViewModel
+        {
+            ChiTiet = chiTiet,
+            SoNgayDatVeTruoc = boLoc.SoNgayDatVeTruoc,
+            CoQuyenBanDatVe = User.IsInRole(VaiTro.NhanVienBanVe) || User.IsInRole(VaiTro.QuanLy),
+            ThoiDiemHienTai = dongHo.BayGio,
+        });
     }
 }

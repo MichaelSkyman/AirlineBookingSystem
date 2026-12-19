@@ -26,7 +26,8 @@ internal static class XuatBaoCaoHelper
                 x.DoanhThu,
                 x.TiLePhanTram,
             }),
-            ["Tổng cộng", "", baoCao.TongSoVe, baoCao.TongDoanhThu, baoCao.TongTiLe]);
+            ["Tổng cộng", "", baoCao.TongSoVe, baoCao.TongDoanhThu, baoCao.TongTiLe],
+            GhiChuTamTinh(baoCao.TamTinhDen));
 
     public static byte[] XuatNamExcel(KetQuaBaoCaoNam baoCao) =>
         TaoExcel(
@@ -41,7 +42,8 @@ internal static class XuatBaoCaoHelper
                 x.DoanhThu,
                 x.TiLePhanTram,
             }),
-            ["Tổng cộng", "", baoCao.TongSoChuyenBay, baoCao.TongDoanhThu, baoCao.TongTiLe]);
+            ["Tổng cộng", "", baoCao.TongSoChuyenBay, baoCao.TongDoanhThu, baoCao.TongTiLe],
+            GhiChuTamTinh(baoCao.TamTinhDen));
 
     public static byte[] XuatThangPdf(KetQuaBaoCaoThang baoCao) =>
         TaoPdf(
@@ -55,7 +57,8 @@ internal static class XuatBaoCaoHelper
                 DinhDangHelper.TienVnd(x.DoanhThu),
                 DinhDangHelper.PhanTram(x.TiLePhanTram),
             }).ToList(),
-            ["Tổng cộng", "", baoCao.TongSoVe.ToString(), DinhDangHelper.TienVnd(baoCao.TongDoanhThu), DinhDangHelper.PhanTram(baoCao.TongTiLe)]);
+            ["Tổng cộng", "", baoCao.TongSoVe.ToString(), DinhDangHelper.TienVnd(baoCao.TongDoanhThu), DinhDangHelper.PhanTram(baoCao.TongTiLe)],
+            GhiChuTamTinh(baoCao.TamTinhDen));
 
     public static byte[] XuatNamPdf(KetQuaBaoCaoNam baoCao) =>
         TaoPdf(
@@ -69,14 +72,19 @@ internal static class XuatBaoCaoHelper
                 DinhDangHelper.TienVnd(x.DoanhThu),
                 DinhDangHelper.PhanTram(x.TiLePhanTram),
             }).ToList(),
-            ["Tổng cộng", "", baoCao.TongSoChuyenBay.ToString(), DinhDangHelper.TienVnd(baoCao.TongDoanhThu), DinhDangHelper.PhanTram(baoCao.TongTiLe)]);
+            ["Tổng cộng", "", baoCao.TongSoChuyenBay.ToString(), DinhDangHelper.TienVnd(baoCao.TongDoanhThu), DinhDangHelper.PhanTram(baoCao.TongTiLe)],
+            GhiChuTamTinh(baoCao.TamTinhDen));
+
+    private static string? GhiChuTamTinh(DateTime? den) => den is DateTime moc
+        ? $"Số liệu tạm tính đến {DinhDangHelper.NgayGio(moc)}" : null;
 
     private static byte[] TaoExcel(
         string tenSheet,
         string tieuDe,
         string[] cotTieuDe,
         IEnumerable<object[]> cacDong,
-        object[] dongTong)
+        object[] dongTong,
+        string? ghiChu)
     {
         using var wb = new XLWorkbook();
         var ws = wb.Worksheets.Add(tenSheet);
@@ -86,6 +94,12 @@ internal static class XuatBaoCaoHelper
             .Font.SetBold()
             .Font.SetFontSize(14)
             .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+
+        if (ghiChu is not null)
+        {
+            ws.Cell(2, 1).Value = ghiChu;
+            ws.Range(2, 1, 2, cotTieuDe.Length).Merge().Style.Font.SetItalic();
+        }
 
         for (var c = 0; c < cotTieuDe.Length; c++)
         {
@@ -135,6 +149,12 @@ internal static class XuatBaoCaoHelper
         }
 
         ws.Columns().AdjustToContents();
+        ws.SheetView.FreezeRows(3);
+        ws.PageSetup.PageOrientation = XLPageOrientation.Portrait;
+        ws.PageSetup.PaperSize = XLPaperSize.A4Paper;
+        ws.PageSetup.FitToPages(1, 0);
+        ws.PageSetup.SetRowsToRepeatAtTop(1, 3);
+        ws.PageSetup.PrintAreas.Add(1, 1, rowIdx, cotTieuDe.Length);
         using var ms = new MemoryStream();
         wb.SaveAs(ms);
         return ms.ToArray();
@@ -144,7 +164,8 @@ internal static class XuatBaoCaoHelper
         string tieuDe,
         string[] cotTieuDe,
         IReadOnlyList<string[]> cacDong,
-        string[] dongTong)
+        string[] dongTong,
+        string? ghiChu)
     {
         return Document.Create(container =>
         {
@@ -154,7 +175,11 @@ internal static class XuatBaoCaoHelper
                 page.Margin(24);
                 page.DefaultTextStyle(x => x.FontSize(10));
 
-                page.Header().PaddingBottom(12).Text(tieuDe).Bold().FontSize(15).AlignCenter();
+                page.Header().PaddingBottom(12).Column(col =>
+                {
+                    col.Item().Text(tieuDe).Bold().FontSize(15).AlignCenter();
+                    if (ghiChu is not null) col.Item().PaddingTop(6).Text(ghiChu).Italic().AlignCenter();
+                });
 
                 page.Content().Table(table =>
                 {
@@ -192,17 +217,12 @@ internal static class XuatBaoCaoHelper
                         }
                     }
 
-                    for (var c = 0; c < dongTong.Length; c++)
+                    table.Cell().ColumnSpan(2).Background(Colors.Grey.Lighten4).Border(1).Padding(5)
+                        .Text(dongTong[0]).Bold();
+                    for (var c = 2; c < dongTong.Length; c++)
                     {
-                        var o = table.Cell().Background(Colors.Grey.Lighten4).Border(1).Padding(5);
-                        if (c >= 2)
-                        {
-                            o.AlignRight().Text(dongTong[c]).Bold();
-                        }
-                        else
-                        {
-                            o.Text(dongTong[c]).Bold();
-                        }
+                        table.Cell().Background(Colors.Grey.Lighten4).Border(1).Padding(5)
+                            .AlignRight().Text(dongTong[c]).Bold();
                     }
                 });
 

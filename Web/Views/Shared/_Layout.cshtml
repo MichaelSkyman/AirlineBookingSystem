@@ -39,7 +39,7 @@
             }
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.TraCuu))
             {
-                <a asp-controller="TraCuu" asp-action="Index" aria-current="@(TrangHienTai("TraCuu"))">Tra cứu chuyến bay</a>
+                <a asp-controller="TraCuu" asp-action="Index" data-tra-cuu-shortcut aria-current="@(TrangHienTai("TraCuu"))">Tra cứu chuyến bay (F3)</a>
             }
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.BaoCao))
             {

@@ -332,6 +332,14 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  body[data-app-page="TraCuu"] main > form.card > .row > .tra-cuu-tuy-chon {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+  }
+
   body[data-app-page="TraCuu"] main > form.card :is(.form-control, .form-select, .btn) {
     min-height: 2.625rem;
     font-size: .9rem;
@@ -372,7 +380,7 @@ body {
 
   @container (min-width: 64rem) {
     body[data-app-page="TraCuu"] main > form.card > .row {
-      grid-template-columns: repeat(2, minmax(0, 1.35fr)) repeat(2, 9.5rem) minmax(9rem, 1fr) 11.5rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, 9.5rem) minmax(9rem, 1fr);
     }
   }
 
