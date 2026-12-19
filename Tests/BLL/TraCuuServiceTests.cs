@@ -76,4 +76,40 @@ public class TraCuuServiceTests
                 TuNgay: new DateTime(2026, 12, 10),
                 DenNgay: new DateTime(2026, 12, 5))));
     }
+
+    [Fact]
+    public async Task ChiChonTuNgay_KhongGhiDeDenNgay30Ngay()
+    {
+        var repo = new TraCuuRepositoryGia();
+        var service = new TraCuuService(repo, new DongHoGia(new DateOnly(2026, 12, 5)));
+        var tuNgay = new DateTime(2026, 12, 20, 14, 30, 0);
+
+        await service.TraCuuChuyenBayAsync(new DieuKienTraCuuChuyenBay(
+            TuNgay: tuNgay,
+            MaHangVe: " hv1 "));
+
+        Assert.NotNull(repo.DieuKienNhanDuoc);
+        Assert.Equal(new DateTime(2026, 12, 20), repo.DieuKienNhanDuoc!.TuNgay);
+        Assert.Null(repo.DieuKienNhanDuoc.DenNgay);
+        Assert.Equal("HV1", repo.DieuKienNhanDuoc.MaHangVe);
+    }
+
+    [Fact]
+    public async Task LayBoLocAsync_TraSanBayVaHangVeTuRepository()
+    {
+        var service = new TraCuuService(new TraCuuRepositoryGia(), new DongHoGia(new DateOnly(2026, 12, 5)));
+
+        var boLoc = await service.LayBoLocAsync();
+
+        Assert.Empty(boLoc.SanBays);
+        Assert.Empty(boLoc.HangVes);
+    }
+
+    [Fact]
+    public async Task DieuKienNull_NemArgumentNullException()
+    {
+        var service = new TraCuuService(new TraCuuRepositoryGia(), new DongHoGia(new DateOnly(2026, 12, 5)));
+
+        await Assert.ThrowsAsync<ArgumentNullException>(() => service.TraCuuChuyenBayAsync(null!));
+    }
 }

@@ -8,6 +8,7 @@ using AirlineBooking.Common.DTOs;
 using AirlineBooking.Common.Enums;
 using AirlineBooking.Common.HeThong;
 using AirlineBooking.Common.Loi;
+using AirlineBooking.Common.ThoiGian;
 using AirlineBooking.DAL.Data;
 using AirlineBooking.DAL.GiaoDich;
 using AirlineBooking.DAL.HeThong;
@@ -27,8 +28,9 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
 
         await using (var cmd = await phien.CreateCommandAsync(
             """
-            INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho, TrangThai)
-            VALUES ('TVC', N'Sân bay trung gian thử', N'Đà Nẵng', 1);
+            IF NOT EXISTS (SELECT 1 FROM SANBAY WHERE MaSanBay = 'TVC')
+                INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho, TrangThai)
+                VALUES ('TVC', N'Sân bay trung gian thử', N'Đà Nẵng', 1);
             """))
         {
             await cmd.ExecuteNonQueryAsync();
@@ -40,7 +42,7 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
         await repo.ThemAsync(
             cb,
             [new("CB901", "HV1", 10), new("CB901", "HV2", 20)],
-            [new("CB901", "TVC", 1, 15, N"Dừng kỹ thuật")]);
+            [new("CB901", "TVC", 1, 15, "Dừng kỹ thuật")]);
 
         var chiTiet = await repo.LayChiTietAsync("CB901");
         Assert.NotNull(chiTiet);

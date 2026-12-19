@@ -86,10 +86,62 @@ public class BaoCaoServiceTests
     [InlineData(0, 2026)]
     [InlineData(13, 2026)]
     [InlineData(12, 1999)]
+    [InlineData(12, 2101)]
     public async Task ThangHoacNamKhongHopLe_NemDuLieuKhongHopLe(int thang, int nam)
     {
         var service = new BaoCaoService(new BaoCaoRepositoryGia());
 
         await Assert.ThrowsAsync<DuLieuKhongHopLeException>(() => service.LapBaoCaoThangAsync(thang, nam));
+    }
+
+    [Fact]
+    public void TinhTiLeLamTron100_DanhSachRong_TraMangRong()
+    {
+        Assert.Empty(BaoCaoService.TinhTiLeLamTron100([]));
+    }
+
+    [Fact]
+    public void TinhTiLeLamTron100_CoChuyen0DoanhThu_KhongDuocCongPhanDu()
+    {
+        var tiLe = BaoCaoService.TinhTiLeLamTron100([0m, 1000000m, 2000000m, 0m]);
+
+        Assert.Equal(0m, tiLe[0]);
+        Assert.Equal(0m, tiLe[3]);
+        Assert.Equal(100m, tiLe.Sum());
+        Assert.Equal(33.33m, tiLe[1]);
+        Assert.Equal(66.67m, tiLe[2]);
+    }
+
+    [Fact]
+    public async Task LapBaoCaoNam_KhongCoDoanhThu_VanDu12ThangVaTong0()
+    {
+        var service = new BaoCaoService(new BaoCaoRepositoryGia());
+
+        var ketQua = await service.LapBaoCaoNamAsync(2026);
+
+        Assert.Equal(12, ketQua.DanhSach.Count);
+        Assert.Equal(0, ketQua.TongSoChuyenBay);
+        Assert.Equal(0m, ketQua.TongDoanhThu);
+        Assert.Equal(0m, ketQua.TongTiLe);
+    }
+
+    [Fact]
+    public async Task LapBaoCaoThang_CoChuyen0Ve_TinhTongVaTiLe100()
+    {
+        var repo = new BaoCaoRepositoryGia(thang:
+        [
+            new DuLieuBaoCaoThang("VN101", 2, 1000000m),
+            new DuLieuBaoCaoThang("VN102", 0, 0m),
+            new DuLieuBaoCaoThang("VN103", 1, 2000000m),
+        ]);
+        var service = new BaoCaoService(repo);
+
+        var ketQua = await service.LapBaoCaoThangAsync(12, 2026);
+
+        Assert.Equal(3, ketQua.DanhSach.Count);
+        Assert.Equal(3, ketQua.TongSoVe);
+        Assert.Equal(3000000m, ketQua.TongDoanhThu);
+        Assert.Equal(100m, ketQua.TongTiLe);
+        Assert.Equal(0m, ketQua.DanhSach[1].TiLePhanTram);
     }
 }
