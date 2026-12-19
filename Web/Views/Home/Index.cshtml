@@ -15,23 +15,23 @@
     @foreach (var chucNang in PhanQuyen.DanhSach.Where(c => c.NhomVaiTro != PhanQuyen.BanVeDatVe && PhanQuyen.DuocPhep(vaiTro, c.NhomVaiTro)))
     {
         <li class="list-group-item">
-            @if (chucNang.NhomVaiTro == PhanQuyen.NhanLichBay)
+            @if (chucNang.Ten == "Nhận lịch chuyến bay")
             {
                 <a asp-controller="ChuyenBay" asp-action="Index">@chucNang.Ten</a>
             }
-            else if (chucNang.NhomVaiTro == PhanQuyen.QuyDinh)
+            else if (chucNang.Ten == "Thay đổi quy định")
             {
                 <a asp-controller="QuyDinh" asp-action="Index">@chucNang.Ten</a>
             }
-            else if (chucNang.NhomVaiTro == PhanQuyen.QuanTriTaiKhoan)
+            else if (chucNang.Ten == "Quản lý tài khoản, phân quyền")
             {
                 <a asp-controller="TaiKhoan" asp-action="Index">@chucNang.Ten</a>
             }
-            else if (chucNang.NhomVaiTro == PhanQuyen.TraCuu)
+            else if (chucNang.Ten == "Tra cứu chuyến bay")
             {
                 <a asp-controller="TraCuu" asp-action="Index">@chucNang.Ten</a>
             }
-            else if (chucNang.NhomVaiTro == PhanQuyen.BaoCao)
+            else if (chucNang.Ten == "Lập báo cáo")
             {
                 <a asp-controller="BaoCao" asp-action="Index">@chucNang.Ten</a>
             }

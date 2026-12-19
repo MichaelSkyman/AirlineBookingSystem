@@ -1,16 +1,24 @@
 using AirlineBooking.Common.DTOs;
 using AirlineBooking.Common.Loi;
+using AirlineBooking.Common.ThoiGian;
+using AirlineBooking.BLL.HeThong;
+using AirlineBooking.Common.BaoMat;
 using AirlineBooking.DAL.BaoCao;
 
 namespace AirlineBooking.BLL.BaoCao;
 
-public sealed class BaoCaoService(IBaoCaoRepository repository) : IBaoCaoService
+public sealed class BaoCaoService(IBaoCaoRepository repository, IDongHo dongHo, IAuthContext auth) : IBaoCaoService
 {
     public async Task<KetQuaBaoCaoThang> LapBaoCaoThangAsync(int thang, int nam, CancellationToken ct = default)
     {
+        YeuCauQuanLy();
         KiemTraThangNam(thang, nam);
+        var bayGio = dongHo.BayGio;
+        if (nam > bayGio.Year || (nam == bayGio.Year && thang > bayGio.Month))
+            throw new DuLieuKhongHopLeException("Kỳ báo cáo không được ở tương lai.", "BR-5.2", "Thang");
 
-        var duLieu = await repository.LayBaoCaoThangAsync(thang, nam, ct);
+        var duLieu = (await repository.LayBaoCaoThangAsync(thang, nam, ct))
+            .OrderByDescending(x => x.DoanhThu).ThenBy(x => x.MaChuyenBay, StringComparer.Ordinal).ToList();
         var tiLe = TinhTiLeLamTron100(duLieu.Select(x => x.DoanhThu).ToList());
 
         var danhSach = duLieu
@@ -23,12 +31,17 @@ public sealed class BaoCaoService(IBaoCaoRepository repository) : IBaoCaoService
             danhSach,
             danhSach.Sum(x => x.SoVe),
             danhSach.Sum(x => x.DoanhThu),
-            danhSach.Sum(x => x.TiLePhanTram));
+            danhSach.Sum(x => x.TiLePhanTram),
+            nam == bayGio.Year && thang == bayGio.Month ? bayGio : null);
     }
 
     public async Task<KetQuaBaoCaoNam> LapBaoCaoNamAsync(int nam, CancellationToken ct = default)
     {
+        YeuCauQuanLy();
         KiemTraNam(nam);
+        var bayGio = dongHo.BayGio;
+        if (nam > bayGio.Year)
+            throw new DuLieuKhongHopLeException("Kỳ báo cáo không được ở tương lai.", "BR-5.2", "Nam");
 
         var duLieu = await repository.LayBaoCaoNamAsync(nam, ct);
         var theoThang = duLieu.ToDictionary(x => x.Thang);
@@ -50,7 +63,8 @@ public sealed class BaoCaoService(IBaoCaoRepository repository) : IBaoCaoService
             danhSach,
             danhSach.Sum(x => x.SoChuyenBay),
             danhSach.Sum(x => x.DoanhThu),
-            danhSach.Sum(x => x.TiLePhanTram));
+            danhSach.Sum(x => x.TiLePhanTram),
+            nam == bayGio.Year ? bayGio : null);
     }
 
     public async Task<byte[]> XuatBaoCaoThangExcelAsync(int thang, int nam, CancellationToken ct = default) =>
@@ -67,7 +81,7 @@ public sealed class BaoCaoService(IBaoCaoRepository repository) : IBaoCaoService
 
     /// <summary>
     /// Tính tỉ lệ phần trăm (2 chữ số thập phân) sao cho tổng đúng 100.00% khi có doanh thu &gt; 0
-    /// bằng phương pháp phần dư lớn nhất (Largest Remainder / Hamilton).
+    /// theo BR-5.5: làm tròn từng dòng rồi dồn chênh lệch vào dòng có doanh thu lớn nhất.
     /// </summary>
     public static IReadOnlyList<decimal> TinhTiLeLamTron100(IReadOnlyList<decimal> giaTri)
     {
@@ -82,41 +96,16 @@ public sealed class BaoCaoService(IBaoCaoRepository repository) : IBaoCaoService
             return Enumerable.Repeat(0m, giaTri.Count).ToArray();
         }
 
-        // Quy đổi sang đơn vị 0.01% (100.00% = 10000 điểm cơ sở).
-        var diemCoSo = new int[giaTri.Count];
-        var phanDu = new (int ViTri, decimal Du)[giaTri.Count];
+        var tiLe = giaTri.Select(x => decimal.Round(x / tong * 100m, 2, MidpointRounding.AwayFromZero)).ToArray();
+        var lonNhat = Enumerable.Range(0, giaTri.Count).OrderByDescending(i => giaTri[i]).First();
+        tiLe[lonNhat] += 100m - tiLe.Sum();
+        return tiLe;
+    }
 
-        for (var i = 0; i < giaTri.Count; i++)
-        {
-            if (giaTri[i] <= 0m)
-            {
-                diemCoSo[i] = 0;
-                phanDu[i] = (i, -1m);
-                continue;
-            }
-
-            var chinhXac = giaTri[i] * 10000m / tong;
-            var san = (int)Math.Floor(chinhXac);
-            diemCoSo[i] = san;
-            phanDu[i] = (i, chinhXac - san);
-        }
-
-        var thieu = 10000 - diemCoSo.Sum();
-        if (thieu > 0)
-        {
-            var thuTuBu = phanDu
-                .Where(x => x.Du >= 0m)
-                .OrderByDescending(x => x.Du)
-                .ThenBy(x => x.ViTri)
-                .Take(thieu);
-
-            foreach (var muc in thuTuBu)
-            {
-                diemCoSo[muc.ViTri]++;
-            }
-        }
-
-        return diemCoSo.Select(d => d / 100m).ToArray();
+    private void YeuCauQuanLy()
+    {
+        if (!auth.DaDangNhap || auth.VaiTro != VaiTro.QuanLy)
+            throw new KhongDuQuyenException(maQuyDinh: "BR-5.1");
     }
 
     private static void KiemTraThangNam(int thang, int nam)

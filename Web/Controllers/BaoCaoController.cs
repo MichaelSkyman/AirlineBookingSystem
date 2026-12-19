@@ -37,6 +37,8 @@ public class BaoCaoController(IBaoCaoService service, IDongHo dongHo) : Controll
 
         try
         {
+            KiemTraLoai(loai);
+            if (!ModelState.IsValid) return View(vm);
             if (loai == LoaiBaoCao.TheoNam)
             {
                 vm.BaoCaoNam = await service.LapBaoCaoNamAsync(namChon, ct);
@@ -61,6 +63,8 @@ public class BaoCaoController(IBaoCaoService service, IDongHo dongHo) : Controll
         int? nam = null,
         CancellationToken ct = default)
     {
+        KiemTraLoai(loai);
+        if (!ModelState.IsValid) return BadRequest("Kỳ báo cáo không hợp lệ.");
         var homNay = dongHo.HomNay;
         var thangChon = thang ?? homNay.Month;
         var namChon = nam ?? homNay.Year;
@@ -82,6 +86,8 @@ public class BaoCaoController(IBaoCaoService service, IDongHo dongHo) : Controll
         int? nam = null,
         CancellationToken ct = default)
     {
+        KiemTraLoai(loai);
+        if (!ModelState.IsValid) return BadRequest("Kỳ báo cáo không hợp lệ.");
         var homNay = dongHo.HomNay;
         var thangChon = thang ?? homNay.Month;
         var namChon = nam ?? homNay.Year;
@@ -94,5 +100,11 @@ public class BaoCaoController(IBaoCaoService service, IDongHo dongHo) : Controll
 
         var noiDungThang = await service.XuatBaoCaoThangPdfAsync(thangChon, namChon, ct);
         return File(noiDungThang, LoaiPdf, $"BaoCao_DoanhThu_Thang_{thangChon:00}_{namChon}.pdf");
+    }
+
+    private static void KiemTraLoai(LoaiBaoCao loai)
+    {
+        if (!Enum.IsDefined(loai))
+            throw new DuLieuKhongHopLeException("Loại báo cáo không hợp lệ.", tenTruong: "Loai");
     }
 }
