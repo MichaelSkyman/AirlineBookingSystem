@@ -10,6 +10,66 @@ namespace AirlineBooking.Tests.Http;
 public sealed class TraCuuBaoCaoHttpTests(GiaoDichHttpFixture fixture) : IClassFixture<GiaoDichHttpFixture>
 {
     [DbFact]
+    public Task TraCuu_ChiTuNgay_GioiHan30NgayVaGiuKhoangKhiPhanTrang() => KiemTraKhoangNgayMotDauAsync(true);
+
+    [DbFact]
+    public Task TraCuu_ChiDenNgay_GioiHan30NgayVaGiuKhoangKhiPhanTrang() => KiemTraKhoangNgayMotDauAsync(false);
+
+    private async Task KiemTraKhoangNgayMotDauAsync(bool chiTuNgay)
+    {
+        var tienTo = chiTuNgay ? "DF" : "DT";
+        var maSanBay = chiTuNgay ? "DFR" : "DTR";
+        await using (var phien = fixture.TaoPhien())
+        await using (var cmd = await phien.CreateCommandAsync("""
+            INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho) VALUES (@SanBay, CONCAT(N'Sân bay kiểm thử khoảng ngày ', @SanBay), N'Test');
+            INSERT INTO CHUYENBAY (MaChuyenBay, MaSanBayDi, MaSanBayDen, NgayGioKhoiHanh, ThoiGianBay, DonGia)
+            SELECT @TienTo + RIGHT('000' + CAST(n AS varchar(3)), 3), @SanBay, 'TVA',
+                   DATEADD(day, n, CAST('2060-01-01T09:00:00' AS datetime2)), 90, 1000000
+            FROM (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13),(14),(15),(16),(17),(18),(19),(20)) x(n);
+            INSERT INTO CHUYENBAY (MaChuyenBay, MaSanBayDi, MaSanBayDen, NgayGioKhoiHanh, ThoiGianBay, DonGia)
+            SELECT @TienTo + Ma, @SanBay, 'TVA', Gio, 90, 1000000
+            FROM (VALUES ('END',CAST('2060-01-31T23:59:00' AS datetime2)), ('BEF','2059-12-31T23:59:00'),
+                         ('AFT','2060-02-01T00:00:00'), ('OLD','2058-01-01T09:00:00'), ('FUT','2062-01-01T09:00:00')) x(Ma,Gio);
+            INSERT INTO CT_HANGVE_CHUYENBAY (MaChuyenBay, MaHangVe, SoGhe)
+            SELECT MaChuyenBay, 'HV1', 10 FROM CHUYENBAY WHERE MaSanBayDi = @SanBay;
+            """))
+        {
+            cmd.Parameters.Add("@SanBay", SqlDbType.VarChar, 10).Value = maSanBay;
+            cmd.Parameters.Add("@TienTo", SqlDbType.VarChar, 2).Value = tienTo;
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        var (client, _) = await fixture.DangNhapAsync(VaiTro.QuanLy);
+        using (client)
+        {
+            var ngay = chiTuNgay ? "tuNgay=2060-01-01" : "denNgay=2060-01-31";
+            var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/tra-cuu?maSanBayDi={maSanBay}&{ngay}"));
+            Assert.Contains("Tìm thấy <strong>22</strong>", html);
+            Assert.Matches("id=\"tuNgay\"[^>]*value=\"2060-01-01\"", html);
+            Assert.Matches("id=\"denNgay\"[^>]*value=\"2060-01-31\"", html);
+
+            var trangHai = Regex.Match(html, "href=\"([^\"]*trang=2[^\"]*)\"");
+            Assert.True(trangHai.Success);
+            var lienKet = trangHai.Groups[1].Value;
+            Assert.Contains($"maSanBayDi={maSanBay}", lienKet);
+            Assert.Contains("tuNgay=2060-01-01", lienKet);
+            Assert.Contains("denNgay=2060-01-31", lienKet);
+            var htmlHai = WebUtility.HtmlDecode(await client.GetStringAsync(lienKet));
+            Assert.Contains("Tìm thấy <strong>22</strong>", htmlHai);
+
+            string[] MaKetQua(string noiDung) => Regex.Matches(noiDung, "/tra-cuu/chi-tiet/(" + tienTo + "[A-Z0-9]+)")
+                .Select(x => x.Groups[1].Value).Distinct().ToArray();
+            var trangMot = MaKetQua(html);
+            var trangCuoi = MaKetQua(htmlHai);
+            Assert.Equal(20, trangMot.Length);
+            Assert.Equal(2, trangCuoi.Length);
+            Assert.Empty(trangMot.Intersect(trangCuoi));
+            var tatCa = trangMot.Concat(trangCuoi).ToHashSet();
+            Assert.True(tatCa.SetEquals(Enumerable.Range(0, 21).Select(n => tienTo + n.ToString("000")).Append(tienTo + "END")));
+        }
+    }
+
+    [DbFact]
     public async Task TraCuu_KhongLocHangVe_ChonHangTruocKhiMoBanDat()
     {
         var cap = await fixture.TaoCapAsync(10);

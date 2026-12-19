@@ -46,30 +46,7 @@ public sealed class TraCuuService(ITraCuuRepository repository, IDongHo dongHo) 
                 "MaSanBayDen");
         }
 
-        var tuNgay = dieuKien.TuNgay?.Date;
-        var denNgay = dieuKien.DenNgay?.Date;
-
-        if (tuNgay is not null && denNgay is not null && tuNgay > denNgay)
-        {
-            throw new DuLieuKhongHopLeException(
-                "Từ ngày không được lớn hơn đến ngày.",
-                "BR-4.2", "TuNgay");
-        }
-
-        if (tuNgay is not null && denNgay is not null &&
-            (tuNgay.Value.Year == 9999 || denNgay > tuNgay.Value.AddYears(1)))
-            throw new DuLieuKhongHopLeException("Khoảng tra cứu tối đa một năm.", "BR-4.2", "DenNgay");
-
-        if (denNgay == DateTime.MaxValue.Date)
-            throw new DuLieuKhongHopLeException("Đến ngày nằm ngoài phạm vi tra cứu.", "BR-4.2", "DenNgay");
-
-        // Mặc định tra cứu trong 30 ngày kể từ hôm nay (giờ Việt Nam UTC+7) khi người dùng không chọn khoảng ngày.
-        if (tuNgay is null && denNgay is null)
-        {
-            var homNay = dongHo.HomNay;
-            tuNgay = homNay.ToDateTime(TimeOnly.MinValue);
-            denNgay = homNay.AddDays(HangSoChung.TraCuu.SoNgayMacDinh).ToDateTime(TimeOnly.MinValue);
-        }
+        var (tuNgay, denNgay) = ChuanHoaKhoangNgay(dieuKien.TuNgay, dieuKien.DenNgay);
 
         var trang = Math.Max(1, dieuKien.Trang);
         var kichThuocTrang = dieuKien.KichThuocTrang <= 0
@@ -90,6 +67,36 @@ public sealed class TraCuuService(ITraCuuRepository repository, IDongHo dongHo) 
             dieuKien.BaoGomDaKhoiHanh ? null : dongHo.BayGio);
 
         return repository.TraCuuChuyenBayAsync(dieuKienChuan, ct);
+    }
+
+    public (DateTime TuNgay, DateTime DenNgay) ChuanHoaKhoangNgay(DateTime? tuNgay, DateTime? denNgay)
+    {
+        tuNgay = tuNgay?.Date;
+        denNgay = denNgay?.Date;
+        if (tuNgay is null && denNgay is null)
+            tuNgay = dongHo.HomNay.ToDateTime(TimeOnly.MinValue);
+
+        // DAL dùng mốc đầu ngày kế tiếp làm cận trên loại trừ, nên cần chừa một ngày.
+        var ngayCuoiHopLe = DateTime.MaxValue.Date.AddDays(-1);
+        if (tuNgay > ngayCuoiHopLe)
+            throw new DuLieuKhongHopLeException("Từ ngày nằm ngoài phạm vi tra cứu.", "BR-4.2", "TuNgay");
+        if (denNgay > ngayCuoiHopLe)
+            throw new DuLieuKhongHopLeException("Đến ngày nằm ngoài phạm vi tra cứu.", "BR-4.2", "DenNgay");
+
+        // Giữ đầu ngày đã nhập; bổ sung đầu còn thiếu, giới hạn trong miền ngày có thể truy vấn.
+        if (tuNgay is null)
+            tuNgay = denNgay!.Value.AddDays(-Math.Min(HangSoChung.TraCuu.SoNgayMacDinh,
+                (denNgay.Value - DateTime.MinValue.Date).Days));
+        if (denNgay is null)
+            denNgay = tuNgay.Value.AddDays(Math.Min(HangSoChung.TraCuu.SoNgayMacDinh,
+                (ngayCuoiHopLe - tuNgay.Value).Days));
+
+        if (tuNgay > denNgay)
+            throw new DuLieuKhongHopLeException("Từ ngày không được lớn hơn đến ngày.", "BR-4.2", "TuNgay");
+        if (tuNgay.Value.Year < 9999 && denNgay > tuNgay.Value.AddYears(1))
+            throw new DuLieuKhongHopLeException("Khoảng tra cứu tối đa một năm.", "BR-4.2", "DenNgay");
+
+        return (tuNgay.Value, denNgay.Value);
     }
 
     private static string? ChuanHoaMaBoLoc(string? giaTri, int toiThieu, string tenTruong, string nhan)

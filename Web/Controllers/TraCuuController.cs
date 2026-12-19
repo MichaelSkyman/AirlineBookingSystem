@@ -28,15 +28,6 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
         bool baoGomDaKhoiHanh = false,
         CancellationToken ct = default)
     {
-        var tuNgayHienThi = tuNgay;
-        var denNgayHienThi = denNgay;
-        if (tuNgayHienThi is null && denNgayHienThi is null)
-        {
-            var homNay = dongHo.HomNay;
-            tuNgayHienThi = homNay.ToDateTime(TimeOnly.MinValue);
-            denNgayHienThi = homNay.AddDays(HangSoChung.TraCuu.SoNgayMacDinh).ToDateTime(TimeOnly.MinValue);
-        }
-
         var vm = new TraCuuViewModel
         {
             MaChuyenBay = maChuyenBay,
@@ -44,8 +35,8 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
             BaoGomDaKhoiHanh = baoGomDaKhoiHanh,
             MaSanBayDi = maSanBayDi,
             MaSanBayDen = maSanBayDen,
-            TuNgay = tuNgayHienThi,
-            DenNgay = denNgayHienThi,
+            TuNgay = tuNgay,
+            DenNgay = denNgay,
             MaHangVe = maHangVe,
             Trang = Math.Max(1, trang),
             CoQuyenBanDatVe = User.IsInRole(VaiTro.NhanVienBanVe) || User.IsInRole(VaiTro.QuanLy),
@@ -58,20 +49,22 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
             vm.SanBays = boLoc.SanBays;
             vm.HangVes = boLoc.HangVes;
             vm.SoNgayDatVeTruoc = boLoc.SoNgayDatVeTruoc;
-            var dieuKien = new DieuKienTraCuuChuyenBay(
-                maSanBayDi,
-                maSanBayDen,
-                tuNgay,
-                denNgay,
-                maHangVe,
-                trang,
-                HangSoChung.TraCuu.SoDongMoiTrang,
-                maChuyenBay,
-                chiConGhe,
-                baoGomDaKhoiHanh);
-
             if (ModelState.IsValid)
+            {
+                (vm.TuNgay, vm.DenNgay) = service.ChuanHoaKhoangNgay(tuNgay, denNgay);
+                var dieuKien = new DieuKienTraCuuChuyenBay(
+                    maSanBayDi,
+                    maSanBayDen,
+                    vm.TuNgay,
+                    vm.DenNgay,
+                    maHangVe,
+                    trang,
+                    HangSoChung.TraCuu.SoDongMoiTrang,
+                    maChuyenBay,
+                    chiConGhe,
+                    baoGomDaKhoiHanh);
                 vm.KetQua = await service.TraCuuChuyenBayAsync(dieuKien, ct);
+            }
         }
         catch (DuLieuKhongHopLeException loi)
         {
