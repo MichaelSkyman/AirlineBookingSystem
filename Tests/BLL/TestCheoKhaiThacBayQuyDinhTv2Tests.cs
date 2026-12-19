@@ -86,6 +86,15 @@ public sealed class TestCheoKhaiThacBayQuyDinhTv2Tests(GiaoDichSqlFixture db) : 
         Assert.Equal(50, dong.TongSoGhe);
         Assert.Equal(50, dong.SoGheTrong);
 
+        await cbService.SuaAsync(maCb, new(maCb, "TVD", "TVA", ngayKhoiHanh.AddHours(1), 90,
+            2_500_000m, [new("HV1", 10), new("HV2", 20)], []));
+        var sauSua = await tcRepo.TraCuuChuyenBayAsync(new DieuKienTraCuuChuyenBay(
+            MaSanBayDi: "TVD", MaSanBayDen: "TVA",
+            TuNgay: new DateTime(2033, 4, 1), DenNgay: new DateTime(2033, 4, 30)));
+        var dongSauSua = Assert.Single(sauSua.DanhSach, x => x.MaChuyenBay == maCb);
+        Assert.Equal(30, dongSauSua.SoGheTrong);
+        Assert.Equal(ngayKhoiHanh.AddHours(1), dongSauSua.NgayGioKhoiHanh);
+
         // Xóa mềm chuyến bay -> phải ẩn khỏi màn hình Tra cứu 4.4.
         await cbService.XoaAsync(maCb);
 
@@ -116,7 +125,8 @@ public sealed class TestCheoKhaiThacBayQuyDinhTv2Tests(GiaoDichSqlFixture db) : 
                 [new("HV1", 10)],
                 [])));
 
-        Assert.Equal("BR-1.2", loi.MaQuyDinh);
+        Assert.Equal("BR-1.4", loi.MaQuyDinh);
+        Assert.Equal(400, loi.MaHttp);
     }
 
     [DbFact]
@@ -125,6 +135,11 @@ public sealed class TestCheoKhaiThacBayQuyDinhTv2Tests(GiaoDichSqlFixture db) : 
         await using var phien = db.TaoPhien();
         var maNguoiDung = await LayMaNguoiDungAsync(phien);
         var (cbService, qdService, _) = TaoDichVu(phien, maNguoiDung, VaiTro.QuanLy);
+        await using (var danhMuc = await phien.CreateCommandAsync("""
+            INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho) VALUES
+                ('TVC', N'Sân bay C', N'C'), ('TVE', N'Sân bay E', N'E');
+            """))
+            await danhMuc.ExecuteNonQueryAsync();
 
         // Tạo chuyến bay với thời gian bay 45 phút (hợp lệ với ThoiGianBayToiThieu = 30).
         var maCb = "TC46A";
@@ -142,7 +157,8 @@ public sealed class TestCheoKhaiThacBayQuyDinhTv2Tests(GiaoDichSqlFixture db) : 
         var tsBayMin = bang.ThamSo.Single(x => x.TenThamSo == TenThamSo.ThoiGianBayToiThieu);
 
         // Tăng ThoiGianBayToiThieu lên 60 phút, sau test khôi phục lại giá trị gốc để không ảnh hưởng test khác dùng chung fixture.
-        await qdService.CapNhatThamSoAsync([new(tsBayMin.TenThamSo, 60, tsBayMin.RowVersion)]);
+        await qdService.CapNhatThamSoAsync(bang.ThamSo.Select(x => new ThayDoiThamSoDto(
+            x.TenThamSo, x.TenThamSo == tsBayMin.TenThamSo ? 60 : x.GiaTri, x.RowVersion)).ToList());
         try
         {
             // Chuyến bay đã tạo trước đó (45 phút) vẫn tồn tại bình thường (không hồi tố).
@@ -150,8 +166,11 @@ public sealed class TestCheoKhaiThacBayQuyDinhTv2Tests(GiaoDichSqlFixture db) : 
             Assert.Equal(45, chiTietCu.ChuyenBay.ThoiGianBay);
 
             // Dùng lại RowVersion cũ để cập nhật lần nữa -> phải báo 409 XungDotException.
-            await Assert.ThrowsAsync<XungDotException>(() =>
-                qdService.CapNhatThamSoAsync([new(tsBayMin.TenThamSo, 50, tsBayMin.RowVersion)]));
+            var xungDot = await Assert.ThrowsAsync<XungDotException>(() =>
+                qdService.CapNhatThamSoAsync(bang.ThamSo.Select(x => new ThayDoiThamSoDto(
+                    x.TenThamSo, x.TenThamSo == tsBayMin.TenThamSo ? 50 : x.GiaTri, x.RowVersion)).ToList()));
+            Assert.Equal(409, xungDot.MaHttp);
+            Assert.Equal("BR-6.6", xungDot.MaQuyDinh);
 
             // Chuyến bay mới tạo 45 phút sau khi đổi quy định -> bị chặn BR-1.2.
             await Assert.ThrowsAsync<DuLieuKhongHopLeException>(() =>
@@ -168,8 +187,8 @@ public sealed class TestCheoKhaiThacBayQuyDinhTv2Tests(GiaoDichSqlFixture db) : 
         finally
         {
             var bangSau = await qdService.LayBangQuyDinhAsync();
-            var tsSau = bangSau.ThamSo.Single(x => x.TenThamSo == TenThamSo.ThoiGianBayToiThieu);
-            await qdService.CapNhatThamSoAsync([new(tsSau.TenThamSo, tsBayMin.GiaTri, tsSau.RowVersion)]);
+            await qdService.CapNhatThamSoAsync(bangSau.ThamSo.Select(x => new ThayDoiThamSoDto(
+                x.TenThamSo, bang.ThamSo.Single(goc => goc.TenThamSo == x.TenThamSo).GiaTri, x.RowVersion)).ToList());
         }
     }
 

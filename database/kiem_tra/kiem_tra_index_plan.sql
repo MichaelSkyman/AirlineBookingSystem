@@ -1,4 +1,6 @@
--- Kiểm tra Execution Plan các chỉ mục cho 4.4 Tra cứu & 4.5 Báo cáo (TV2 Phase 3).
+-- Kiểm tra estimated Execution Plan các truy vấn đại diện 4.4/4.5 (TV2 Phase 3).
+-- Không ép INDEX/FORCESEEK: SQL Server có thể chọn Scan trên dữ liệu nhỏ hoặc lọc rộng.
+-- Test TraCuuHieuNangSqlTests chạy script này trên DB riêng với 10.000 chuyến.
 -- Chạy: sqlcmd -I -b -f 65001 -d AirlineBooking -i kiem_tra/kiem_tra_index_plan.sql
 SET NOCOUNT ON;
 GO
