@@ -16,10 +16,8 @@
 
 - Bắt giá trị đầu vào bằng tham số SQL có kiểu dữ liệu rõ ràng. Đọc quy định từ `THAMSO`. Dùng `IDongHo` cho giờ nghiệp vụ trong C# và giữ ngày lịch UTC+7 nhất quán khi xử lý trong SQL.
 - Gộp cập nhật nghiệp vụ và nhật ký vào cùng giao dịch. Nếu stored procedure sở hữu giao dịch, gọi procedure một lần qua DAL.
-- Khi sửa lịch, bán vé, đặt vé hoặc hủy phiếu, lấy khóa trên khóa chính `CHUYENBAY` trước khi khóa phiếu. Khi quét nhiều chuyến trong cùng giao dịch, khóa theo thứ tự mã chuyến.
 - Kiểm tra role ở endpoint và lấy tác nhân từ phiên đã xác thực. Dùng POST kèm chống giả mạo yêu cầu cho thao tác cập nhật. Dùng quyền tương ứng khi hiện nút trên giao diện.
 - Đặt chuỗi kết nối và bí mật trong user-secrets hoặc biến môi trường của máy triển khai.
-- Gửi tra cứu CMND/CCCD và điện thoại bằng biểu mẫu POST. URL chi tiết chỉ nhận mã phiếu.
 
 ## 4. Biểu mẫu BM1–BM5
 

@@ -41,15 +41,6 @@ dotnet test AirlineBookingSystem.sln --configuration Release --no-build
 
 Đặt `AIRLINE_TEST_DB` tới SQL Server kiểm thử. Fixture cần quyền tạo và xóa DB thử riêng. Khi thiếu biến này, các ca SQL và HTTP tích hợp được bỏ qua. Workflow [CI](.github/workflows/ci.yml) dùng container SQL Server riêng.
 
-## Hồ sơ bàn giao
-
-- [Coding guideline](docs/Coding_Guideline.md)
-- [CSDL, script và cách cài lịch Windows](database/README.md)
-- [Nhật ký sử dụng AI](docs/AI-Log.md)
-- [Báo cáo Design-to-Code](docs/Design-to-Code.md)
-- [Test Report và bằng chứng kiểm thử](docs/Test-Report.md)
-- [Kịch bản và dữ liệu demo](docs/tv3-kiem-thu-va-du-lieu-demo.md)
-
 ## Quy ước tích hợp
 
 `develop` nhận các pull request tích hợp, `main` dùng cho bản phát hành. Xem [Coding guideline](docs/Coding_Guideline.md) để biết chiều phụ thuộc và quy tắc giao dịch.
