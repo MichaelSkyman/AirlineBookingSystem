@@ -7,6 +7,8 @@ public interface IPhieuDatChoRepository
 {
     Task<PhieuDatChoDto?> LayAsync(string maPhieuDat, CancellationToken ct = default);
 
+    Task<IReadOnlyList<PhieuDatChoDto>> TimTheoHanhKhachAsync(string? cmnd, string? dienThoai, CancellationToken ct = default);
+
     /// <summary>Đọc theo khóa phiếu sau khi đã khóa cặp chuyến–hạng.</summary>
     Task<PhieuDatChoDto?> LayDeSuaAsync(string maPhieuDat, CancellationToken ct = default);
 

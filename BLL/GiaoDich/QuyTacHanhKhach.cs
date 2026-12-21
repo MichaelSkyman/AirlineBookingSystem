@@ -15,14 +15,14 @@ public static class QuyTacHanhKhach
         }
 
         var cmnd = yeuCau.CMND;
-        if (cmnd is null || cmnd.Length is not (9 or 12) || !cmnd.All(char.IsAsciiDigit))
+        if (cmnd is null || !CmndHopLe(cmnd))
         {
             throw new DuLieuKhongHopLeException("CMND/CCCD phải gồm 9 hoặc 12 chữ số.",
                 tenTruong: nameof(yeuCau.CMND));
         }
 
         var dienThoai = yeuCau.DienThoai;
-        if (dienThoai is null || dienThoai.Length != 10 || dienThoai[0] != '0' || !dienThoai.All(char.IsAsciiDigit))
+        if (dienThoai is null || !DienThoaiHopLe(dienThoai))
         {
             throw new DuLieuKhongHopLeException("Điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.",
                 tenTruong: nameof(yeuCau.DienThoai));
@@ -30,4 +30,9 @@ public static class QuyTacHanhKhach
 
         return new HanhKhachDto(hoTen, cmnd, dienThoai);
     }
+
+    internal static bool CmndHopLe(string cmnd) => cmnd.Length is (9 or 12) && cmnd.All(char.IsAsciiDigit);
+
+    internal static bool DienThoaiHopLe(string dienThoai) =>
+        dienThoai.Length == 10 && dienThoai[0] == '0' && dienThoai.All(char.IsAsciiDigit);
 }

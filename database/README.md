@@ -1,27 +1,50 @@
 # Cơ sở dữ liệu
 
 ## Thứ tự chạy
-| File | Nội dung | Phụ trách |
+
+| File | Nội dung | Phần phụ trách |
 |---|---|---|
-| `00_tao_database.sql` | Tạo CSDL `AirlineBooking` | |
-| `01_schema.sql` | 10 bảng, ràng buộc, 8 chỉ mục, mặc định HANGVE và THAMSO | TV2 |
-| `02_seed_flight.sql` | Dữ liệu mẫu khai thác bay | TV3 |
-| `03_seed_system.sql` | Dữ liệu mẫu người dùng, vé, phiếu | TV4 |
-| `04_job_huy_phieu.sql` | Tác vụ hủy phiếu 00:00 | TV5 |
+| `00_tao_database.sql` | Tạo CSDL `AirlineBooking` | Đóng gói CSDL |
+| `01_schema.sql` | 10 bảng, ràng buộc, 8 chỉ mục và cấu hình gốc | TV2 |
+| `02_seed_flight.sql` | Dữ liệu mẫu cho khai thác bay | TV3 |
+| `03_seed_system.sql` | Tài khoản demo, vé và phiếu mẫu | TV4 |
+| `04_job_huy_phieu.sql` | Cài procedure hủy phiếu hết hạn | TV5 |
 
 ## Chạy bằng sqlcmd
-Luôn có `-I` (bật QUOTED_IDENTIFIER) và `-f 65001` (UTF-8):
 
-    sqlcmd -S localhost -U sa -C -I -b -f 65001 -i 00_tao_database.sql
-    sqlcmd -S localhost -U sa -C -I -b -f 65001 -d AirlineBooking -i 01_schema.sql
+Mở PowerShell trong thư mục `database` và chạy lần lượt. Ví dụ dùng SQL Authentication, `sqlcmd` sẽ hỏi mật khẩu. Nếu dùng SQL Server Express với Windows Authentication, đặt `$MayChu = '.\SQLEXPRESS'` và thay `-U sa` bằng `-E`.
 
-Thiếu `-I`, mọi lệnh INSERT/UPDATE/DELETE trên bảng `VE` sẽ lỗi 1934 vì bảng có chỉ mục duy nhất có điều kiện.
-Dùng `sqlcmd` với SQL Server Express thì thay `-U sa` bằng `-E`.
+```powershell
+$MayChu = 'localhost,1433'
+sqlcmd -S $MayChu -U sa -C -I -b -f 65001 -d master -i 00_tao_database.sql
+sqlcmd -S $MayChu -U sa -C -I -b -f 65001 -d AirlineBooking -i 01_schema.sql
+sqlcmd -S $MayChu -U sa -C -I -b -f 65001 -d AirlineBooking -i 02_seed_flight.sql
+sqlcmd -S $MayChu -U sa -C -I -b -f 65001 -d AirlineBooking -i 03_seed_system.sql
+sqlcmd -S $MayChu -U sa -C -I -b -f 65001 -d AirlineBooking -i 04_job_huy_phieu.sql
+```
 
-## Kiểm tra ràng buộc
-    sqlcmd -S localhost -U sa -C -I -b -f 65001 -d AirlineBooking -i kiem_tra/kiem_tra_schema.sql
+Giữ `-I` để bật `QUOTED_IDENTIFIER` cho chỉ mục lọc của bảng `VE` và `-f 65001` để đọc UTF-8. Dừng nếu một lệnh trả lỗi. Script `01` dành cho DB mới. Script `02` và `03` là dữ liệu mẫu phát triển.
 
-Script thử 12 trường hợp phải bị chặn và công thức ghế trống, sau đó rollback toàn bộ.
+## Cài lịch Windows 00:00
 
-## SQL Server bằng Docker (tùy chọn)
-Sao chép `.env.example` thành `.env`, đặt mật khẩu, rồi chạy `docker compose --env-file .env up -d`.
+Sau khi chạy `04`, mở PowerShell trên máy Windows múi giờ UTC+7 bằng tài khoản có quyền đăng ký task và thực thi procedure ở SQL Server cục bộ. Task dùng Windows Authentication của tài khoản chạy nó.
+
+```powershell
+.\cai_lich_huy_phieu.ps1 -Server '.\SQLEXPRESS'
+Get-ScheduledTask -TaskName 'SE104-HuyPhieuQuaHan'
+```
+
+Task chạy hằng ngày lúc 00:00 và chạy bù khi máy hoạt động trở lại. Khi sửa thủ tục, chạy lại `04` trên DB tương ứng.
+
+## Kiểm tra trên DB demo hoặc DB thử
+
+```powershell
+sqlcmd -S $MayChu -U sa -C -I -b -f 65001 -d AirlineBooking -i kiem_tra/kiem_tra_schema.sql
+sqlcmd -S $MayChu -U sa -C -I -b -f 65001 -d AirlineBooking -i kiem_tra/kiem_tra_job_huy_phieu.sql
+```
+
+Script schema kiểm tra 12 trường hợp dữ liệu sai và công thức ghế trống. Script job kiểm tra quá hạn, chạy lặp và nhật ký theo tác nhân bằng dữ liệu seed. Hai script rollback dữ liệu kiểm thử.
+
+## SQL Server bằng Docker
+
+Sao chép `.env.example` thành `.env`, đặt mật khẩu rồi chạy `docker compose --env-file .env up -d` trong thư mục này. Khi SQL Server sẵn sàng, chạy bộ lệnh tạo DB qua cổng `1433`.

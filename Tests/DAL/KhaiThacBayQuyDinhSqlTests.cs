@@ -15,11 +15,67 @@ using AirlineBooking.DAL.HeThong;
 using AirlineBooking.DAL.KhaiThacBay;
 using AirlineBooking.DAL.QuyDinh;
 using AirlineBooking.Tests.BLL;
+using Microsoft.Data.SqlClient;
 
 namespace AirlineBooking.Tests.DAL;
 
 public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFixture<GiaoDichSqlFixture>
 {
+    [DbFact]
+    public Task KhoaChuyenBay_TichHopSuaLichVaBanVe() => KiemTraThuTuKhoaChuyenBayAsync(banVe: true);
+
+    [DbFact]
+    public Task KhoaChuyenBay_TichHopSuaLichVaDatVe() => KiemTraThuTuKhoaChuyenBayAsync(banVe: false);
+
+    private async Task KiemTraThuTuKhoaChuyenBayAsync(bool banVe)
+    {
+        var cap = await db.TaoCapAsync(2);
+        await using var sua = db.TaoPhien();
+        await using var giaoDich = db.TaoPhien();
+        var khoChuyen = new ChuyenBayRepository(sua);
+        var khoSucChua = new SucChuaRepository(giaoDich);
+        await sua.BeginTransactionAsync();
+        await giaoDich.BeginTransactionAsync();
+        await using var choGiaoDich = await giaoDich.CreateCommandAsync("SET LOCK_TIMEOUT 600;");
+        await choGiaoDich.ExecuteNonQueryAsync();
+
+        Assert.Equal(TrangThaiSuaXoaChuyenBay.ChoPhep, await khoChuyen.KhoaVaKiemTraSuaXoaAsync(cap.MaChuyenBay));
+        var loiGiaoDich = await Assert.ThrowsAsync<SqlException>(() => khoSucChua.KhoaVaDocAsync(cap.MaChuyenBay, cap.MaHangVe));
+        Assert.Equal(1222, loiGiaoDich.Number);
+        await giaoDich.RollbackAsync();
+
+        await using var capNhat = await sua.CreateCommandAsync("UPDATE CHUYENBAY SET DonGia = 135000 WHERE MaChuyenBay = @Ma;");
+        capNhat.Parameters.Add("@Ma", SqlDbType.VarChar, 10).Value = cap.MaChuyenBay;
+        await capNhat.ExecuteNonQueryAsync();
+        await sua.CommitAsync();
+
+        await giaoDich.BeginTransactionAsync();
+        var sucChua = Assert.IsType<SucChuaGiaoDich>(await khoSucChua.KhoaVaDocAsync(cap.MaChuyenBay, cap.MaHangVe));
+        Assert.Equal(135_000m, sucChua.ChuyenBay.DonGia);
+        await sua.BeginTransactionAsync();
+        await using var choSua = await sua.CreateCommandAsync("SET LOCK_TIMEOUT 600;");
+        await choSua.ExecuteNonQueryAsync();
+        var loiSua = await Assert.ThrowsAsync<SqlException>(() => khoChuyen.KhoaVaKiemTraSuaXoaAsync(cap.MaChuyenBay));
+        Assert.Equal(1222, loiSua.Number);
+        await sua.RollbackAsync();
+
+        var luc = new DateTime(2031, 6, 15, 8, 0, 0);
+        if (banVe)
+        {
+            await new VeRepository(giaoDich).ThemAsync(cap, null, luc);
+        }
+        else
+        {
+            await new PhieuDatChoRepository(giaoDich).ThemAsync(cap, luc);
+        }
+        await giaoDich.CommitAsync();
+
+        await sua.BeginTransactionAsync();
+        var sauGiaoDich = await khoChuyen.KhoaVaKiemTraSuaXoaAsync(cap.MaChuyenBay);
+        Assert.Equal(TrangThaiSuaXoaChuyenBay.DaPhatSinhGiaoDich, sauGiaoDich);
+        await sua.RollbackAsync();
+    }
+
     [DbFact]
     public async Task ChuyenBayRepository_TaoSuaXoaVaBaoToanFkKhiCoPhieuDaHuy()
     {

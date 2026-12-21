@@ -27,5 +27,23 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: Dựng CSDL demo từ đầu
+        env:
+          SQL_CONTAINER: ${{ job.services.sqlserver.id }}
+          SQLCMDPASSWORD: "Ci-Only-Passw0rd!"
+        run: |
+          for script in database/0[0-4]_*.sql database/kiem_tra/kiem_tra_schema.sql database/kiem_tra/kiem_tra_job_huy_phieu.sql; do
+            db=AirlineBooking
+            if [[ "$script" == database/00_* ]]; then db=master; fi
+            echo "Kiểm tra $script"
+            docker exec -i -e SQLCMDPASSWORD "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd \
+              -U sa -C -I -b -f 65001 -d "$db" -i /dev/stdin < "$script"
+          done
       - run: dotnet build --configuration Release
-      - run: dotnet test --configuration Release --no-build
+      - run: dotnet test --configuration Release --no-build --logger "trx;LogFileName=full.trx" --results-directory TestResults/ci
+      - name: Lưu kết quả kiểm thử
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/ci/*.trx

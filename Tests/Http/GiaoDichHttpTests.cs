@@ -45,7 +45,7 @@ public sealed class GiaoDichHttpTests(GiaoDichHttpFixture fixture) : IClassFixtu
         var (client, _) = await fixture.DangNhapAsync(VaiTro.NhanVienBanVe);
         using (client)
         {
-            foreach (var path in new[] { "/ban-ve", "/dat-ve", "/ban-ve/phieu/xuat", "/dat-ve/phieu/huy" })
+            foreach (var path in new[] { "/ban-ve", "/dat-ve", "/ban-ve/phieu/xuat", "/dat-ve/phieu/huy", "/dat-ve/phieu/tim-hanh-khach" })
             {
                 using var phanHoi = await GuiFormAsync(client, path, null, new());
                 Assert.Equal(HttpStatusCode.BadRequest, phanHoi.StatusCode);
@@ -74,6 +74,41 @@ public sealed class GiaoDichHttpTests(GiaoDichHttpFixture fixture) : IClassFixtu
             Assert.Equal(HttpStatusCode.BadRequest, saiCmnd.StatusCode);
             Assert.Contains("CMND/CCCD phải gồm 9 hoặc 12 chữ số.", await DocHtmlAsync(saiCmnd));
             Assert.Equal((0, 0), await DemChungTuAsync(cap));
+        }
+    }
+
+    [DbFact]
+    public async Task TimPhieuTheoHanhKhach_TheoTungTieuChiVaTheoCap()
+    {
+        var cap = await fixture.TaoCapAsync(3);
+        var (client, _) = await fixture.DangNhapAsync(VaiTro.NhanVienBanVe);
+        using (client)
+        {
+            const string cmnd = "223456789";
+            const string dienThoai = "0987654321";
+            const string urlTim = "/dat-ve/phieu/tim-hanh-khach";
+            var token = Token(await client.GetStringAsync(FormUrl("/dat-ve", cap)));
+            var truong = TruongHanhKhach(cap);
+            truong["CMND"] = cmnd;
+            truong["DienThoai"] = dienThoai;
+            using var tao = await GuiFormAsync(client, "/dat-ve", token, truong);
+            var (_, maPhieu) = LayMaSauRedirect(tao, "/dat-ve/phieu", "maPhieuDat", "PD");
+            var tokenTim = Token(await client.GetStringAsync("/dat-ve/phieu"));
+
+            using var theoCmnd = await GuiFormAsync(client, urlTim, tokenTim, new() { ["cmnd"] = cmnd });
+            using var theoDienThoai = await GuiFormAsync(client, urlTim, tokenTim, new() { ["dienThoai"] = dienThoai });
+            Assert.Equal(HttpStatusCode.OK, theoCmnd.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, theoDienThoai.StatusCode);
+            Assert.Contains(maPhieu, await DocHtmlAsync(theoCmnd));
+            Assert.Contains(maPhieu, await DocHtmlAsync(theoDienThoai));
+
+            using var saiCap = await GuiFormAsync(client, urlTim, tokenTim,
+                new() { ["cmnd"] = cmnd, ["dienThoai"] = "0900000000" });
+            Assert.Equal(HttpStatusCode.OK, saiCap.StatusCode);
+            Assert.Contains("Không tìm thấy phiếu đặt chỗ phù hợp", await DocHtmlAsync(saiCap));
+
+            using var trong = await GuiFormAsync(client, urlTim, tokenTim, new());
+            Assert.Equal(HttpStatusCode.BadRequest, trong.StatusCode);
         }
     }
 

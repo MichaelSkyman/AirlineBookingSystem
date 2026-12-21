@@ -35,13 +35,16 @@ public sealed class GiaoDichSqlFixture : IAsyncLifetime
         try
         {
             await using var phien = TaoPhien();
-            var schema = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "01_schema.sql"));
-            foreach (var batch in Regex.Split(schema, @"^\s*GO[ \t]*\r?$", RegexOptions.Multiline | RegexOptions.IgnoreCase))
+            foreach (var script in new[] { "01_schema.sql", "04_job_huy_phieu.sql" })
             {
-                if (!string.IsNullOrWhiteSpace(batch))
+                var sql = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", script));
+                foreach (var batch in Regex.Split(sql, @"^\s*GO[ \t]*\r?$", RegexOptions.Multiline | RegexOptions.IgnoreCase))
                 {
-                    await using var lenh = await phien.CreateCommandAsync(batch);
-                    await lenh.ExecuteNonQueryAsync();
+                    if (!string.IsNullOrWhiteSpace(batch))
+                    {
+                        await using var lenh = await phien.CreateCommandAsync(batch);
+                        await lenh.ExecuteNonQueryAsync();
+                    }
                 }
             }
 

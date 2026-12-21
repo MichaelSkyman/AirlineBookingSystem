@@ -15,13 +15,13 @@ public static class PhanQuyen
 
     public static IReadOnlyList<ChucNang> DanhSach { get; } =
     [
-        new("Nhận lịch chuyến bay", NhanLichBay),
-        new("Bán vé", BanVeDatVe),
-        new("Ghi nhận đặt vé", BanVeDatVe),
-        new("Tra cứu chuyến bay", TraCuu),
-        new("Lập báo cáo", BaoCao),
-        new("Thay đổi quy định", QuyDinh),
-        new("Quản lý tài khoản, phân quyền", QuanTriTaiKhoan),
+        new("Nhận lịch chuyến bay", NhanLichBay, MaChucNang.NhanLichBay),
+        new("Bán vé", BanVeDatVe, MaChucNang.BanVe),
+        new("Ghi nhận đặt vé", BanVeDatVe, MaChucNang.DatVe),
+        new("Tra cứu chuyến bay", TraCuu, MaChucNang.TraCuu),
+        new("Lập báo cáo", BaoCao, MaChucNang.BaoCao),
+        new("Thay đổi quy định", QuyDinh, MaChucNang.QuyDinh),
+        new("Quản lý tài khoản, phân quyền", QuanTriTaiKhoan, MaChucNang.QuanTriTaiKhoan),
     ];
 
     public static bool DuocPhep(string? vaiTro, string nhomVaiTro) =>
@@ -37,4 +37,15 @@ public static class PhanQuyen
     };
 }
 
-public sealed record ChucNang(string Ten, string NhomVaiTro);
+public static class MaChucNang
+{
+    public const string NhanLichBay = "ChuyenBay";
+    public const string BanVe = "BanVe";
+    public const string DatVe = "DatVe";
+    public const string TraCuu = "TraCuu";
+    public const string BaoCao = "BaoCao";
+    public const string QuyDinh = "QuyDinh";
+    public const string QuanTriTaiKhoan = "TaiKhoan";
+}
+
+public sealed record ChucNang(string Ten, string NhomVaiTro, string Ma = "");

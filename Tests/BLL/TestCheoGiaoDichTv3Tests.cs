@@ -176,6 +176,9 @@ public sealed class TestCheoGiaoDichTv3Tests
 
     private sealed class KhoGiaoDichGia : ISucChuaRepository, IVeRepository, IPhieuDatChoRepository
     {
+        public Task<IReadOnlyList<PhieuDatChoDto>> TimTheoHanhKhachAsync(string? cmnd, string? dienThoai, CancellationToken ct) =>
+            throw new NotSupportedException();
+
         private int _dem;
         public SucChuaGiaoDich? Cap { get; set; }
         public PhieuDatChoDto? Phieu { get; set; }

@@ -246,6 +246,9 @@ public sealed class DatVeServiceTests
 
     private sealed class KhoGia(PhienGia phien) : ISucChuaRepository, IPhieuDatChoRepository
     {
+        public Task<IReadOnlyList<PhieuDatChoDto>> TimTheoHanhKhachAsync(string? cmnd, string? dienThoai, CancellationToken ct) =>
+            throw new NotSupportedException();
+
         public SucChuaGiaoDich? SucChua { get; set; } = Cap;
         public PhieuDatChoDto Phieu { get; set; } = new(MaPhieu, "TV401", "HV1", "Khách đặt trước", "012345678901", "0987654321",
             123_456m, NgayBay.AddDays(-2), TrangThaiPhieuDat.DangCho, 5);

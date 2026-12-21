@@ -6,6 +6,43 @@
 
 <h1 class="h3 mb-3">Tra cứu phiếu đặt chỗ</h1>
 <partial name="_TimPhieu" model="Model" />
+<form asp-action="TimTheoHanhKhach" method="post" class="mb-4" autocomplete="off">
+    <div class="row g-2 align-items-end">
+        <div class="col-sm-auto">
+            <label for="cmnd-tra-cuu" class="form-label">CMND/CCCD</label>
+            <input id="cmnd-tra-cuu" name="cmnd" maxlength="12" inputmode="numeric" class="form-control" />
+        </div>
+        <div class="col-sm-auto">
+            <label for="dien-thoai-tra-cuu" class="form-label">Điện thoại</label>
+            <input id="dien-thoai-tra-cuu" name="dienThoai" maxlength="10" inputmode="tel" class="form-control" />
+        </div>
+        <div class="col-sm-auto">
+            <button type="submit" class="btn btn-primary">Tìm theo hành khách</button>
+        </div>
+    </div>
+</form>
+@if (Model.KetQuaTheoHanhKhach is { Count: 0 })
+{
+    <p>Không tìm thấy phiếu đặt chỗ phù hợp.</p>
+}
+else if (Model.KetQuaTheoHanhKhach is { } ketQua)
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th scope="col">Mã phiếu</th><th scope="col">Chuyến bay</th><th scope="col">Hạng vé</th></tr></thead>
+            <tbody>
+                @foreach (var muc in ketQua)
+                {
+                    <tr>
+                        <td><a asp-action="TraCuuPhieu" asp-route-maPhieuDat="@muc.MaPhieuDat">@muc.MaPhieuDat</a></td>
+                        <td>@muc.MaChuyenBay</td>
+                        <td>@muc.MaHangVe</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
 @if (Model.Phieu is { } phieu)
 {
     <partial name="_ThongTinPhieu" model="phieu" />
