@@ -21,4 +21,4 @@ WHERE (@CMND IS NULL OR CMND = @CMND)
 ORDER BY NgayDat DESC, MaPhieuDat DESC
 ```
 
-Xem [Test Report](Test-Report.md) để biết kết quả thực thi. Việc Codex tự rà và chạy test là bằng chứng kỹ thuật. Cột người duyệt chỉ được cập nhật khi có xác nhận của thành viên nhóm.
+Hai thay đổi nằm trong commit [`f571f34`](https://github.com/MichaelSkyman/AirlineBookingSystem/commit/f571f348bcf7b9d98368d4d0630f44b6940063ea) và [PR #15](https://github.com/MichaelSkyman/AirlineBookingSystem/pull/15). Cả hai nhóm kiểm thử mới đạt trong lượt 388/388 ca trên SQL Server. Xem [Test Report](Test-Report.md) để biết môi trường và kết quả. Cột người duyệt chỉ được cập nhật khi có xác nhận của thành viên nhóm.
