@@ -15,6 +15,26 @@ public sealed class PhieuDatChoRepository(IDbSession session) : IPhieuDatChoRepo
     public Task<PhieuDatChoDto?> LayAsync(string maPhieuDat, CancellationToken ct = default) =>
         DocAsync(CotPhieu + " WHERE MaPhieuDat = @MaPhieuDat;", maPhieuDat, ct);
 
+    public async Task<IReadOnlyList<PhieuDatChoDto>> TimTheoHanhKhachAsync(
+        string? cmnd, string? dienThoai, CancellationToken ct = default)
+    {
+        await using var cmd = await session.CreateCommandAsync(CotPhieu + "\n" + """
+             WHERE (@CMND IS NULL OR CMND = @CMND)
+               AND (@DienThoai IS NULL OR DienThoai = @DienThoai)
+             ORDER BY NgayDat DESC, MaPhieuDat DESC
+             OPTION (RECOMPILE);
+             """, ct);
+        cmd.Parameters.Add("@CMND", SqlDbType.VarChar, 12).Value = (object?)cmnd ?? DBNull.Value;
+        cmd.Parameters.Add("@DienThoai", SqlDbType.VarChar, 10).Value = (object?)dienThoai ?? DBNull.Value;
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        var ds = new List<PhieuDatChoDto>();
+        while (await reader.ReadAsync(ct))
+        {
+            ds.Add(DocPhieu(reader));
+        }
+        return ds;
+    }
+
     public Task<PhieuDatChoDto?> LayDeSuaAsync(string maPhieuDat, CancellationToken ct = default)
     {
         session.YeuCauGiaoDich();
@@ -64,10 +84,11 @@ public sealed class PhieuDatChoRepository(IDbSession session) : IPhieuDatChoRepo
         await using var cmd = await session.CreateCommandAsync(sql, ct);
         cmd.Parameters.Add("@MaPhieuDat", SqlDbType.VarChar, 15).Value = maPhieuDat;
         await using var reader = await cmd.ExecuteReaderAsync(ct);
-        return await reader.ReadAsync(ct)
-            ? new PhieuDatChoDto(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
-                reader.GetString(4), reader.GetString(5), reader.GetDecimal(6), reader.GetDateTime(7),
-                (TrangThaiPhieuDat)reader.GetByte(8), reader.GetInt32(9))
-            : null;
+        return await reader.ReadAsync(ct) ? DocPhieu(reader) : null;
     }
+
+    private static PhieuDatChoDto DocPhieu(System.Data.Common.DbDataReader reader) =>
+        new(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3),
+            reader.GetString(4), reader.GetString(5), reader.GetDecimal(6), reader.GetDateTime(7),
+            (TrangThaiPhieuDat)reader.GetByte(8), reader.GetInt32(9));
 }

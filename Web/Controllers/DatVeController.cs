@@ -53,6 +53,22 @@ public sealed class DatVeController(IDatVeService datVe, IBanVeService banVe) : 
     public async Task<IActionResult> TraCuuPhieu([FromQuery] string? maPhieuDat, CancellationToken ct) =>
         View(await TimPhieuAsync(datVe, maPhieuDat, ct));
 
+    [HttpPost("phieu/tim-hanh-khach")]
+    [GioiHanTaiKhoan]
+    public async Task<IActionResult> TimTheoHanhKhach([FromForm] string? cmnd, [FromForm] string? dienThoai, CancellationToken ct)
+    {
+        var model = new TraCuuPhieuModel(null, null);
+        try
+        {
+            model = model with { KetQuaTheoHanhKhach = await datVe.TimTheoHanhKhachAsync(cmnd, dienThoai, ct) };
+        }
+        catch (DuLieuKhongHopLeException loi)
+        {
+            GanLoi(loi);
+        }
+        return View(nameof(TraCuuPhieu), model);
+    }
+
     [HttpGet("phieu/xac-nhan-huy")]
     public async Task<IActionResult> XacNhanHuy([FromQuery] string? maPhieuDat, CancellationToken ct)
     {

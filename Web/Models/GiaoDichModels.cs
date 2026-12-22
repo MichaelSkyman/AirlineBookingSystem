@@ -32,4 +32,7 @@ public sealed class GiaoDichFormModel
     public YeuCauGiaoDichDto TaoYeuCau() => new(MaChuyenBay!, MaHangVe!, HoTenHanhKhach, CMND, DienThoai);
 }
 
-public sealed record TraCuuPhieuModel(string? MaPhieuDat, PhieuDatChoDto? Phieu);
+public sealed record TraCuuPhieuModel(string? MaPhieuDat, PhieuDatChoDto? Phieu)
+{
+    public IReadOnlyList<PhieuDatChoDto>? KetQuaTheoHanhKhach { get; init; }
+}

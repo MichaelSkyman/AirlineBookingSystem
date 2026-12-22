@@ -19,12 +19,13 @@ public sealed class SucChuaRepository(IDbSession session) : ISucChuaRepository
     private async Task<SucChuaGiaoDich?> DocCapAsync(string maChuyenBay, string maHangVe, bool coKhoa, CancellationToken ct)
     {
         // Chỉ nội suy các lock hint cố định. Toàn bộ giá trị đầu vào dùng tham số SQL.
+        var khoaChuyen = coKhoa ? "WITH (UPDLOCK, HOLDLOCK, INDEX(PK_CHUYENBAY))" : "";
         var khoaDanhMuc = coKhoa ? "WITH (HOLDLOCK)" : "";
         var khoaCap = coKhoa ? "WITH (UPDLOCK, HOLDLOCK)" : "";
         await using var cmd = await session.CreateCommandAsync(
             $"""
             SELECT MaChuyenBay, MaSanBayDi, MaSanBayDen, NgayGioKhoiHanh, ThoiGianBay, DonGia, DaXoa
-            FROM CHUYENBAY {khoaDanhMuc}
+            FROM CHUYENBAY {khoaChuyen}
             WHERE MaChuyenBay = @MaChuyenBay;
 
             SELECT MaHangVe, TenHangVe, TiLeDonGia, TrangThai
