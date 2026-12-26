@@ -23,45 +23,48 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
         DateTime? denNgay,
         string? maHangVe,
         int trang = 1,
+        string? maChuyenBay = null,
+        bool chiConGhe = false,
+        bool baoGomDaKhoiHanh = false,
         CancellationToken ct = default)
     {
-        var boLoc = await service.LayBoLocAsync(ct);
-
-        var tuNgayHienThi = tuNgay;
-        var denNgayHienThi = denNgay;
-        if (tuNgayHienThi is null && denNgayHienThi is null)
-        {
-            var homNay = dongHo.HomNay;
-            tuNgayHienThi = homNay.ToDateTime(TimeOnly.MinValue);
-            denNgayHienThi = homNay.AddDays(HangSoChung.TraCuu.SoNgayMacDinh).ToDateTime(TimeOnly.MinValue);
-        }
-
         var vm = new TraCuuViewModel
         {
+            MaChuyenBay = maChuyenBay,
+            ChiConGhe = chiConGhe,
+            BaoGomDaKhoiHanh = baoGomDaKhoiHanh,
             MaSanBayDi = maSanBayDi,
             MaSanBayDen = maSanBayDen,
-            TuNgay = tuNgayHienThi,
-            DenNgay = denNgayHienThi,
+            TuNgay = tuNgay,
+            DenNgay = denNgay,
             MaHangVe = maHangVe,
             Trang = Math.Max(1, trang),
-            SanBays = boLoc.SanBays,
-            HangVes = boLoc.HangVes,
             CoQuyenBanDatVe = User.IsInRole(VaiTro.NhanVienBanVe) || User.IsInRole(VaiTro.QuanLy),
             ThoiDiemHienTai = dongHo.BayGio,
         };
 
         try
         {
-            var dieuKien = new DieuKienTraCuuChuyenBay(
-                maSanBayDi,
-                maSanBayDen,
-                tuNgay,
-                denNgay,
-                maHangVe,
-                trang,
-                HangSoChung.TraCuu.SoDongMoiTrang);
-
-            vm.KetQua = await service.TraCuuChuyenBayAsync(dieuKien, ct);
+            var boLoc = await service.LayBoLocAsync(ct);
+            vm.SanBays = boLoc.SanBays;
+            vm.HangVes = boLoc.HangVes;
+            vm.SoNgayDatVeTruoc = boLoc.SoNgayDatVeTruoc;
+            if (ModelState.IsValid)
+            {
+                (vm.TuNgay, vm.DenNgay) = service.ChuanHoaKhoangNgay(tuNgay, denNgay);
+                var dieuKien = new DieuKienTraCuuChuyenBay(
+                    maSanBayDi,
+                    maSanBayDen,
+                    vm.TuNgay,
+                    vm.DenNgay,
+                    maHangVe,
+                    trang,
+                    HangSoChung.TraCuu.SoDongMoiTrang,
+                    maChuyenBay,
+                    chiConGhe,
+                    baoGomDaKhoiHanh);
+                vm.KetQua = await service.TraCuuChuyenBayAsync(dieuKien, ct);
+            }
         }
         catch (DuLieuKhongHopLeException loi)
         {
@@ -69,5 +72,19 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
         }
 
         return View(vm);
+    }
+
+    [HttpGet("chi-tiet/{maChuyenBay}")]
+    public async Task<IActionResult> ChiTiet(string maChuyenBay, CancellationToken ct)
+    {
+        var chiTiet = await service.LayChiTietAsync(maChuyenBay, ct);
+        var boLoc = await service.LayBoLocAsync(ct);
+        return View(new TraCuuViewModel
+        {
+            ChiTiet = chiTiet,
+            SoNgayDatVeTruoc = boLoc.SoNgayDatVeTruoc,
+            CoQuyenBanDatVe = User.IsInRole(VaiTro.NhanVienBanVe) || User.IsInRole(VaiTro.QuanLy),
+            ThoiDiemHienTai = dongHo.BayGio,
+        });
     }
 }

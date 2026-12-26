@@ -19,5 +19,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\database\01_schema.sql" Link="Fixtures\01_schema.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\database\04_job_huy_phieu.sql" Link="Fixtures\04_job_huy_phieu.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\database\kiem_tra\kiem_tra_index_plan.sql" Link="Fixtures\kiem_tra_index_plan.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

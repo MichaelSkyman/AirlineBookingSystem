@@ -7,10 +7,10 @@
 
 <h1 class="h3 mb-3">Báo cáo doanh thu bán vé</h1>
 
-<form method="get" asp-action="Index" class="card card-body mb-3">
+<form method="get" asp-action="Index" class="card card-body mb-3 d-print-none">
   <div asp-validation-summary="All" class="text-danger mb-2"></div>
   <div class="row g-2 align-items-end">
-    <div class="col-md-3">
+    <div class="col-lg-3 col-md-5">
       <label class="form-label" for="loai">Loại báo cáo</label>
       <select id="loai" name="loai" class="form-select">
         <option value="@LoaiBaoCao.TheoThang" selected="@(Model.Loai == LoaiBaoCao.TheoThang)">
@@ -21,7 +21,7 @@
         </option>
       </select>
     </div>
-    <div class="col-md-2" id="nhomThang">
+    <div class="col-lg-2 col-md-3 col-sm-6" id="nhomThang">
       <label class="form-label" for="thang">Tháng</label>
       <select id="thang" name="thang" class="form-select">
         @for (var m = 1; m <= 12; m++)
@@ -30,22 +30,15 @@
         }
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-lg-2 col-md-4 col-sm-6">
       <label class="form-label" for="nam">Năm</label>
       <input id="nam" name="nam" type="number" min="2000" max="2100" class="form-control" value="@Model.Nam" />
     </div>
-    <div class="col-md-5 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Xem báo cáo</button>
-      <a class="btn btn-success"
-         asp-action="XuatExcel"
-         asp-route-loai="@Model.Loai"
-         asp-route-thang="@Model.Thang"
-         asp-route-nam="@Model.Nam">Xuất Excel</a>
-      <a class="btn btn-danger"
-         asp-action="XuatPdf"
-         asp-route-loai="@Model.Loai"
-         asp-route-thang="@Model.Thang"
-         asp-route-nam="@Model.Nam">Xuất PDF</a>
+    <div class="col-lg-5 col-md-12 d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary text-nowrap">Xem báo cáo</button>
+      <button type="submit" class="btn btn-success text-nowrap" asp-action="XuatExcel">Xuất Excel</button>
+      <button type="submit" class="btn btn-danger text-nowrap" asp-action="XuatPdf">Xuất PDF</button>
+      <button type="button" class="btn btn-outline-secondary" onclick="window.print()">In</button>
     </div>
   </div>
 </form>
@@ -53,6 +46,8 @@
 @if (Model.BaoCaoThang is { } bcThang)
 {
   <h2 class="h5 mb-2">Báo cáo doanh thu bán vé tháng @bcThang.Thang.ToString("00")/@bcThang.Nam</h2>
+  @if (bcThang.TamTinhDen is DateTime mocThang)
+  { <p class="text-muted">Số liệu tạm tính đến @DinhDangHelper.NgayGio(mocThang)</p> }
   <div class="table-responsive">
     <table class="table table-bordered table-hover">
       <thead class="table-light">
@@ -100,6 +95,8 @@
 else if (Model.BaoCaoNam is { } bcNam)
 {
   <h2 class="h5 mb-2">Báo cáo doanh thu năm @bcNam.Nam</h2>
+  @if (bcNam.TamTinhDen is DateTime mocNam)
+  { <p class="text-muted">Số liệu tạm tính đến @DinhDangHelper.NgayGio(mocNam)</p> }
   <div class="table-responsive">
     <table class="table table-bordered table-hover">
       <thead class="table-light">

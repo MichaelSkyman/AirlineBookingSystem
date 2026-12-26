@@ -4,10 +4,16 @@ namespace AirlineBooking.BLL.TraCuu;
 
 public sealed record BoLocTraCuu(
     IReadOnlyList<SanBayDto> SanBays,
-    IReadOnlyList<HangVeDto> HangVes);
+    IReadOnlyList<HangVeDto> HangVes,
+    int SoNgayDatVeTruoc);
 
 public interface ITraCuuService
 {
+    /// <summary>Bổ sung đầu ngày còn thiếu bằng khoảng 30 ngày và kiểm tra BR-4.2.</summary>
+    (DateTime TuNgay, DateTime DenNgay) ChuanHoaKhoangNgay(DateTime? tuNgay, DateTime? denNgay);
+
+    Task<ChiTietTraCuuDto> LayChiTietAsync(string maChuyenBay, CancellationToken ct = default);
+
     Task<BoLocTraCuu> LayBoLocAsync(CancellationToken ct = default);
 
     Task<KetQuaPhanTrang<KetQuaTraCuuChuyenBay>> TraCuuChuyenBayAsync(

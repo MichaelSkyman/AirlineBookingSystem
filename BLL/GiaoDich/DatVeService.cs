@@ -79,6 +79,27 @@ public sealed class DatVeService(
         return DocPhieuAsync(maPhieuDat, ct);
     }
 
+    public Task<IReadOnlyList<PhieuDatChoDto>> TimTheoHanhKhachAsync(
+        string? cmnd, string? dienThoai, CancellationToken ct = default)
+    {
+        QuyTacGiaoDich.YeuCauQuyen(auth);
+        cmnd = string.IsNullOrWhiteSpace(cmnd) ? null : cmnd.Trim();
+        dienThoai = string.IsNullOrWhiteSpace(dienThoai) ? null : dienThoai.Trim();
+        if (cmnd is null && dienThoai is null)
+        {
+            throw new DuLieuKhongHopLeException("Nhập CMND/CCCD hoặc số điện thoại.");
+        }
+        if (cmnd is not null && !QuyTacHanhKhach.CmndHopLe(cmnd))
+        {
+            throw new DuLieuKhongHopLeException("CMND/CCCD phải gồm 9 hoặc 12 chữ số.", tenTruong: nameof(cmnd));
+        }
+        if (dienThoai is not null && !QuyTacHanhKhach.DienThoaiHopLe(dienThoai))
+        {
+            throw new DuLieuKhongHopLeException("Điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.", tenTruong: nameof(dienThoai));
+        }
+        return phieuRepository.TimTheoHanhKhachAsync(cmnd, dienThoai, ct);
+    }
+
     private async Task<PhieuDatChoDto> DocPhieuAsync(string maPhieuDat, CancellationToken ct)
     {
         QuyTacGiaoDich.KiemTraMaChungTu(maPhieuDat, HangSoChung.TienToMa.PhieuDatCho, nameof(maPhieuDat));

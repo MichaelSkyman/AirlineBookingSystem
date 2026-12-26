@@ -1,4 +1,14 @@
 const help = document.getElementById("tro-giup");
+document.addEventListener("keydown", event => {
+    if (event.key !== "F3" || event.ctrlKey || event.altKey || event.metaKey) return;
+    const link = document.querySelector("[data-tra-cuu-shortcut]");
+    if (!link) return;
+    event.preventDefault();
+    const form = document.querySelector("[data-tra-cuu-form]");
+    if (form) form.requestSubmit();
+    else link.click();
+});
+
 if (help) {
     document.addEventListener("keydown", event => {
         if (event.key === "F1") {

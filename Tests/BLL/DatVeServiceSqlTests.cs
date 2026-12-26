@@ -401,6 +401,9 @@ public sealed class DatVeServiceSqlTests(GiaoDichSqlFixture fixture) : IClassFix
 
     private sealed class KhoPhieuLoiCapNhat(IPhieuDatChoRepository kho) : IPhieuDatChoRepository
     {
+        public Task<IReadOnlyList<PhieuDatChoDto>> TimTheoHanhKhachAsync(string? cmnd, string? dienThoai, CancellationToken ct) =>
+            kho.TimTheoHanhKhachAsync(cmnd, dienThoai, ct);
+
         public Task<PhieuDatChoDto?> LayAsync(string maPhieuDat, CancellationToken ct) => kho.LayAsync(maPhieuDat, ct);
         public Task<PhieuDatChoDto?> LayDeSuaAsync(string maPhieuDat, CancellationToken ct) => kho.LayDeSuaAsync(maPhieuDat, ct);
         public Task<PhieuDatChoDto> ThemAsync(DuLieuChungTu duLieu, DateTime thoiDiemUtc7, CancellationToken ct) =>

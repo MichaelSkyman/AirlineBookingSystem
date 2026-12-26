@@ -15,6 +15,7 @@ using AirlineBooking.DAL.HeThong;
 using AirlineBooking.DAL.KhaiThacBay;
 using AirlineBooking.DAL.QuyDinh;
 using AirlineBooking.Tests.BLL;
+using Microsoft.Data.SqlClient;
 
 namespace AirlineBooking.Tests.DAL;
 
@@ -25,6 +26,61 @@ public sealed class KhaiThacBayQuyDinhSqlTests : IAsyncLifetime
     public Task InitializeAsync() => _db.InitializeAsync();
 
     public Task DisposeAsync() => _db.DisposeAsync();
+
+    [DbFact]
+    public Task KhoaChuyenBay_TichHopSuaLichVaBanVe() => KiemTraThuTuKhoaChuyenBayAsync(banVe: true);
+
+    [DbFact]
+    public Task KhoaChuyenBay_TichHopSuaLichVaDatVe() => KiemTraThuTuKhoaChuyenBayAsync(banVe: false);
+
+    private async Task KiemTraThuTuKhoaChuyenBayAsync(bool banVe)
+    {
+        var cap = await db.TaoCapAsync(2);
+        await using var sua = db.TaoPhien();
+        await using var giaoDich = db.TaoPhien();
+        var khoChuyen = new ChuyenBayRepository(sua);
+        var khoSucChua = new SucChuaRepository(giaoDich);
+        await sua.BeginTransactionAsync();
+        await giaoDich.BeginTransactionAsync();
+        await using var choGiaoDich = await giaoDich.CreateCommandAsync("SET LOCK_TIMEOUT 600;");
+        await choGiaoDich.ExecuteNonQueryAsync();
+
+        Assert.Equal(TrangThaiSuaXoaChuyenBay.ChoPhep, await khoChuyen.KhoaVaKiemTraSuaXoaAsync(cap.MaChuyenBay));
+        var loiGiaoDich = await Assert.ThrowsAsync<SqlException>(() => khoSucChua.KhoaVaDocAsync(cap.MaChuyenBay, cap.MaHangVe));
+        Assert.Equal(1222, loiGiaoDich.Number);
+        await giaoDich.RollbackAsync();
+
+        await using var capNhat = await sua.CreateCommandAsync("UPDATE CHUYENBAY SET DonGia = 135000 WHERE MaChuyenBay = @Ma;");
+        capNhat.Parameters.Add("@Ma", SqlDbType.VarChar, 10).Value = cap.MaChuyenBay;
+        await capNhat.ExecuteNonQueryAsync();
+        await sua.CommitAsync();
+
+        await giaoDich.BeginTransactionAsync();
+        var sucChua = Assert.IsType<SucChuaGiaoDich>(await khoSucChua.KhoaVaDocAsync(cap.MaChuyenBay, cap.MaHangVe));
+        Assert.Equal(135_000m, sucChua.ChuyenBay.DonGia);
+        await sua.BeginTransactionAsync();
+        await using var choSua = await sua.CreateCommandAsync("SET LOCK_TIMEOUT 600;");
+        await choSua.ExecuteNonQueryAsync();
+        var loiSua = await Assert.ThrowsAsync<SqlException>(() => khoChuyen.KhoaVaKiemTraSuaXoaAsync(cap.MaChuyenBay));
+        Assert.Equal(1222, loiSua.Number);
+        await sua.RollbackAsync();
+
+        var luc = new DateTime(2031, 6, 15, 8, 0, 0);
+        if (banVe)
+        {
+            await new VeRepository(giaoDich).ThemAsync(cap, null, luc);
+        }
+        else
+        {
+            await new PhieuDatChoRepository(giaoDich).ThemAsync(cap, luc);
+        }
+        await giaoDich.CommitAsync();
+
+        await sua.BeginTransactionAsync();
+        var sauGiaoDich = await khoChuyen.KhoaVaKiemTraSuaXoaAsync(cap.MaChuyenBay);
+        Assert.Equal(TrangThaiSuaXoaChuyenBay.DaPhatSinhGiaoDich, sauGiaoDich);
+        await sua.RollbackAsync();
+    }
 
     [DbFact]
     public async Task ChuyenBayRepository_TaoSuaXoaVaBaoToanFkKhiCoPhieuDaHuy()
@@ -40,8 +96,9 @@ public sealed class KhaiThacBayQuyDinhSqlTests : IAsyncLifetime
 
         await using (var cmd = await phien.CreateCommandAsync(
             """
-            INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho, TrangThai)
-            VALUES (@MaSb, @TenSb, N'Đà Nẵng', 1);
+            IF NOT EXISTS (SELECT 1 FROM SANBAY WHERE MaSanBay = 'TVC')
+                INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho, TrangThai)
+                VALUES ('TVC', N'Sân bay trung gian thử', N'Đà Nẵng', 1);
             """))
         {
             cmd.Parameters.Add("@MaSb", SqlDbType.VarChar, 10).Value = maSanBayTg;
@@ -54,8 +111,8 @@ public sealed class KhaiThacBayQuyDinhSqlTests : IAsyncLifetime
         var cb = new ChuyenBayDto(maChuyenBay, "TVD", "TVA", ngayBay, 120, 1_500_000m, false);
         await repo.ThemAsync(
             cb,
-            [new(maChuyenBay, "HV1", 10), new(maChuyenBay, "HV2", 20)],
-            [new(maChuyenBay, maSanBayTg, 1, 15, "Dừng kỹ thuật")]);
+            [new("CB901", "HV1", 10), new("CB901", "HV2", 20)],
+            [new("CB901", "TVC", 1, 15, "Dừng kỹ thuật")]);
 
         var chiTiet = await repo.LayChiTietAsync(maChuyenBay);
         Assert.NotNull(chiTiet);

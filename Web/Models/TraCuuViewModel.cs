@@ -5,6 +5,19 @@ namespace AirlineBooking.Web.Models;
 
 public sealed class TraCuuViewModel
 {
+    public string? MaChuyenBay { get; set; }
+    public bool ChiConGhe { get; set; }
+    public bool BaoGomDaKhoiHanh { get; set; }
+    public int SoNgayDatVeTruoc { get; set; }
+    public ChiTietTraCuuDto? ChiTiet { get; set; }
+
+    public bool ChoPhepBan(int soGheTrong, DateTime khoiHanh) =>
+        CoQuyenBanDatVe && soGheTrong > 0 && khoiHanh > ThoiDiemHienTai;
+
+    public bool ChoPhepDat(int soGheTrong, DateTime khoiHanh) =>
+        ChoPhepBan(soGheTrong, khoiHanh) &&
+        DateOnly.FromDateTime(khoiHanh).DayNumber - DateOnly.FromDateTime(ThoiDiemHienTai).DayNumber >= SoNgayDatVeTruoc;
+
     public string? MaSanBayDi { get; set; }
 
     public string? MaSanBayDen { get; set; }

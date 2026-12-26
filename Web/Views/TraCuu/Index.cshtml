@@ -6,10 +6,14 @@
 
 <h1 class="h3 mb-3">Tra cứu chuyến bay</h1>
 
-<form method="get" asp-action="Index" class="card card-body mb-3">
+<form method="get" asp-action="Index" class="card card-body mb-3 d-print-none" data-tra-cuu-form>
   <div asp-validation-summary="All" class="text-danger mb-2"></div>
   <div class="row g-2 align-items-end">
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <label class="form-label" for="maChuyenBay">Mã chuyến bay</label>
+      <input id="maChuyenBay" name="maChuyenBay" class="form-control" maxlength="10" value="@Model.MaChuyenBay" />
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="maSanBayDi">Sân bay đi</label>
       <select id="maSanBayDi" name="maSanBayDi" class="form-select">
         <option value="">-- Tất cả --</option>
@@ -21,7 +25,7 @@
         }
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="maSanBayDen">Sân bay đến</label>
       <select id="maSanBayDen" name="maSanBayDen" class="form-select">
         <option value="">-- Tất cả --</option>
@@ -33,17 +37,17 @@
         }
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="tuNgay">Từ ngày</label>
       <input id="tuNgay" name="tuNgay" type="date" class="form-control"
              value="@(Model.TuNgay?.ToString("yyyy-MM-dd"))" />
     </div>
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="denNgay">Đến ngày</label>
       <input id="denNgay" name="denNgay" type="date" class="form-control"
              value="@(Model.DenNgay?.ToString("yyyy-MM-dd"))" />
     </div>
-    <div class="col-md-2">
+    <div class="col-xl-2 col-md-4 col-sm-6">
       <label class="form-label" for="maHangVe">Hạng vé</label>
       <select id="maHangVe" name="maHangVe" class="form-select">
         <option value="">-- Tất cả --</option>
@@ -55,9 +59,11 @@
         }
       </select>
     </div>
-    <div class="col-md-2 d-flex gap-2">
-      <button type="submit" class="btn btn-primary w-100">Tra cứu</button>
-      <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+    <div class="col-12 tra-cuu-tuy-chon">
+      <label class="form-check mb-0"><input name="chiConGhe" type="checkbox" class="form-check-input" value="true" checked="@Model.ChiConGhe" /> Chỉ chuyến còn ghế</label>
+      <label class="form-check mb-0"><input name="baoGomDaKhoiHanh" type="checkbox" class="form-check-input" value="true" checked="@Model.BaoGomDaKhoiHanh" /> Bao gồm chuyến đã khởi hành</label>
+      <button type="submit" class="btn btn-primary text-nowrap">Tra cứu</button>
+      <a asp-action="Index" class="btn btn-outline-secondary text-nowrap">Đặt lại</a>
     </div>
   </div>
 </form>
@@ -82,6 +88,7 @@
       <tr>
         <th>STT</th>
         <th>Mã chuyến</th>
+        <th>Chi tiết</th>
         <th>Sân bay đi</th>
         <th>Sân bay đến</th>
         <th>Khởi hành</th>
@@ -101,8 +108,8 @@
       @if (Model.KetQua.DanhSach.Count == 0)
       {
         <tr>
-          <td colspan="@(Model.CoQuyenBanDatVe ? 12 : 11)" class="text-center text-muted py-4">
-            Không có chuyến bay phù hợp với điều kiện lọc.
+          <td colspan="@(Model.CoQuyenBanDatVe ? 13 : 12)" class="text-center text-muted py-4">
+            Không tìm thấy chuyến bay phù hợp.
           </td>
         </tr>
       }
@@ -112,10 +119,12 @@
         for (var i = 0; i < Model.KetQua.DanhSach.Count; i++)
         {
           var cb = Model.KetQua.DanhSach[i];
-          var choPhepGiaoDich = cb.SoGheTrong > 0 && cb.NgayGioKhoiHanh > Model.ThoiDiemHienTai;
+          var choPhepBan = Model.ChoPhepBan(cb.SoGheTrong, cb.NgayGioKhoiHanh);
+          var choPhepDat = Model.ChoPhepDat(cb.SoGheTrong, cb.NgayGioKhoiHanh);
           <tr>
             <td>@(sttBatDau + i + 1)</td>
             <td><strong>@cb.MaChuyenBay</strong></td>
+            <td><a asp-action="ChiTiet" asp-route-maChuyenBay="@cb.MaChuyenBay">Chi tiết</a></td>
             <td>@cb.TenSanBayDi (@cb.MaSanBayDi)</td>
             <td>@cb.TenSanBayDen (@cb.MaSanBayDen)</td>
             <td>@DinhDangHelper.NgayGio(cb.NgayGioKhoiHanh)</td>
@@ -130,19 +139,31 @@
             @if (Model.CoQuyenBanDatVe)
             {
               <td class="cot-thao-tac">
-                @if (choPhepGiaoDich)
-                {
                   <div class="btn-group btn-group-sm">
-                    <a class="btn btn-success" href="/ban-ve?maChuyenBay=@cb.MaChuyenBay">Bán vé</a>
-                    <a class="btn btn-outline-primary" href="/dat-ve?maChuyenBay=@cb.MaChuyenBay">Đặt vé</a>
+                    @if (choPhepBan && string.IsNullOrWhiteSpace(Model.MaHangVe))
+                    {
+                      <a class="btn btn-outline-primary" asp-action="ChiTiet" asp-route-maChuyenBay="@cb.MaChuyenBay">Chọn hạng vé</a>
+                    }
+                    else
+                    {
+                      @if (choPhepBan)
+                      {
+                        <a class="btn btn-success" asp-controller="BanVe" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@Model.MaHangVe">Bán vé</a>
+                      }
+                      else
+                      {
+                        <button type="button" class="btn btn-secondary" disabled>@(cb.SoGheTrong <= 0 ? "Hết ghế" : "Đã khởi hành")</button>
+                      }
+                      @if (choPhepDat)
+                      {
+                        <a class="btn btn-outline-primary" asp-controller="DatVe" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@Model.MaHangVe">Đặt vé</a>
+                      }
+                      else
+                      {
+                        <button type="button" class="btn btn-outline-secondary" disabled title="Hết ghế, đã khởi hành hoặc đã hết hạn đặt vé">Không thể đặt</button>
+                      }
+                    }
                   </div>
-                }
-                else
-                {
-                  <button type="button" class="btn btn-sm btn-secondary" disabled>
-                    @(cb.SoGheTrong <= 0 ? "Hết ghế" : "Đã khởi hành")
-                  </button>
-                }
               </td>
             }
           </tr>
@@ -166,6 +187,9 @@
              asp-route-tuNgay="@(Model.TuNgay?.ToString("yyyy-MM-dd"))"
              asp-route-denNgay="@(Model.DenNgay?.ToString("yyyy-MM-dd"))"
              asp-route-maHangVe="@Model.MaHangVe"
+             asp-route-maChuyenBay="@Model.MaChuyenBay"
+             asp-route-chiConGhe="@Model.ChiConGhe"
+             asp-route-baoGomDaKhoiHanh="@Model.BaoGomDaKhoiHanh"
              asp-route-trang="@p">@p</a>
         </li>
       }
