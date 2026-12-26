@@ -19,8 +19,14 @@ using Microsoft.Data.SqlClient;
 
 namespace AirlineBooking.Tests.DAL;
 
-public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFixture<GiaoDichSqlFixture>
+public sealed class KhaiThacBayQuyDinhSqlTests : IAsyncLifetime
 {
+    private readonly GiaoDichSqlFixture _db = new();
+
+    public Task InitializeAsync() => _db.InitializeAsync();
+
+    public Task DisposeAsync() => _db.DisposeAsync();
+
     [DbFact]
     public Task KhoaChuyenBay_TichHopSuaLichVaBanVe() => KiemTraThuTuKhoaChuyenBayAsync(banVe: true);
 
@@ -29,9 +35,9 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
 
     private async Task KiemTraThuTuKhoaChuyenBayAsync(bool banVe)
     {
-        var cap = await db.TaoCapAsync(2);
-        await using var sua = db.TaoPhien();
-        await using var giaoDich = db.TaoPhien();
+        var cap = await _db.TaoCapAsync(2);
+        await using var sua = _db.TaoPhien();
+        await using var giaoDich = _db.TaoPhien();
         var khoChuyen = new ChuyenBayRepository(sua);
         var khoSucChua = new SucChuaRepository(giaoDich);
         await sua.BeginTransactionAsync();
@@ -79,28 +85,35 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
     [DbFact]
     public async Task ChuyenBayRepository_TaoSuaXoaVaBaoToanFkKhiCoPhieuDaHuy()
     {
-        await using var phien = db.TaoPhien();
+        var hauTo = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
+        var maSanBayTg = "S" + hauTo;
+        var maChuyenBay = "CB" + hauTo;
+        var soPhieu = BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0) % 10_000_000_000_000UL;
+        var maPhieuDat = $"PD{soPhieu:D13}";
+
+        await using var phien = _db.TaoPhien();
         await phien.BeginTransactionAsync();
 
         await using (var cmd = await phien.CreateCommandAsync(
             """
-            IF NOT EXISTS (SELECT 1 FROM SANBAY WHERE MaSanBay = 'TVC')
-                INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho, TrangThai)
-                VALUES ('TVC', N'Sân bay trung gian thử', N'Đà Nẵng', 1);
+            INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho, TrangThai)
+            VALUES (@MaSb, @TenSb, N'Đà Nẵng', 1);
             """))
         {
+            cmd.Parameters.Add("@MaSb", SqlDbType.VarChar, 10).Value = maSanBayTg;
+            cmd.Parameters.Add("@TenSb", SqlDbType.NVarChar, 100).Value = $"Sân bay trung gian {hauTo}";
             await cmd.ExecuteNonQueryAsync();
         }
 
         var repo = new ChuyenBayRepository(phien);
         var ngayBay = new DateTime(2032, 6, 15, 9, 30, 0);
-        var cb = new ChuyenBayDto("CB901", "TVD", "TVA", ngayBay, 120, 1_500_000m, false);
+        var cb = new ChuyenBayDto(maChuyenBay, "TVD", "TVA", ngayBay, 120, 1_500_000m, false);
         await repo.ThemAsync(
             cb,
-            [new("CB901", "HV1", 10), new("CB901", "HV2", 20)],
-            [new("CB901", "TVC", 1, 15, "Dừng kỹ thuật")]);
+            [new(maChuyenBay, "HV1", 10), new(maChuyenBay, "HV2", 20)],
+            [new(maChuyenBay, maSanBayTg, 1, 15, "Dừng kỹ thuật")]);
 
-        var chiTiet = await repo.LayChiTietAsync("CB901");
+        var chiTiet = await repo.LayChiTietAsync(maChuyenBay);
         Assert.NotNull(chiTiet);
         Assert.True(chiTiet.CoTheSuaXoa);
         Assert.Single(chiTiet.SanBayTrungGian);
@@ -111,24 +124,26 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
             """
             DECLARE @nd INT = (SELECT TOP 1 MaNguoiDung FROM NGUOIDUNG);
             INSERT INTO PHIEUDATCHO (MaPhieuDat, MaChuyenBay, MaHangVe, HoTenHanhKhach, CMND, DienThoai, GiaTien, TrangThai, MaNguoiDung)
-            VALUES ('PD2032061000001', 'CB901', 'HV1', N'Khách Hủy', '012345678', '0900000001', 1575000, 3, @nd);
+            VALUES (@MaPd, @MaCb, 'HV1', N'Khách Hủy', '012345678', '0900000001', 1575000, 3, @nd);
             """))
         {
+            cmd.Parameters.Add("@MaPd", SqlDbType.VarChar, 15).Value = maPhieuDat;
+            cmd.Parameters.Add("@MaCb", SqlDbType.VarChar, 10).Value = maChuyenBay;
             await cmd.ExecuteNonQueryAsync();
         }
 
-        Assert.Equal(TrangThaiSuaXoaChuyenBay.ChoPhep, await repo.KhoaVaKiemTraSuaXoaAsync("CB901"));
-        await repo.CapNhatAsync(cb with { DonGia = 1_800_000m }, [new("CB901", "HV2", 25)], []);
-        var sauSua = await repo.LayChiTietAsync("CB901");
+        Assert.Equal(TrangThaiSuaXoaChuyenBay.ChoPhep, await repo.KhoaVaKiemTraSuaXoaAsync(maChuyenBay));
+        await repo.CapNhatAsync(cb with { DonGia = 1_800_000m }, [new(maChuyenBay, "HV2", 25)], []);
+        var sauSua = await repo.LayChiTietAsync(maChuyenBay);
         Assert.NotNull(sauSua);
         Assert.Equal(1_800_000m, sauSua.ChuyenBay.DonGia);
         Assert.Empty(sauSua.SanBayTrungGian);
         Assert.Contains(sauSua.HangVe, h => h.MaHangVe == "HV1" && h.SoGhe == 0);
 
         // Xóa mềm ẩn khỏi danh sách nhưng vẫn giữ mã trong CHUYENBAY.
-        await repo.XoaMemAsync("CB901");
-        Assert.Null(await repo.LayChiTietAsync("CB901"));
-        Assert.True(await repo.TonTaiMaAsync("CB901", khoa: true));
+        await repo.XoaMemAsync(maChuyenBay);
+        Assert.Null(await repo.LayChiTietAsync(maChuyenBay));
+        Assert.True(await repo.TonTaiMaAsync(maChuyenBay, khoa: true));
 
         await phien.RollbackAsync();
     }
@@ -140,8 +155,8 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
         var auth = new AuthGia { MaNguoiDung = await LayIdNguoiDungFixtureAsync(), VaiTro = VaiTro.QuanLy };
         var dongHo = new DongHoGia { BayGio = new DateTime(2026, 12, 13, 10, 0, 0) };
 
-        await using var phien1 = db.TaoPhien();
-        await using var phien2 = db.TaoPhien();
+        await using var phien1 = _db.TaoPhien();
+        await using var phien2 = _db.TaoPhien();
         var service1 = TaoQuyDinhService(phien1, auth, dongHo);
         var service2 = TaoQuyDinhService(phien2, auth, dongHo);
 
@@ -191,7 +206,7 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
         var dongHo = new DongHoGia { BayGio = new DateTime(2026, 12, 13, 10, 0, 0) };
         var authQuanLy = new AuthGia { MaNguoiDung = userId, VaiTro = VaiTro.QuanLy };
 
-        await using var phien = db.TaoPhien();
+        await using var phien = _db.TaoPhien();
         var qdService = TaoQuyDinhService(phien, authQuanLy, dongHo);
         var cbService = TaoChuyenBayService(phien, authQuanLy, dongHo);
         var bvService = TaoBanVeService(phien, authQuanLy, dongHo);
@@ -262,7 +277,7 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
 
     private async Task DamBaoBonSanBayAsync()
     {
-        await using var phien = db.TaoPhien();
+        await using var phien = _db.TaoPhien();
         await using var cmd = await phien.CreateCommandAsync(
             """
             IF NOT EXISTS (SELECT 1 FROM SANBAY WHERE MaSanBay = 'TVC')
@@ -277,7 +292,7 @@ public sealed class KhaiThacBayQuyDinhSqlTests(GiaoDichSqlFixture db) : IClassFi
 
     private async Task<int> LayIdNguoiDungFixtureAsync()
     {
-        await using var phien = db.TaoPhien();
+        await using var phien = _db.TaoPhien();
         await using var cmd = await phien.CreateCommandAsync("SELECT TOP 1 MaNguoiDung FROM NGUOIDUNG;");
         return (int)(await cmd.ExecuteScalarAsync())!;
     }
