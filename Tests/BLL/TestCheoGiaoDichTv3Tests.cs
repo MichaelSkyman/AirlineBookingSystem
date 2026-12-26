@@ -189,6 +189,10 @@ public sealed class TestCheoGiaoDichTv3Tests
         public Task<SucChuaGiaoDich?> KhoaVaDocAsync(string maChuyenBay, string maHangVe, CancellationToken ct = default) =>
             Task.FromResult(Cap);
 
+        public Task<IReadOnlyList<HangVeConGheDto>> DocHangConGheAsync(
+            string maChuyenBay, string maHangVeBoQua, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<HangVeConGheDto>>([]);
+
         public Task<VeDto?> LayAsync(string maVe, CancellationToken ct = default) =>
             Task.FromResult<VeDto?>(null);
 

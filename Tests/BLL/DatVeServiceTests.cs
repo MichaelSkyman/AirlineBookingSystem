@@ -263,6 +263,10 @@ public sealed class DatVeServiceTests
         public Task<SucChuaGiaoDich?> KhoaVaDocAsync(string maChuyenBay, string maHangVe, CancellationToken ct) =>
             ThaoTac("Khóa cặp", SucChua, coKhoa: true);
 
+        public Task<IReadOnlyList<HangVeConGheDto>> DocHangConGheAsync(
+            string maChuyenBay, string maHangVeBoQua, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<HangVeConGheDto>>([]);
+
         public Task<PhieuDatChoDto?> LayAsync(string maPhieuDat, CancellationToken ct) =>
             ThaoTac<PhieuDatChoDto?>("Đọc phiếu", Phieu, coKhoa: false);
 

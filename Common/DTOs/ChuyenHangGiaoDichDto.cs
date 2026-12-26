@@ -10,3 +10,9 @@ public sealed record ChuyenHangGiaoDichDto(
     decimal GiaDuKien,
     int SoGhe,
     long SoGheTrong);
+
+public sealed record HangVeConGheDto(
+    string MaHangVe,
+    string TenHangVe,
+    decimal TiLeDonGia,
+    long SoGheTrong);

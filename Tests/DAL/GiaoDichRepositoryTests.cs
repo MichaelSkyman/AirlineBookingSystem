@@ -206,6 +206,33 @@ public sealed class GiaoDichRepositoryTests(GiaoDichSqlFixture fixture) : IClass
         await Assert.ThrowsAsync<InvalidOperationException>(() => new VeRepository(phien).ThemAsync(null!, null, new DateTime(2050, 1, 1)));
     }
 
+    [DbFact]
+    public async Task DocHangConGhe_ChiTraHangKhacHoatDongConGhe()
+    {
+        var cap = await fixture.TaoCapAsync(1);
+        await using var phien = fixture.TaoPhien();
+        await phien.ExecuteInTransactionAsync(async ct =>
+        {
+            await using var cmd = await phien.CreateCommandAsync(
+                """
+                INSERT INTO CT_HANGVE_CHUYENBAY (MaChuyenBay, MaHangVe, SoGhe) VALUES (@Ma, 'HV2', 3);
+                IF NOT EXISTS (SELECT 1 FROM HANGVE WHERE MaHangVe = 'HVNG')
+                    INSERT INTO HANGVE (MaHangVe, TenHangVe, TiLeDonGia, TrangThai) VALUES ('HVNG', N'Ngừng bán', 90, 0);
+                INSERT INTO CT_HANGVE_CHUYENBAY (MaChuyenBay, MaHangVe, SoGhe) VALUES (@Ma, 'HVNG', 5);
+                """, ct);
+            cmd.Parameters.Add("@Ma", SqlDbType.VarChar, 10).Value = cap.MaChuyenBay;
+            await cmd.ExecuteNonQueryAsync(ct);
+
+            await new VeRepository(phien).ThemAsync(cap, null, new DateTime(2050, 1, 1), ct);
+            await new PhieuDatChoRepository(phien).ThemAsync(cap with { MaHangVe = "HV2" }, new DateTime(2050, 1, 1), ct);
+        });
+
+        var goiY = await new SucChuaRepository(phien).DocHangConGheAsync(cap.MaChuyenBay, cap.MaHangVe);
+        var hang = Assert.Single(goiY);
+        Assert.Equal("HV2", hang.MaHangVe);
+        Assert.Equal(2L, hang.SoGheTrong);
+    }
+
     private async Task KiemTraCapMaDongThoiAsync(bool laVe)
     {
         var ngay = new DateTime(2050, 1, 3);

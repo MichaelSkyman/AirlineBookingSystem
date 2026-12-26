@@ -8,6 +8,30 @@
     <a asp-action="TraCuuPhieu" class="btn btn-outline-primary">Xuất vé từ phiếu</a>
 </div>
 <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+@if (Model.ChuyenHang is { SoGheTrong: <= 0 } capHet)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>Hạng vé đã hết chỗ.</strong>
+        @if (Model.HangVeGoiY.Count > 0)
+        {
+            <span>Gợi ý hạng vé khác còn ghế trên chuyến @capHet.MaChuyenBay:</span>
+            <ul class="mb-0 mt-1">
+                @foreach (var hang in Model.HangVeGoiY)
+                {
+                    <li>
+                        <a asp-action="Index" asp-route-maChuyenBay="@capHet.MaChuyenBay" asp-route-maHangVe="@hang.MaHangVe">
+                            @hang.TenHangVe (@hang.MaHangVe) — còn @hang.SoGheTrong ghế
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <span>Chuyến bay hiện không còn hạng vé khác trống.</span>
+        }
+    </div>
+}
 <div class="row g-3">
     <div class="col-lg-6">
         <partial name="_ChonChuyenHang" model="Model" />

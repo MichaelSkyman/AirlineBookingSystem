@@ -18,7 +18,7 @@ public sealed class BanVeController(IBanVeService banVe, IDatVeService datVe) : 
     public async Task<IActionResult> Index([FromQuery] string? maChuyenBay, [FromQuery] string? maHangVe, CancellationToken ct)
     {
         var model = new GiaoDichFormModel { MaChuyenBay = maChuyenBay, MaHangVe = maHangVe };
-        await NapChuyenHangAsync(model, ct);
+        await NapChuyenHangVaGoiYAsync(model, ct);
         return View(model);
     }
 
@@ -44,8 +44,17 @@ public sealed class BanVeController(IBanVeService banVe, IDatVeService datVe) : 
             Response.StatusCode = StatusCodes.Status400BadRequest;
         }
 
-        await NapChuyenHangAsync(model, ct);
+        await NapChuyenHangVaGoiYAsync(model, ct);
         return View(nameof(Index), model);
+    }
+
+    private async Task NapChuyenHangVaGoiYAsync(GiaoDichFormModel model, CancellationToken ct)
+    {
+        await NapChuyenHangAsync(model, ct);
+        if (model.ChuyenHang is { SoGheTrong: <= 0 } cap)
+        {
+            model.HangVeGoiY = await BanVe.GoiYHangConGheAsync(cap.MaChuyenBay, cap.MaHangVe, ct);
+        }
     }
 
     [HttpGet("phieu")]
