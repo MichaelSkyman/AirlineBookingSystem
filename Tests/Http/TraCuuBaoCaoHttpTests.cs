@@ -2,13 +2,120 @@ using System.Data;
 using System.Net;
 using System.Text.RegularExpressions;
 using AirlineBooking.Common.BaoMat;
+using AirlineBooking.Common.Enums;
 using AirlineBooking.Common.ThoiGian;
+using AirlineBooking.DAL.Data;
+using AirlineBooking.DAL.GiaoDich;
 using AirlineBooking.Tests.DAL;
+using ClosedXML.Excel;
 
 namespace AirlineBooking.Tests.Http;
 
 public sealed class TraCuuBaoCaoHttpTests(GiaoDichHttpFixture fixture) : IClassFixture<GiaoDichHttpFixture>
 {
+    [DbFact]
+    public async Task TraCuu_HienThiSoGheTheoTrangThaiPhieuVaLocChuyenHetGhe()
+    {
+        var cap = await fixture.TaoCapAsync(3);
+        var moc = new DateTime(2059, 12, 1, 8, 0, 0);
+        await using var phien = fixture.TaoPhien();
+        var khoPhieu = new PhieuDatChoRepository(phien);
+        var khoVe = new VeRepository(phien);
+        await phien.ExecuteInTransactionAsync(async ct =>
+        {
+            var daXuat = await khoPhieu.ThemAsync(cap, moc, ct);
+            await khoVe.ThemAsync(cap, daXuat.MaPhieuDat, moc, ct);
+            Assert.True(await khoPhieu.ChuyenTuDangChoAsync(daXuat.MaPhieuDat, TrangThaiPhieuDat.DaXuatVe, ct));
+            var daHuy = await khoPhieu.ThemAsync(cap, moc, ct);
+            Assert.True(await khoPhieu.ChuyenTuDangChoAsync(daHuy.MaPhieuDat, TrangThaiPhieuDat.DaHuy, ct));
+            await khoPhieu.ThemAsync(cap, moc, ct);
+        });
+
+        var (client, _) = await fixture.DangNhapAsync(VaiTro.NhanVienBanVe);
+        using var clientBanVe = client;
+        var url = $"/tra-cuu?maChuyenBay={cap.MaChuyenBay}&maHangVe={cap.MaHangVe}&tuNgay=2060-01-01";
+        var conGhe = WebUtility.HtmlDecode(await clientBanVe.GetStringAsync(url + "&chiConGhe=true"));
+        Assert.Contains($"/tra-cuu/chi-tiet/{cap.MaChuyenBay}", conGhe);
+        Assert.Matches(
+            """<td class="text-end">3</td>\s*<td class="text-end">1</td>\s*<td class="text-end">1</td>\s*<td[^>]*text-success[^>]*>\s*1\s*</td>""",
+            conGhe);
+
+        await phien.ExecuteInTransactionAsync(async ct => { await khoVe.ThemAsync(cap, null, moc, ct); });
+        var hetGhe = WebUtility.HtmlDecode(await clientBanVe.GetStringAsync(url));
+        Assert.Contains($"/tra-cuu/chi-tiet/{cap.MaChuyenBay}", hetGhe);
+        Assert.Contains("Hết ghế", hetGhe);
+        Assert.DoesNotContain($"/ban-ve?maChuyenBay={cap.MaChuyenBay}", hetGhe);
+        Assert.DoesNotContain($"/dat-ve?maChuyenBay={cap.MaChuyenBay}", hetGhe);
+
+        var daLoc = WebUtility.HtmlDecode(await clientBanVe.GetStringAsync(url + "&chiConGhe=true"));
+        Assert.DoesNotContain($"/tra-cuu/chi-tiet/{cap.MaChuyenBay}", daLoc);
+        Assert.Contains("Không tìm thấy chuyến bay phù hợp.", daLoc);
+    }
+
+    [DbFact]
+    public async Task BaoCao_ExcelThangVaNam_KhopDoanhThuVeVaGomChuyenKhongCoVe()
+    {
+        var thangMot = await fixture.TaoCapAsync(10);
+        var thangHai = await fixture.TaoCapAsync(10);
+        var chuyenKhongVe = await fixture.TaoCapAsync(10);
+        var ngayBan = new DateTime(2000, 12, 30);
+        await using var phien = fixture.TaoPhien();
+        await phien.ExecuteInTransactionAsync(async ct =>
+        {
+            foreach (var (cap, ngayBay) in new[]
+            {
+                (thangMot, new DateTime(2001, 1, 31, 23, 59, 59)),
+                (thangHai, new DateTime(2001, 2, 1)),
+                (chuyenKhongVe, new DateTime(2001, 1, 1))
+            })
+            {
+                await using var cmd = await phien.CreateCommandAsync(
+                    "UPDATE CHUYENBAY SET NgayGioKhoiHanh = @Gio WHERE MaChuyenBay = @Ma;", ct);
+                cmd.Parameters.Add("@Ma", SqlDbType.VarChar, 10).Value = cap.MaChuyenBay;
+                cmd.Parameters.Add("@Gio", SqlDbType.DateTime2).Value = ngayBay;
+                Assert.Equal(1, await cmd.ExecuteNonQueryAsync(ct));
+            }
+
+            var khoVe = new VeRepository(phien);
+            await khoVe.ThemAsync(thangMot with { GiaTien = 1_500_000m }, null, ngayBan, ct);
+            await khoVe.ThemAsync(thangHai with { GiaTien = 2_500_000m }, null, ngayBan, ct);
+            await new PhieuDatChoRepository(phien).ThemAsync(chuyenKhongVe with { GiaTien = 9_000_000m }, ngayBan, ct);
+        });
+
+        var (client, _) = await fixture.DangNhapAsync(VaiTro.QuanLy);
+        using var clientQuanLy = client;
+        using var fileThang = new MemoryStream(await clientQuanLy.GetByteArrayAsync(
+            "/bao-cao/xuat-excel?loai=TheoThang&thang=1&nam=2001"));
+        using var fileNam = new MemoryStream(await clientQuanLy.GetByteArrayAsync(
+            "/bao-cao/xuat-excel?loai=TheoNam&nam=2001"));
+        using var excelThang = new XLWorkbook(fileThang);
+        using var excelNam = new XLWorkbook(fileNam);
+        var bm51 = excelThang.Worksheet(1);
+        var bm52 = excelNam.Worksheet(1);
+
+        Assert.Equal(thangMot.MaChuyenBay, bm51.Cell(4, 2).GetString());
+        Assert.Equal(1, bm51.Cell(4, 3).GetValue<int>());
+        Assert.Equal(1_500_000m, bm51.Cell(4, 4).GetValue<decimal>());
+        Assert.Equal(chuyenKhongVe.MaChuyenBay, bm51.Cell(5, 2).GetString());
+        Assert.Equal(0, bm51.Cell(5, 3).GetValue<int>());
+        Assert.Equal(0m, bm51.Cell(5, 4).GetValue<decimal>());
+        Assert.Equal("Tổng cộng", bm51.Cell(6, 1).GetString());
+        var tongThang = bm51.Cell(6, 4).GetValue<decimal>();
+        Assert.Equal(1_500_000m, tongThang);
+
+        for (var thang = 1; thang <= 12; thang++)
+        {
+            Assert.Equal($"Tháng {thang}", bm52.Cell(thang + 3, 2).GetString());
+        }
+        Assert.Equal(2, bm52.Cell(4, 3).GetValue<int>());
+        Assert.Equal(tongThang, bm52.Cell(4, 4).GetValue<decimal>());
+        Assert.Equal(2_500_000m, bm52.Cell(5, 4).GetValue<decimal>());
+        Assert.Equal(0m, bm52.Cell(6, 4).GetValue<decimal>());
+        Assert.Equal("Tổng cộng", bm52.Cell(16, 1).GetString());
+        Assert.Equal(4_000_000m, bm52.Cell(16, 4).GetValue<decimal>());
+        Assert.Equal(100m, bm52.Cell(16, 5).GetValue<decimal>());
+    }
+
     [DbFact]
     public Task TraCuu_ChiTuNgay_GioiHan30NgayVaGiuKhoangKhiPhanTrang() => KiemTraKhoangNgayMotDauAsync(true);
 
