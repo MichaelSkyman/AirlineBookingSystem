@@ -186,6 +186,96 @@ public sealed class GiaoDichToanVenSqlTests(GiaoDichSqlFixture fixture) : IClass
         Assert.Equal(auditTruoc + 1, await DemAuditAsync());
     }
 
+    [DbFact]
+    public async Task ProcedureHuyThat_GiuKhoaTruoc_XuatKhongTaoVeVaChiTraGheMotLan()
+    {
+        var cap = await fixture.TaoCapAsync(1);
+        var (phieu, gioXuat) = await TaoPhieuDenHanAsync(cap);
+        var auditTruoc = await DemAuditAsync();
+        var xuatDenKhoa = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var phienJob = fixture.TaoPhien();
+        await using var phienXuat = fixture.TaoPhien();
+
+        var job = new HuyPhieuQuaHanRepository(phienJob);
+        await XacNhanDuLieuAsync(cap, soGheTrong: 0, soVe: 0, phieu.MaPhieuDat, TrangThaiPhieuDat.DangCho);
+        Task<VeDto>? xuat = null;
+        using var huyKhiQuaHan = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        await phienJob.ExecuteInTransactionAsync(async ct =>
+        {
+            // Giữ khóa chuyến để đưa yêu cầu xuất đến điểm tranh khóa trước khi chạy procedure thật.
+            Assert.NotNull(await new SucChuaRepository(phienJob).KhoaVaDocAsync(cap.MaChuyenBay, cap.MaHangVe, ct));
+            xuat = TaoBanVe(phienXuat, cap, gio: gioXuat,
+                    truocKhoa: () => xuatDenKhoa.TrySetResult())
+                .XuatTuPhieuAsync(phieu.MaPhieuDat, huyKhiQuaHan.Token);
+            await xuatDenKhoa.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+            Assert.False(xuat.IsCompleted);
+            Assert.Equal(1, await job.QuetAsync(cap.MaNguoiDung, ct));
+        }, cancellationToken: huyKhiQuaHan.Token);
+
+        var loi = await Assert.ThrowsAsync<XungDotException>(() => xuat!);
+        Assert.Contains("không còn ở trạng thái chờ", loi.Message);
+        await XacNhanDuLieuAsync(cap, soGheTrong: 1, soVe: 0, phieu.MaPhieuDat, TrangThaiPhieuDat.DaHuy);
+        Assert.Equal(0, await job.QuetAsync(cap.MaNguoiDung, huyKhiQuaHan.Token));
+        await XacNhanDuLieuAsync(cap, soGheTrong: 1, soVe: 0, phieu.MaPhieuDat, TrangThaiPhieuDat.DaHuy);
+        Assert.Equal(auditTruoc + 1, await DemAuditAsync());
+    }
+
+    [DbFact]
+    public async Task XuatGiuKhoaTruoc_ProcedureHuyThatChoVaGiuNguyenVeDaXuat()
+    {
+        var cap = await fixture.TaoCapAsync(1);
+        var (phieu, gioXuat) = await TaoPhieuDenHanAsync(cap);
+        var auditTruoc = await DemAuditAsync();
+        var daGhiVe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var choCommit = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var gioiHan = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+        var ct = gioiHan.Token;
+        await using var phienXuat = fixture.TaoPhien();
+        await using var phienJob = fixture.TaoPhien();
+        await using var kiemTra = fixture.TaoPhien();
+        await using var xuatSpid = await phienXuat.CreateCommandAsync("SELECT @@SPID;", ct);
+        await using var jobSpid = await phienJob.CreateCommandAsync("SELECT @@SPID;", ct);
+        await using var dangCho = await kiemTra.CreateCommandAsync(
+            "SELECT COUNT(*) FROM sys.dm_exec_requests WHERE session_id = @Job AND blocking_session_id = @Xuat;", ct);
+        dangCho.Parameters.Add("@Job", SqlDbType.SmallInt).Value = Convert.ToInt16(await jobSpid.ExecuteScalarAsync(ct));
+        dangCho.Parameters.Add("@Xuat", SqlDbType.SmallInt).Value = Convert.ToInt16(await xuatSpid.ExecuteScalarAsync(ct));
+
+        var xuat = TaoBanVe(phienXuat, cap, gio: gioXuat, sauGhiAudit: async () =>
+        {
+            daGhiVe.SetResult();
+            await choCommit.Task.WaitAsync(ct);
+        }).XuatTuPhieuAsync(phieu.MaPhieuDat, ct);
+        var job = new HuyPhieuQuaHanRepository(phienJob);
+        Task<int>? quet = null;
+        VeDto ve;
+        try
+        {
+            await daGhiVe.Task.WaitAsync(ct);
+            quet = job.QuetAsync(cap.MaNguoiDung, ct);
+            while (!quet.IsCompleted && (int)(await dangCho.ExecuteScalarAsync(ct))! == 0)
+            {
+                await Task.Delay(50, ct);
+            }
+
+            Assert.False(quet.IsCompleted);
+        }
+        finally
+        {
+            choCommit.TrySetResult();
+            ve = await xuat;
+            if (quet is not null)
+            {
+                Assert.Equal(0, await quet);
+            }
+        }
+
+        Assert.Equal(phieu.MaPhieuDat, ve.MaPhieuDat);
+        Assert.Equal(phieu.GiaTien, ve.GiaTien);
+        Assert.Equal(0, await job.QuetAsync(cap.MaNguoiDung, ct));
+        await XacNhanDuLieuAsync(cap, soGheTrong: 0, soVe: 1, phieu.MaPhieuDat, TrangThaiPhieuDat.DaXuatVe);
+        Assert.Equal(auditTruoc + 1, await DemAuditAsync());
+    }
+
     private static BanVeService TaoBanVe(IDbSession phien, DuLieuChungTu cap, Func<Task>? sauGhiAudit = null,
         DateTime? gio = null, Action? truocKhoa = null)
     {
@@ -205,6 +295,24 @@ public sealed class GiaoDichToanVenSqlTests(GiaoDichSqlFixture fixture) : IClass
         {
             await new SucChuaRepository(phien).KhoaVaDocAsync(cap.MaChuyenBay, cap.MaHangVe, ct);
             return await new PhieuDatChoRepository(phien).ThemAsync(cap, GioGiaoDich.AddDays(-1), ct);
+        });
+    }
+
+    private async Task<(PhieuDatChoDto Phieu, DateTime GioXuat)> TaoPhieuDenHanAsync(DuLieuChungTu cap)
+    {
+        var ngayBay = DateTime.UtcNow.AddHours(7).Date.AddDays(-1).AddHours(8);
+        // Yêu cầu xuất bắt đầu trước hạn; procedure đọc đồng hồ SQL sau ngày đến hạn.
+        var gioXuat = ngayBay.AddDays(-2);
+        await using var phien = fixture.TaoPhien();
+        return await phien.ExecuteInTransactionAsync(async ct =>
+        {
+            await using var cmd = await phien.CreateCommandAsync(
+                "UPDATE CHUYENBAY SET NgayGioKhoiHanh = @NgayBay WHERE MaChuyenBay = @Chuyen;", ct);
+            cmd.Parameters.Add("@NgayBay", SqlDbType.DateTime2).Value = ngayBay;
+            cmd.Parameters.Add("@Chuyen", SqlDbType.VarChar, 10).Value = cap.MaChuyenBay;
+            await cmd.ExecuteNonQueryAsync(ct);
+            var phieu = await new PhieuDatChoRepository(phien).ThemAsync(cap, gioXuat.AddDays(-1), ct);
+            return (phieu, gioXuat);
         });
     }
 
