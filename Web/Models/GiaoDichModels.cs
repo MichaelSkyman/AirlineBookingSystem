@@ -29,6 +29,9 @@ public sealed class GiaoDichFormModel
     [BindNever]
     public ChuyenHangGiaoDichDto? ChuyenHang { get; set; }
 
+    [BindNever]
+    public IReadOnlyList<HangVeConGheDto> HangVeGoiY { get; set; } = [];
+
     public YeuCauGiaoDichDto TaoYeuCau() => new(MaChuyenBay!, MaHangVe!, HoTenHanhKhach, CMND, DienThoai);
 }
 

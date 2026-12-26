@@ -180,7 +180,37 @@ public sealed class BanVeServiceTests
         _kho.SucChua = Cap with { SoGheTrong = soGheTrong };
         var loi = await Assert.ThrowsAsync<XungDotException>(() => _service.BanTrucTiepAsync(YeuCau));
         Assert.Equal(409, loi.MaHttp);
+        Assert.Equal("BR-2.4", loi.MaQuyDinh);
+        Assert.Contains("đã hết ghế", loi.Message);
+        Assert.Contains("không còn hạng vé khác trống", loi.Message);
         XacNhanTuChoiTruocKhiGhi();
+    }
+
+    [Fact]
+    public async Task BanTrucTiep_HetGhe_CoHangKhacConGhe_KemGoiY()
+    {
+        _kho.SucChua = Cap with { SoGheTrong = 0 };
+        _kho.HangConGhe = [new("HV2", "Hạng 2", 100m, 5)];
+
+        var loi = await Assert.ThrowsAsync<XungDotException>(() => _service.BanTrucTiepAsync(YeuCau));
+
+        Assert.Equal(409, loi.MaHttp);
+        Assert.Equal("BR-2.4", loi.MaQuyDinh);
+        Assert.Contains("Hạng 2 (HV2: 5 ghế)", loi.Message);
+        XacNhanTuChoiTruocKhiGhi();
+    }
+
+    [Fact]
+    public async Task GoiYHangConGhe_KiemTraQuyenVaTraDanhSach()
+    {
+        _kho.HangConGhe = [new("HV2", "Hạng 2", 100m, 3)];
+        var kq = await _service.GoiYHangConGheAsync(YeuCau.MaChuyenBay, YeuCau.MaHangVe);
+        Assert.Single(kq);
+        Assert.Equal("HV2", kq[0].MaHangVe);
+
+        _auth.VaiTro = VaiTro.NhanVienDieuHanh;
+        await Assert.ThrowsAsync<KhongDuQuyenException>(() =>
+            _service.GoiYHangConGheAsync(YeuCau.MaChuyenBay, YeuCau.MaHangVe));
     }
 
     [Fact]
@@ -290,6 +320,7 @@ public sealed class BanVeServiceTests
             throw new NotSupportedException();
 
         public SucChuaGiaoDich? SucChua { get; set; } = Cap;
+        public IReadOnlyList<HangVeConGheDto> HangConGhe { get; set; } = [];
         public PhieuDatChoDto Phieu { get; set; } = new(MaPhieu, "TV401", "HV1", "Khách đặt trước", "012345678901", "0987654321",
             123_456m, NgayBay.AddDays(-3), TrangThaiPhieuDat.DangCho, 5);
         public PhieuDatChoDto? DinhVi { get; set; }
@@ -305,6 +336,13 @@ public sealed class BanVeServiceTests
 
         public Task<SucChuaGiaoDich?> KhoaVaDocAsync(string maChuyenBay, string maHangVe, CancellationToken ct) =>
             ThaoTac("Khóa cặp", SucChua, coKhoa: true);
+
+        public Task<IReadOnlyList<HangVeConGheDto>> DocHangConGheAsync(
+            string maChuyenBay, string maHangVeBoQua, CancellationToken ct)
+        {
+            Luot.Add("Đọc hạng còn ghế");
+            return Task.FromResult(HangConGhe);
+        }
 
         Task<VeDto?> IVeRepository.LayAsync(string maVe, CancellationToken ct) => ThaoTac("Đọc vé", VeDaLuu, coKhoa: false);
 

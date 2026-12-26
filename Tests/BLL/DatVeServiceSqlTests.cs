@@ -397,6 +397,10 @@ public sealed class DatVeServiceSqlTests(GiaoDichSqlFixture fixture) : IClassFix
 
             return cap;
         }
+
+        public Task<IReadOnlyList<HangVeConGheDto>> DocHangConGheAsync(
+            string maChuyenBay, string maHangVeBoQua, CancellationToken ct) =>
+            kho.DocHangConGheAsync(maChuyenBay, maHangVeBoQua, ct);
     }
 
     private sealed class KhoPhieuLoiCapNhat(IPhieuDatChoRepository kho) : IPhieuDatChoRepository

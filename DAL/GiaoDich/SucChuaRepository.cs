@@ -69,4 +69,40 @@ public sealed class SucChuaRepository(IDbSession session) : ISucChuaRepository
             ? new SucChuaGiaoDich(chuyenBay, hangVe, reader.GetInt32(0), reader.GetInt64(1))
             : null;
     }
+
+    public async Task<IReadOnlyList<HangVeConGheDto>> DocHangConGheAsync(
+        string maChuyenBay, string maHangVeBoQua, CancellationToken ct = default)
+    {
+        await using var cmd = await session.CreateCommandAsync(
+            """
+            SELECT MaHangVe, TenHangVe, TiLeDonGia, SoGheTrong
+            FROM (
+                SELECT hv.MaHangVe, hv.TenHangVe, hv.TiLeDonGia,
+                       ct.SoGhe
+                           - (SELECT COUNT_BIG(*) FROM VE v WHERE v.MaChuyenBay = ct.MaChuyenBay AND v.MaHangVe = ct.MaHangVe)
+                           - (SELECT COUNT_BIG(*) FROM PHIEUDATCHO p
+                              WHERE p.MaChuyenBay = ct.MaChuyenBay AND p.MaHangVe = ct.MaHangVe AND p.TrangThai = @DangCho) AS SoGheTrong
+                FROM CT_HANGVE_CHUYENBAY ct
+                JOIN HANGVE hv ON hv.MaHangVe = ct.MaHangVe
+                WHERE ct.MaChuyenBay = @MaChuyenBay
+                  AND ct.MaHangVe <> @MaHangVeBoQua
+                  AND hv.TrangThai = 1
+            ) AS ds
+            WHERE ds.SoGheTrong > 0
+            ORDER BY ds.MaHangVe;
+            """, ct);
+        cmd.Parameters.Add("@MaChuyenBay", SqlDbType.VarChar, 10).Value = maChuyenBay;
+        cmd.Parameters.Add("@MaHangVeBoQua", SqlDbType.VarChar, 10).Value = maHangVeBoQua;
+        cmd.Parameters.Add("@DangCho", SqlDbType.TinyInt).Value = (byte)TrangThaiPhieuDat.DangCho;
+
+        var ketQua = new List<HangVeConGheDto>();
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            ketQua.Add(new HangVeConGheDto(
+                reader.GetString(0), reader.GetString(1), reader.GetDecimal(2), reader.GetInt64(3)));
+        }
+
+        return ketQua;
+    }
 }

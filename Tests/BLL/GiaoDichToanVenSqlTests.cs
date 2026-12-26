@@ -243,6 +243,10 @@ public sealed class GiaoDichToanVenSqlTests(GiaoDichSqlFixture fixture) : IClass
             truocKhoa();
             return kho.KhoaVaDocAsync(maChuyenBay, maHangVe, ct);
         }
+
+        public Task<IReadOnlyList<HangVeConGheDto>> DocHangConGheAsync(
+            string maChuyenBay, string maHangVeBoQua, CancellationToken ct) =>
+            kho.DocHangConGheAsync(maChuyenBay, maHangVeBoQua, ct);
     }
 
     private sealed class NhatKyCoTinHieu(INhatKyService nhatKy, Func<Task> sauGhi) : INhatKyService

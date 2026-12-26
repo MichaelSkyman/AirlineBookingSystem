@@ -37,6 +37,14 @@ public sealed class BanVeService(
             cap.SoGhe, cap.SoGheTrong);
     }
 
+    public Task<IReadOnlyList<HangVeConGheDto>> GoiYHangConGheAsync(
+        string maChuyenBay, string maHangVe, CancellationToken ct = default)
+    {
+        QuyTacGiaoDich.YeuCauQuyen(auth);
+        QuyTacGiaoDich.KiemTraMaCap(maChuyenBay, maHangVe);
+        return sucChua.DocHangConGheAsync(maChuyenBay, maHangVe, ct);
+    }
+
     public Task<VeDto> BanTrucTiepAsync(YeuCauGiaoDichDto yeuCau, CancellationToken ct = default)
     {
         var maNguoiDung = QuyTacGiaoDich.YeuCauQuyen(auth);
@@ -50,7 +58,11 @@ public sealed class BanVeService(
             QuyTacGiaoDich.KiemTraCapHoatDong(cap);
             var thoiDiem = dongHo.BayGio;
             QuyTacGiaoDich.KiemTraChuaKhoiHanh(cap.ChuyenBay, thoiDiem);
-            QuyTacGiaoDich.KiemTraConGhe(cap, "BR-2.4");
+            if (cap.SoGheTrong <= 0)
+            {
+                var goiY = await sucChua.DocHangConGheAsync(cap.ChuyenBay.MaChuyenBay, cap.HangVe.MaHangVe, token);
+                throw new XungDotException(QuyTacGiaoDich.TaoThongBaoHetGhe(goiY), "BR-2.4");
+            }
 
             var gia = QuyTacGiaoDich.TinhGiaHienTai(cap.ChuyenBay, cap.HangVe);
             var duLieu = new DuLieuChungTu(cap.ChuyenBay.MaChuyenBay, cap.HangVe.MaHangVe, hanhKhach, gia, maNguoiDung);

@@ -62,6 +62,11 @@ internal static class QuyTacGiaoDich
         }
     }
 
+    internal static string TaoThongBaoHetGhe(IReadOnlyList<HangVeConGheDto> goiY) =>
+        goiY.Count == 0
+            ? "Hạng vé của chuyến bay đã hết ghế. Chuyến bay hiện không còn hạng vé khác trống."
+            : $"Hạng vé của chuyến bay đã hết ghế. Gợi ý hạng vé khác còn ghế: {string.Join(", ", goiY.Select(h => $"{h.TenHangVe} ({h.MaHangVe}: {h.SoGheTrong} ghế)"))}.";
+
     internal static decimal TinhGiaHienTai(ChuyenBayDto chuyen, HangVeDto hang)
     {
         // Thiết kế mục 4.1 xác định công thức phần trăm. Cách làm tròn giữa hai mức đồng còn chờ chốt.

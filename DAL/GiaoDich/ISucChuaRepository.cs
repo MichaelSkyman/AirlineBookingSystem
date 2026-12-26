@@ -16,4 +16,8 @@ public interface ISucChuaRepository
     /// Bên gọi đọc phiếu để sửa và cấp mã sau bước này, trước khi ghi chứng từ.
     /// </summary>
     Task<SucChuaGiaoDich?> KhoaVaDocAsync(string maChuyenBay, string maHangVe, CancellationToken ct = default);
+
+    /// <summary>Đọc danh sách hạng vé đang hoạt động khác hạng chỉ định còn ít nhất 1 ghế trống trên cùng chuyến (BR-2.1).</summary>
+    Task<IReadOnlyList<HangVeConGheDto>> DocHangConGheAsync(
+        string maChuyenBay, string maHangVeBoQua, CancellationToken ct = default);
 }
