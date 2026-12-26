@@ -35,9 +35,9 @@ public sealed class KhaiThacBayQuyDinhSqlTests : IAsyncLifetime
 
     private async Task KiemTraThuTuKhoaChuyenBayAsync(bool banVe)
     {
-        var cap = await db.TaoCapAsync(2);
-        await using var sua = db.TaoPhien();
-        await using var giaoDich = db.TaoPhien();
+        var cap = await _db.TaoCapAsync(2);
+        await using var sua = _db.TaoPhien();
+        await using var giaoDich = _db.TaoPhien();
         var khoChuyen = new ChuyenBayRepository(sua);
         var khoSucChua = new SucChuaRepository(giaoDich);
         await sua.BeginTransactionAsync();
@@ -96,9 +96,8 @@ public sealed class KhaiThacBayQuyDinhSqlTests : IAsyncLifetime
 
         await using (var cmd = await phien.CreateCommandAsync(
             """
-            IF NOT EXISTS (SELECT 1 FROM SANBAY WHERE MaSanBay = 'TVC')
-                INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho, TrangThai)
-                VALUES ('TVC', N'Sân bay trung gian thử', N'Đà Nẵng', 1);
+            INSERT INTO SANBAY (MaSanBay, TenSanBay, ThanhPho, TrangThai)
+            VALUES (@MaSb, @TenSb, N'Đà Nẵng', 1);
             """))
         {
             cmd.Parameters.Add("@MaSb", SqlDbType.VarChar, 10).Value = maSanBayTg;
@@ -111,8 +110,8 @@ public sealed class KhaiThacBayQuyDinhSqlTests : IAsyncLifetime
         var cb = new ChuyenBayDto(maChuyenBay, "TVD", "TVA", ngayBay, 120, 1_500_000m, false);
         await repo.ThemAsync(
             cb,
-            [new("CB901", "HV1", 10), new("CB901", "HV2", 20)],
-            [new("CB901", "TVC", 1, 15, "Dừng kỹ thuật")]);
+            [new(maChuyenBay, "HV1", 10), new(maChuyenBay, "HV2", 20)],
+            [new(maChuyenBay, maSanBayTg, 1, 15, "Dừng kỹ thuật")]);
 
         var chiTiet = await repo.LayChiTietAsync(maChuyenBay);
         Assert.NotNull(chiTiet);
