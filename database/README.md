@@ -25,6 +25,16 @@ sqlcmd -S $MayChu -U sa -C -I -b -f 65001 -d AirlineBooking -i 04_job_huy_phieu.
 
 Giữ `-I` để bật `QUOTED_IDENTIFIER` cho chỉ mục lọc của bảng `VE` và `-f 65001` để đọc UTF-8. Dừng nếu một lệnh trả lỗi. Script `01` dành cho DB mới. Script `02` và `03` là dữ liệu mẫu phát triển.
 
+## Dữ liệu bổ sung cho luồng demo
+
+Trên CSDL demo đã nạp `00`–`04`, chạy thêm `05_seed_demo_flow.sql`. Script thêm 5 chuyến tương lai (`DMSE201`–`DMSE205`), 5 vé và 5 phiếu mẫu trong một giao dịch. Chạy lại giữ nguyên bộ mẫu đã nạp.
+
+```powershell
+sqlcmd -S $MayChu -U sa -C -I -b -f 65001 -d AirlineBooking -i 05_seed_demo_flow.sql
+```
+
+Đăng nhập bằng tài khoản quản lý demo. Tra `DMSE201`, chọn hạng 2 và đặt một phiếu mới, rồi dùng mã phiếu vừa tạo để xuất vé. Với cấu hình giá gốc, hạng 2 ban đầu có 10 ghế trống và giá 1.600.000 VNĐ. Sau khi đặt còn 9 ghế trống. Sau khi xuất vé vẫn còn 9 ghế, còn doanh thu của `DMSE201` tăng từ 1.600.000 lên 3.200.000 VNĐ. Xem BM5.1 theo tháng khởi hành của `DMSE201` khi kỳ đó mở.
+
 ## Cài lịch Windows 00:00
 
 Sau khi chạy `04`, mở PowerShell trên máy Windows múi giờ UTC+7 bằng tài khoản có quyền đăng ký task và thực thi procedure ở SQL Server cục bộ. Task dùng Windows Authentication của tài khoản chạy nó.
