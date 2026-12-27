@@ -496,6 +496,30 @@ public sealed class GiaoDichHttpTests(GiaoDichHttpFixture fixture) : IClassFixtu
 public sealed class HanMucHttpTests(GiaoDichHttpFixture fixture) : IClassFixture<GiaoDichHttpFixture>
 {
     [DbFact]
+    public async Task TaiKhoan_ChiHienNutDoiTrangThaiPhuHop()
+    {
+        var (client, _) = await fixture.DangNhapAsync(VaiTro.QuanTriHeThong);
+        using var quanTri = client;
+        var (taiKhoan, maNguoiDung) = await fixture.DangNhapAsync(VaiTro.NhanVienBanVe);
+        using var nhanVien = taiKhoan;
+        var url = $"/tai-khoan/{maNguoiDung}/trang-thai";
+
+        var dangHoatDong = await quanTri.GetStringAsync("/tai-khoan");
+        var mauForm = $"""<form\b[^>]*\baction="{url}"[^>]*>[\s\S]*?</form>""";
+        var nutKhoa = Assert.Single(Regex.Matches(WebUtility.HtmlDecode(dangHoatDong), mauForm).Cast<Match>());
+        Assert.Contains("name=\"hoatDong\" value=\"false\"", nutKhoa.Value);
+        Assert.Contains(">Khóa</button>", nutKhoa.Value);
+
+        using var khoa = await GuiFormAsync(quanTri, url, Token(dangHoatDong), new() { ["hoatDong"] = "false" });
+        Assert.Equal(HttpStatusCode.Found, khoa.StatusCode);
+
+        var daKhoa = WebUtility.HtmlDecode(await quanTri.GetStringAsync("/tai-khoan"));
+        var nutMoKhoa = Assert.Single(Regex.Matches(daKhoa, mauForm).Cast<Match>());
+        Assert.Contains("name=\"hoatDong\" value=\"true\"", nutMoKhoa.Value);
+        Assert.Contains(">Mở khóa</button>", nutMoKhoa.Value);
+    }
+
+    [DbFact]
     public async Task GioiHanTaiKhoan_QuaNguongTra429()
     {
         var (client, _) = await fixture.DangNhapAsync(VaiTro.NhanVienBanVe);
