@@ -1,0 +1,85 @@
+@using AirlineBooking.Common.TienIch
+@model GiaoDichFormModel
+@{
+    var bao = Model.ChuyenHang!;
+    var so = Math.Clamp(Model.SoKhach, 1, 5);
+}
+<input type="hidden" name="YDinh" value="@Model.YDinh" />
+@if (Model.DonGiaCu is decimal cu)
+{
+    <section class="alert alert-warning" aria-label="Thay đổi giá">
+        <h2 class="h6">Đối chiếu giá cho @so hành khách</h2>
+        <div>Giá cũ @DinhDangHelper.TienVnd(cu) · Tổng cũ @DinhDangHelper.TienVnd(cu * so)</div>
+        <strong>Giá mới @DinhDangHelper.TienVnd(bao.GiaDuKien) · Tổng mới @DinhDangHelper.TienVnd(bao.GiaDuKien * so)</strong>
+    </section>
+}
+@if (Model.XemLai)
+{
+    <h2 class="h5" id="hanh-khach">@(Model.DatTruoc ? "Xác nhận đặt trước" : "Xác nhận bán vé")</h2>
+    <input type="hidden" name="MaChuyenBay" value="@bao.MaChuyenBay" />
+    <input type="hidden" name="MaHangVe" value="@bao.MaHangVe" />
+    <input type="hidden" name="SoKhach" value="@so" />
+    @for (var i = 1; i <= so; i++)
+    {
+        var k = Model.Khach[i-1];
+        <div class="border-bottom py-2 text-break">
+            <strong>@i. @k.HoTenHanhKhach</strong>
+            <div class="small">CMND/CCCD @k.CMND · ĐT @k.DienThoai</div>
+        </div>
+    }
+    <partial name="_DuLieuKhach" model="Model.Khach" />
+    <div class="my-3 d-flex justify-content-between flex-wrap gap-2">
+        <span>@so × @DinhDangHelper.TienVnd(bao.GiaDuKien)</span>
+        <strong class="text-primary">Tổng @DinhDangHelper.TienVnd(bao.GiaDuKien*so)</strong>
+    </div>
+    @if (Model.DatTruoc)
+    {
+        <p>Giữ chỗ cho từng khách. Chưa thu tiền.</p>
+    }
+    else
+    {
+        <input type="hidden" name="ThanhToan" value="@Model.ThanhToan" />
+        <partial name="_ThanhToanTaiQuay" model="@(new ThanhToanTaiQuayModel(bao.GiaDuKien * so, Model.ThanhToan, bao.MaChuyenBay))" />
+    }
+    <button type="submit" class="btn @(Model.DatTruoc ? "btn-success" : "btn-primary")" name="Buoc" value="luu">@(Model.DatTruoc ? "Xác nhận đặt trước" : "Xác nhận bán vé")</button>
+    <button type="submit" class="btn btn-link" name="Buoc" value="sua" formnovalidate>Sửa thông tin</button>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
+        <h2 class="h5 mb-0" id="hanh-khach">Hành khách</h2>
+        <label class="d-flex align-items-center gap-2 text-nowrap">Số khách
+            <select asp-for="SoKhach" class="form-select form-select-sm">
+                @for (var i = 1; i <= 5; i++) { <option value="@i">@i</option> }
+            </select>
+        </label>
+    </div>
+    <partial name="_NhapHanhKhach" model="Model" />
+    <noscript>Điền các dòng tiếp theo đúng số khách đã chọn.</noscript>
+    @for (var i = 2; i <= 5; i++)
+    {
+        var k = Model.Khach.ElementAtOrDefault(i-1);
+        <fieldset class="border-top pt-3" data-khach="@i">
+            <legend class="h6">Hành khách @i</legend>
+            <label class="d-block mb-2">Họ tên<input class="form-control" name="Ten@(i)" maxlength="100" value="@k?.HoTenHanhKhach" /></label>
+            <div class="row g-2 mb-3">
+                <label class="col-sm-6">CMND/CCCD<input class="form-control" name="Giay@(i)" inputmode="numeric" maxlength="12" value="@k?.CMND" /></label>
+                <label class="col-sm-6">Điện thoại<input class="form-control" name="Sdt@(i)" inputmode="tel" maxlength="10" value="@k?.DienThoai" /></label>
+            </div>
+        </fieldset>
+    }
+    @if (!Model.DatTruoc)
+    {
+        <label class="mb-3">Thanh toán tại quầy
+            <select class="form-select" asp-for="ThanhToan" required>
+                <option value="">Chọn phương thức</option>
+                <option value="CASH">Tiền mặt</option><option value="QR">QR · Chuyển khoản</option><option value="POS">POS · Thẻ ngân hàng</option>
+            </select>
+        </label>
+    }
+    <div class="d-flex justify-content-between gap-2 flex-wrap mb-3">
+        <span>Tổng dự kiến</span>
+        <strong id="tong-tien" class="text-primary" data-gia="@bao.GiaDuKien.ToString("0")" aria-live="polite">@DinhDangHelper.TienVnd(bao.GiaDuKien*so)</strong>
+    </div>
+    <button type="submit" class="btn @(Model.DatTruoc ? "btn-success" : "btn-primary")" name="Buoc" value="xem">Xem lại giao dịch</button>
+}

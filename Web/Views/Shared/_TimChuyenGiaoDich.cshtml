@@ -1,0 +1,117 @@
+@using AirlineBooking.Common.TienIch
+@model TimChuyenModel
+@{
+    var loc = Model.Loc;
+    var ngay = loc.Ngay?.ToString("yyyy-MM-dd");
+}
+@if (Model.KetQua is { } kq)
+{
+    <section class="card card-body mb-3" aria-labelledby="tim-chuyen" data-tv4-search
+             data-di="@loc.Di" data-den="@loc.Den" data-ngay="@ngay" data-ma-chuyen-tim="@loc.MaChuyenTim"
+             data-trang="@(kq.Trang?.TrangHienTai ?? 0)">
+        <h2 class="h5 mb-3" id="tim-chuyen">Tìm chuyến bay</h2>
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            @* Enter trong ô mã phải tìm chuyến, không đảo hai sân bay. *@
+            <button type="submit" name="thaoTac" value="tim" hidden>Tìm chuyến</button>
+            <div class="col-lg">
+                <label class="form-label" for="di">Sân bay đi</label>
+                <select class="form-select" name="di" id="di">
+                    <option value="">Tất cả sân bay</option>
+                    @foreach (var sb in kq.SanBay)
+                    {
+                        <option value="@sb.MaSanBay" selected="@(sb.MaSanBay == loc.Di)">@sb.MaSanBay · @sb.TenSanBay</option>
+                    }
+                </select>
+            </div>
+            <div class="col-lg-auto">
+                <button type="submit" class="btn btn-outline-secondary" name="thaoTac" value="dao"
+                        aria-label="Đảo sân bay đi và đến" title="Đảo sân bay đi và đến">⇄ Đảo</button>
+            </div>
+            <div class="col-lg">
+                <label class="form-label" for="den">Sân bay đến</label>
+                <select class="form-select" name="den" id="den">
+                    <option value="">Tất cả sân bay</option>
+                    @foreach (var sb in kq.SanBay)
+                    {
+                        <option value="@sb.MaSanBay" selected="@(sb.MaSanBay == loc.Den)">@sb.MaSanBay · @sb.TenSanBay</option>
+                    }
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label" for="ngay">Ngày khởi hành</label>
+                <input id="ngay" type="date" name="ngay" value="@ngay" class="form-control" />
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label" for="maChuyenTim">Mã chuyến (nếu biết)</label>
+                <input id="maChuyenTim" name="maChuyenTim" value="@loc.MaChuyenTim" maxlength="10" class="form-control" />
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2 align-items-center mt-3">
+                <button type="submit" class="btn btn-primary" name="thaoTac" value="tim">Tìm chuyến</button>
+                <a asp-action="Index" class="btn btn-outline-secondary" data-tv4-reset-search>Đặt lại</a>
+                <small class="text-muted">Nếu bỏ trống ngày và mã, tìm từ hôm nay đến @AirlineBooking.Common.HangSo.HangSoChung.TraCuu.SoNgayMacDinh ngày tới.</small>
+            </div>
+        </form>
+    </section>
+    @if (kq.Trang is { } trang)
+    {
+        @if (trang.DanhSach.Count == 0)
+        {
+            <p class="alert alert-light border" role="status">Không tìm thấy chuyến bay trên trang này. Hãy đổi bộ lọc hoặc tìm lại.</p>
+        }
+        else
+        {
+            <h2 class="h5 mt-4 mb-3" tabindex="-1" id="ket-qua">@trang.TongSoDong chuyến bay</h2>
+            <div class="table-responsive" role="region" aria-labelledby="ket-qua" tabindex="0">
+                <table class="table align-middle mb-0 bang-chuyen">
+                    <thead><tr><th>Chuyến</th><th>Hành trình</th><th>Khởi hành (UTC+7)</th><th>Thời gian bay</th><th>Ghế trống</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                    @foreach (var dong in trang.DanhSach)
+                    {
+                        var cb = dong.Chuyen;
+                        <tr>
+                            <th scope="row">@cb.MaChuyenBay</th>
+                            <td data-nhan="Hành trình">@dong.TenDi (@cb.MaSanBayDi) → @dong.TenDen (@cb.MaSanBayDen)</td>
+                            <td data-nhan="Khởi hành (UTC+7)">@DinhDangHelper.NgayGio(cb.NgayGioKhoiHanh)</td>
+                            <td data-nhan="Thời gian bay">@DinhDangHelper.ThoiGianBay(cb.ThoiGianBay)</td>
+                            <td data-nhan="Ghế trống">@(dong.Trong?.ToString() ?? "—")</td>
+                            <td>
+                                @if (dong.LyDo is null)
+                                {
+                                    <a asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" class="btn btn-outline-primary text-nowrap"
+                                       aria-label="Chọn chuyến @cb.MaChuyenBay" data-tv4-pick-flight="@cb.MaChuyenBay">Chọn chuyến</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">@dong.LyDo</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2">Ghế trống tính theo các hạng đang mở. Số chỗ có thể thay đổi khi lưu.</p>
+        }
+        @if (trang.TongSoTrang > 1 || trang.TrangHienTai > 1)
+        {
+            <nav class="d-flex align-items-center gap-3 flex-wrap mt-3" aria-label="Trang kết quả">
+                @if (trang.TrangHienTai > 1)
+                {
+                    <a asp-action="Index" asp-route-thaoTac="tim" asp-route-di="@loc.Di" asp-route-den="@loc.Den"
+                       asp-route-ngay="@ngay" asp-route-maChuyenTim="@loc.MaChuyenTim"
+                       asp-route-trang="@(Math.Min(trang.TrangHienTai - 1, Math.Max(1, trang.TongSoTrang)))">Trang trước</a>
+                }
+                <span>Trang @trang.TrangHienTai / @trang.TongSoTrang</span>
+                @if (trang.TrangHienTai < trang.TongSoTrang)
+                {
+                    <a asp-action="Index" asp-route-thaoTac="tim" asp-route-di="@loc.Di" asp-route-den="@loc.Den"
+                       asp-route-ngay="@ngay" asp-route-maChuyenTim="@loc.MaChuyenTim" asp-route-trang="@(trang.TrangHienTai + 1)">Trang sau</a>
+                }
+            </nav>
+        }
+    }
+}
+else
+{
+    <a asp-action="Index">Tìm chuyến khác</a>
+}

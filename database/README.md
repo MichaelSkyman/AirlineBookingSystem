@@ -58,3 +58,8 @@ Script schema kiểm tra 12 trường hợp dữ liệu sai và công thức gh�
 ## SQL Server bằng Docker
 
 Sao chép `.env.example` thành `.env`, đặt mật khẩu rồi chạy `docker compose --env-file .env up -d` trong thư mục này. Khi SQL Server sẵn sàng, chạy bộ lệnh tạo DB qua cổng `1433`.
+
+
+## Tên hạng vé
+
+Seed mới dùng HV1 = Thương gia, HV2 = Phổ thông; giữ mã hạng. DB cũ có thể vẫn dùng nhãn trước đây. Chỉ sau khi chủ DB duyệt và đã sao lưu, xem dry-run trong `doi_ten_hang_mac_dinh.sql`. Không chạy script đổi tên trên DB thật theo mặc định.

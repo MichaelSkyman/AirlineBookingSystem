@@ -37,6 +37,8 @@ public sealed class TraCuuViewModel
     public KetQuaPhanTrang<KetQuaTraCuuChuyenBay> KetQua { get; set; } =
         new([], 0, 1, HangSoChung.TraCuu.SoDongMoiTrang);
 
+    public IReadOnlyDictionary<string,string> CanhBaoHanDat { get; set; } = new Dictionary<string,string>();
+
     public bool CoQuyenBanDatVe { get; set; }
 
     public DateTime ThoiDiemHienTai { get; set; }

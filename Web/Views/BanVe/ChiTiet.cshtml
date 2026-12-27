@@ -1,13 +1,29 @@
+@inject AirlineBooking.Web.BaoMat.KhoYDinh Kho
 @model AirlineBooking.Common.DTOs.VeDto
 @{
     ViewData["Title"] = "Chi tiết vé";
 }
 
 <h1 class="h3 mb-3">Chi tiết vé</h1>
+@{
+    var ds = Kho.CungLan(User, Model.MaVe);
+}
+@if (ds.Length > 0)
+{
+    <partial name="_TienTrinhGiaoDich" model="@(4)" />
+    <partial name="_KetQuaTaiQuay" model="@(new KetQuaTaiQuayModel(ds, Model.MaVe, Model.GiaTien, false, true))" />
+}
+else if (Model.MaPhieuDat is not null)
+{
+    <div class="alert alert-info">
+        <strong>Vé đã xuất từ phiếu đặt chỗ @Model.MaPhieuDat.</strong>
+        <span>Không thu tiền lại khi xem hoặc in vé.</span>
+    </div>
+}
 <article class="card card-body col-lg-8 mb-3">
     <partial name="_ThongTinVe" model="Model" />
 </article>
 <div class="d-flex flex-wrap gap-2">
     <a asp-action="In" asp-route-maVe="@Model.MaVe" class="btn btn-primary">In vé</a>
-    <a asp-action="Index" class="btn btn-outline-secondary">Bán vé khác</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Bán vé mới</a>
 </div>

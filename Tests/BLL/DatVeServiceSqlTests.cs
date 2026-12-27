@@ -383,6 +383,9 @@ public sealed class DatVeServiceSqlTests(GiaoDichSqlFixture fixture) : IClassFix
 
     private sealed class KhoSucChuaCoTinHieu(ISucChuaRepository kho, Func<Task>? sauKhoa, Action? truocKhoa) : ISucChuaRepository
     {
+        public Task<ChuyenVaHangConGhe?> DocHangConGheAsync(string maChuyenBay, CancellationToken ct) =>
+            kho.DocHangConGheAsync(maChuyenBay, ct);
+
         public Task<SucChuaGiaoDich?> DocAsync(string maChuyenBay, string maHangVe, CancellationToken ct) =>
             kho.DocAsync(maChuyenBay, maHangVe, ct);
 

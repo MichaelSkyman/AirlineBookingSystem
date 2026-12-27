@@ -1,4 +1,4 @@
-﻿-- 01_schema.sql: 10 bảng, ràng buộc, 8 chỉ mục và dữ liệu mặc định (HANGVE, THAMSO).
+-- 01_schema.sql: 10 bảng, ràng buộc, 8 chỉ mục và dữ liệu mặc định (HANGVE, THAMSO).
 -- Nguồn: mục 8 tài liệu "Thiết kế kiến trúc, dữ liệu". Chạy trên CSDL mới, còn trống.
 -- Chỉ mục có điều kiện UX_VE_MaPhieuDat bắt buộc các thiết lập SET dưới đây (sqlcmd mặc định tắt QUOTED_IDENTIFIER).
 SET ANSI_NULLS, ANSI_PADDING, ANSI_WARNINGS, ARITHABORT, CONCAT_NULL_YIELDS_NULL, QUOTED_IDENTIFIER ON;
@@ -205,7 +205,7 @@ CREATE INDEX IX_NHATKY_ThoiDiem ON NHATKY(ThoiDiem DESC);
 
 -- ===== Dữ liệu mặc định =====
 INSERT INTO HANGVE(MaHangVe, TenHangVe, TiLeDonGia, TrangThai) VALUES
-('HV1', N'Hạng 1',105,1), ('HV2',N'Hạng 2',100,1);
+('HV1', N'Thương gia',105,1), ('HV2',N'Phổ thông',100,1);
 INSERT INTO THAMSO(TenThamSo, GiaTri) VALUES
 ('SoSanBayToiDa', 10),
 ('ThoiGianBayToiThieu', 30),

@@ -1,0 +1,27 @@
+@model AirlineBooking.Common.DTOs.PhieuDatChoDto
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phiếu đặt chỗ @Model.MaPhieuDat</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/in-ve.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="container ve-in py-4">
+        <article class="card card-body mb-3" aria-labelledby="tieu-de-ve">
+            <h1 id="tieu-de-ve" class="h3 mb-3">Phiếu đặt chỗ</h1>
+            <partial name="_ThongTinPhieu" model="Model" />
+        </article>
+        <div class="d-print-none d-flex flex-wrap gap-2">
+            <button id="in-ve" type="button" class="btn btn-primary">In phiếu</button>
+            <a asp-action="TraCuuPhieu" asp-route-maPhieuDat="@Model.MaPhieuDat" class="btn btn-outline-secondary">Về phiếu đặt chỗ</a>
+        </div>
+    </main>
+    <script>document.getElementById('in-ve').addEventListener('click', () => window.print());</script>
+</body>
+</html>

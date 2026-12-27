@@ -16,38 +16,14 @@ namespace AirlineBooking.Web.Controllers;
 public sealed class DatVeController(IDatVeService datVe, IBanVeService banVe) : GiaoDichControllerBase(banVe)
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index([FromQuery] string? maChuyenBay, [FromQuery] string? maHangVe, CancellationToken ct)
-    {
-        var model = new GiaoDichFormModel { MaChuyenBay = maChuyenBay, MaHangVe = maHangVe };
-        await NapChuyenHangAsync(model, ct);
-        return View(model);
-    }
+    public Task<IActionResult> Index([FromQuery] BoLocGiaoDich loc, [FromServices] IChonChuyenService doc, CancellationToken ct) =>
+        ChonAsync(loc, doc, datTruoc: true, ct);
 
     [HttpPost("")]
     [GioiHanTaiKhoan]
-    public async Task<IActionResult> TaoPhieu([FromForm] GiaoDichFormModel model, CancellationToken ct)
-    {
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                var phieu = await datVe.TaoPhieuAsync(model.TaoYeuCau(), ct);
-                TempData["ThongBao"] = "Đã tạo phiếu đặt chỗ.";
-                return RedirectToAction(nameof(TraCuuPhieu), new { maPhieuDat = phieu.MaPhieuDat });
-            }
-            catch (NghiepVuException loi) when (loi is DuLieuKhongHopLeException or KhongTimThayException or XungDotException)
-            {
-                GanLoi(loi);
-            }
-        }
-        else
-        {
-            Response.StatusCode = StatusCodes.Status400BadRequest;
-        }
-
-        await NapChuyenHangAsync(model, ct);
-        return View(nameof(Index), model);
-    }
+    public Task<IActionResult> TaoPhieu([FromForm] GiaoDichFormModel model, CancellationToken ct) =>
+        GhiTaiQuayAsync(model, true, async nhom => (await datVe.DatNhomAsync(nhom, ct)).Select(p => p.MaPhieuDat).ToArray(),
+            ma => RedirectToAction(nameof(TraCuuPhieu), new { maPhieuDat = ma }), ct);
 
     [HttpGet("phieu")]
     public async Task<IActionResult> TraCuuPhieu([FromQuery] string? maPhieuDat, CancellationToken ct) =>
@@ -69,6 +45,15 @@ public sealed class DatVeController(IDatVeService datVe, IBanVeService banVe) : 
         return View(nameof(TraCuuPhieu), model);
     }
 
+    [HttpGet("phieu/in")]
+    public async Task<IActionResult> InPhieu(
+        [FromQuery] string? maPhieuDat, [FromServices] IChonChuyenService doc, CancellationToken ct)
+    {
+        var phieu = await datVe.LayPhieuAsync(maPhieuDat ?? "", ct);
+        ViewData[nameof(LichChungTu)] = await doc.DocLichPhieuDeInAsync(phieu, ct);
+        return View(phieu);
+    }
+
     [HttpGet("phieu/xac-nhan-huy")]
     public async Task<IActionResult> XacNhanHuy([FromQuery] string? maPhieuDat, CancellationToken ct)
     {
@@ -78,6 +63,7 @@ public sealed class DatVeController(IDatVeService datVe, IBanVeService banVe) : 
             throw new XungDotException("Phiếu không còn ở trạng thái chờ.");
         }
 
+        await DocLichPhieuAsync(phieu, ct);
         return View(phieu);
     }
 

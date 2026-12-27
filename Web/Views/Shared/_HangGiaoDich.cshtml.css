@@ -1,0 +1,59 @@
+/* Chỉ áp dụng cho phần chọn hạng của BM2/BM3. */
+.tv4-fare {
+    border: 1px solid #cedce7;
+    border-radius: .75rem;
+    background: #fff;
+    min-width: 0;
+}
+
+.tv4-fare-available {
+    border-color: #88b6d8;
+}
+
+.tv4-fare-available:hover,
+.tv4-fare-available:focus-within {
+    border-color: #0665a9;
+    box-shadow: 0 0 0 2px #0665a91a;
+}
+
+.tv4-fare-badge {
+    display: inline-block;
+    padding: .25rem .6rem;
+    border-radius: 1rem;
+    color: #075c3a;
+    background: #e6f6ee;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.tv4-fare-price {
+    color: #034e85;
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tv4-fare-total {
+    border-top: 1px solid #d6e3ed;
+    color: #034e85;
+    font-variant-numeric: tabular-nums;
+}
+
+.tv4-capacity-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .375rem;
+}
+
+.tv4-capacity-grid > div {
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+}
+
+.tv4-capacity-grid span {
+    font-size: .8rem;
+}
+
+.tv4-capacity-grid strong {
+    font-size: 1.05rem;
+}

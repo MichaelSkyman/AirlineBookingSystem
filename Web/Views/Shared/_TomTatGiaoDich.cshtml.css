@@ -1,0 +1,43 @@
+/* Tóm tắt chỉ đọc, dùng dữ liệu báo giá server của BM2/BM3. */
+.tv4-summary { min-width: 0; }
+.tv4-itinerary {
+    padding: .9rem;
+    border: 1px solid #d6e3ed;
+    border-radius: .75rem;
+    background: #f0f7fc;
+}
+.tv4-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: .5rem;
+}
+.tv4-route strong {
+    display: block;
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+    color: #034e85;
+    overflow-wrap: anywhere;
+}
+.tv4-route-arrow { color: #0665a9; font-size: 1.4rem; }
+.tv4-summary-details > div {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .3rem .8rem;
+    padding: .4rem 0;
+    overflow-wrap: anywhere;
+}
+.tv4-summary-details dt { font-weight: 500; color: #51677b; }
+.tv4-summary-details dd { margin: 0; font-weight: 700; }
+.tv4-summary-total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .4rem;
+    border-top: 1px solid #d6e3ed;
+    padding-top: .9rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.tv4-summary-total strong { color: #034e85; font-size: 1.4rem; font-variant-numeric: tabular-nums; }

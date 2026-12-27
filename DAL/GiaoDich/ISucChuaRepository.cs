@@ -5,8 +5,13 @@ namespace AirlineBooking.DAL.GiaoDich;
 public sealed record SucChuaGiaoDich(
     ChuyenBayDto ChuyenBay, HangVeDto HangVe, int SoGhe, long SoGheTrong);
 
+public sealed record ChuyenVaHangConGhe(ChuyenBayDto ChuyenBay, IReadOnlyList<HangVeDto> CacHang);
+
 public interface ISucChuaRepository
 {
+    /// <summary>Gợi ý cho GET. Trả null nếu không có chuyến, danh sách rỗng nếu không có hạng còn chỗ.</summary>
+    Task<ChuyenVaHangConGhe?> DocHangConGheAsync(string maChuyenBay, CancellationToken ct);
+
     /// <summary>Thông tin tham khảo cho biểu mẫu. Khi lưu, gọi KhoaVaDocAsync để kiểm tra lại.</summary>
     Task<SucChuaGiaoDich?> DocAsync(string maChuyenBay, string maHangVe, CancellationToken ct = default);
 

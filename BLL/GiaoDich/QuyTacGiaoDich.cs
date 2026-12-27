@@ -16,7 +16,7 @@ internal static class QuyTacGiaoDich
 
     internal static void KiemTraMaCap(string maChuyenBay, string maHangVe)
     {
-        KiemTraMaCap(maChuyenBay, 3, nameof(YeuCauGiaoDichDto.MaChuyenBay));
+        KiemTraMaChuyen(maChuyenBay);
         KiemTraMaCap(maHangVe, 2, nameof(YeuCauGiaoDichDto.MaHangVe));
     }
 
@@ -29,14 +29,21 @@ internal static class QuyTacGiaoDich
         }
     }
 
-    internal static void KiemTraCapHoatDong(SucChuaGiaoDich cap)
+    internal static void KiemTraMaChuyen(string maChuyenBay) =>
+        KiemTraMaCap(maChuyenBay, 3, nameof(YeuCauGiaoDichDto.MaChuyenBay));
+
+    internal static void KiemTraChuyenHoatDong(ChuyenBayDto chuyen)
     {
-        if (cap.ChuyenBay.DaXoa)
+        if (chuyen.DaXoa)
         {
             throw new DuLieuKhongHopLeException("Chuyến bay đã ngừng khai thác.",
                 tenTruong: nameof(YeuCauGiaoDichDto.MaChuyenBay));
         }
+    }
 
+    internal static void KiemTraCapHoatDong(SucChuaGiaoDich cap)
+    {
+        KiemTraChuyenHoatDong(cap.ChuyenBay);
         // Giả định tạm thời cho cả phiếu đã giữ: hạng phải còn hoạt động tại thời điểm xuất vé.
         if (!cap.HangVe.TrangThai)
         {
@@ -83,13 +90,16 @@ internal static class QuyTacGiaoDich
     {
         // Tạm dùng mốc 00:00 của ngày hủy theo mục 5, với QĐ3 đang hiệu lực khi xử lý phiếu.
         var ngayHuy = LaySoNgayHuy(soNgayHuy);
-        if (SoNgayConLai(chuyen, thoiDiemUtc7) <= ngayHuy)
+        if (SoNgayConLai(chuyen.NgayGioKhoiHanh, thoiDiemUtc7) <= ngayHuy)
         {
             throw new XungDotException("Phiếu đặt chỗ đã quá hạn xuất vé.");
         }
     }
 
-    internal static void KiemTraHanDat(ChuyenBayDto chuyen, int? soNgayDat, int? soNgayHuy, DateTime thoiDiemUtc7)
+    internal static void KiemTraHanDat(ChuyenBayDto chuyen, int? soNgayDat, int? soNgayHuy, DateTime thoiDiemUtc7) =>
+        KiemTraHanDat(chuyen.NgayGioKhoiHanh, soNgayDat, soNgayHuy, thoiDiemUtc7);
+
+    internal static void KiemTraHanDat(DateTime khoiHanh, int? soNgayDat, int? soNgayHuy, DateTime thoiDiemUtc7)
     {
         var ngayHuy = LaySoNgayHuy(soNgayHuy);
         if (soNgayDat is null || soNgayDat.Value <= ngayHuy)
@@ -99,9 +109,9 @@ internal static class QuyTacGiaoDich
         }
 
         // Tạm tính theo ngày lịch UTC+7 và cho phép đặt khi chênh lệch đúng số ngày tối thiểu.
-        if (SoNgayConLai(chuyen, thoiDiemUtc7) < soNgayDat.Value)
+        if (SoNgayConLai(khoiHanh, thoiDiemUtc7) < soNgayDat.Value)
         {
-            throw new DuLieuKhongHopLeException("Đã hết thời hạn đặt vé của chuyến bay.",
+            throw new DuLieuKhongHopLeException("Đã hết thời hạn đặt trước của chuyến bay.",
                 tenTruong: nameof(YeuCauGiaoDichDto.MaChuyenBay));
         }
     }
@@ -110,8 +120,8 @@ internal static class QuyTacGiaoDich
         ? soNgayHuy.Value
         : throw new InvalidOperationException($"Thiếu hoặc sai tham số {TenThamSo.SoNgayHuyPhieuTruocKhoiHanh}.");
 
-    private static int SoNgayConLai(ChuyenBayDto chuyen, DateTime thoiDiemUtc7) =>
-        DateOnly.FromDateTime(chuyen.NgayGioKhoiHanh).DayNumber - DateOnly.FromDateTime(thoiDiemUtc7).DayNumber;
+    private static int SoNgayConLai(DateTime khoiHanh, DateTime thoiDiemUtc7) =>
+        DateOnly.FromDateTime(khoiHanh).DayNumber - DateOnly.FromDateTime(thoiDiemUtc7).DayNumber;
 
     private static void KiemTraMaCap(string? ma, int doDaiToiThieu, string tenTruong)
     {

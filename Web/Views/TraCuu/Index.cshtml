@@ -77,7 +77,7 @@
   {
     <div class="form-check form-switch">
       <input class="form-check-input" type="checkbox" id="batTatThaoTac" checked />
-      <label class="form-check-label" for="batTatThaoTac">Hiện nút Bán / Đặt vé</label>
+      <label class="form-check-label" for="batTatThaoTac">Hiện nút Bán / Đặt trước</label>
     </div>
   }
 </div>
@@ -120,7 +120,8 @@
         {
           var cb = Model.KetQua.DanhSach[i];
           var choPhepBan = Model.ChoPhepBan(cb.SoGheTrong, cb.NgayGioKhoiHanh);
-          var choPhepDat = Model.ChoPhepDat(cb.SoGheTrong, cb.NgayGioKhoiHanh);
+          Model.CanhBaoHanDat.TryGetValue(cb.MaChuyenBay, out var lyDo);
+          var choPhepDat = lyDo is null && Model.ChoPhepDat(cb.SoGheTrong, cb.NgayGioKhoiHanh);
           <tr>
             <td>@(sttBatDau + i + 1)</td>
             <td><strong>@cb.MaChuyenBay</strong></td>
@@ -143,6 +144,10 @@
                     @if (choPhepBan && string.IsNullOrWhiteSpace(Model.MaHangVe))
                     {
                       <a class="btn btn-outline-primary" asp-action="ChiTiet" asp-route-maChuyenBay="@cb.MaChuyenBay">Chọn hạng vé</a>
+                      @if (lyDo is not null)
+                      {
+                        <button type="button" disabled class="btn btn-outline-secondary" title="@lyDo">Không thể đặt trước</button>
+                      }
                     }
                     else
                     {
@@ -156,11 +161,11 @@
                       }
                       @if (choPhepDat)
                       {
-                        <a class="btn btn-outline-primary" asp-controller="DatVe" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@Model.MaHangVe">Đặt vé</a>
+                        <a class="btn btn-outline-primary" asp-controller="DatVe" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@Model.MaHangVe">Đặt trước</a>
                       }
                       else
                       {
-                        <button type="button" class="btn btn-outline-secondary" disabled title="Hết ghế, đã khởi hành hoặc đã hết hạn đặt vé">Không thể đặt</button>
+                        <button type="button" class="btn btn-outline-secondary" disabled title="@(lyDo ?? "Hết ghế, đã khởi hành hoặc đã hết hạn đặt trước")">Không thể đặt trước</button>
                       }
                     }
                   </div>
