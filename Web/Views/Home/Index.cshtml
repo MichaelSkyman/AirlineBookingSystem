@@ -16,11 +16,11 @@
             }
             else if (chucNang.Ma == MaChucNang.BanVe)
             {
-                <a asp-controller="BanVe" asp-action="Index">@chucNang.Ten</a>
+                <a asp-controller="BanVe" asp-action="Index" class="d-inline-flex align-items-center gap-2"><img src="~/img/tv4/ticket.png" asp-append-version="true" width="32" height="32" alt="" aria-hidden="true" />@chucNang.Ten</a>
             }
             else if (chucNang.Ma == MaChucNang.DatVe)
             {
-                <a asp-controller="DatVe" asp-action="Index">@chucNang.Ten</a>
+                <a asp-controller="DatVe" asp-action="Index" class="d-inline-flex align-items-center gap-2"><img src="~/img/tv4/reservation.png" asp-append-version="true" width="32" height="32" alt="" aria-hidden="true" />@chucNang.Ten</a>
             }
             else if (chucNang.Ma == MaChucNang.TraCuu)
             {

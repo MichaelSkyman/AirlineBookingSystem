@@ -28,6 +28,8 @@ public static class DependencyInjection
         services.AddScoped<IDangNhapService, DangNhapService>();
         services.AddScoped<ITaiKhoanService, TaiKhoanService>();
         services.AddScoped<IBanVeService, BanVeService>();
+        services.AddScoped<ITimChuyenService, TimChuyenService>();
+        services.AddScoped<IChonChuyenService, ChonChuyenService>();
         services.AddScoped<IDatVeService, DatVeService>();
         services.AddScoped<IChuyenBayService, ChuyenBayService>();
         services.AddScoped<IQuyDinhService, QuyDinhService>();

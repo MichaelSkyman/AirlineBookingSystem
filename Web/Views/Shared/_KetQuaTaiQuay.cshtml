@@ -1,0 +1,35 @@
+@using AirlineBooking.Common.TienIch
+@model KetQuaTaiQuayModel
+@if (Model.HoanTat)
+{
+    <section class="tv4-result mb-3" aria-labelledby="tv4-result-title">
+        <div class="tv4-result-mark" aria-hidden="true">✓</div>
+        <div class="tv4-result-main">
+            <h2 class="h5 mb-1" id="tv4-result-title">@(Model.DatTruoc ? "Đã tạo phiếu đặt chỗ" : "Bán vé thành công")</h2>
+            <p class="mb-1">@(Model.DatTruoc ? $"Đã lập {Model.MaChungTu.Count} phiếu đặt chỗ" : $"Đã xuất {Model.MaChungTu.Count} vé")</p>
+            @if (Model.DatTruoc)
+            {
+                <span class="small">Chưa thu tiền khi đặt trước.</span>
+            }
+        </div>
+        <div class="tv4-result-price">
+            <span class="small">@(Model.DatTruoc ? "Tổng giá lúc lập phiếu" : "Tổng tiền giao dịch")</span>
+            <strong>@DinhDangHelper.TienVnd(Model.GiaChungTu * Model.MaChungTu.Count)</strong>
+        </div>
+    </section>
+}
+@if (Model.MaChungTu.Count > 1)
+{
+    <nav class="card card-body mb-3" aria-label="Chứng từ cùng lần">
+        <strong class="mb-2">Chứng từ cùng giao dịch (@Model.MaChungTu.Count)</strong>
+        <p class="small text-muted mb-2">Chọn mã để xem chi tiết hoặc in từng chứng từ.</p>
+        <div class="d-flex gap-2 flex-wrap">
+            @foreach (var ma in Model.MaChungTu)
+            {
+                var dangXem = ma == Model.DangXem;
+                var href = Model.DatTruoc ? $"/dat-ve/phieu?maPhieuDat={ma}" : $"/ban-ve/chi-tiet?maVe={ma}";
+                <a class="btn btn-sm @(dangXem ? "btn-primary" : "btn-outline-primary") text-break" href="@href" aria-current="@(dangXem ? "page" : null)">@ma</a>
+            }
+        </div>
+    </nav>
+}

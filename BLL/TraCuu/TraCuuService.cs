@@ -8,9 +8,12 @@ namespace AirlineBooking.BLL.TraCuu;
 
 public sealed class TraCuuService(ITraCuuRepository repository, IDongHo dongHo) : ITraCuuService
 {
+    public Task<IReadOnlyList<SanBayDto>> LaySanBayAsync(CancellationToken ct) =>
+        repository.LayDanhSachSanBayHoatDongAsync(ct);
+
     public async Task<BoLocTraCuu> LayBoLocAsync(CancellationToken ct = default)
     {
-        var sanBays = await repository.LayDanhSachSanBayHoatDongAsync(ct);
+        var sanBays = await LaySanBayAsync(ct);
         var hangVes = await repository.LayDanhSachHangVeHoatDongAsync(ct);
         var soNgayDat = await repository.LaySoNgayDatVeTruocAsync(ct);
         return new BoLocTraCuu(sanBays, hangVes, soNgayDat);

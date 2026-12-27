@@ -4,21 +4,53 @@
 <section class="card h-100" aria-labelledby="chon-chuyen">
     <div class="card-body">
         <h2 id="chon-chuyen" class="h5 mb-3">Chuyến bay và hạng vé</h2>
-        <form asp-action="Index" method="get" class="row g-2 align-items-end">
-            <div class="col-sm">
-                <label asp-for="MaChuyenBay" class="form-label"></label>
-                <input asp-for="MaChuyenBay" class="form-control" maxlength="10" required />
-                <span asp-validation-for="MaChuyenBay" class="text-danger"></span>
-            </div>
-            <div class="col-sm">
-                <label asp-for="MaHangVe" class="form-label"></label>
-                <input asp-for="MaHangVe" class="form-control" maxlength="10" required />
-                <span asp-validation-for="MaHangVe" class="text-danger"></span>
-            </div>
-            <div class="col-sm-auto">
-                <button class="btn btn-outline-primary" type="submit">Xem chuyến</button>
-            </div>
-        </form>
+        @if (Model.HangConGhe is { } hang)
+        {
+            <p class="mb-2">Chuyến <strong>@Model.MaChuyenBay</strong></p>
+            @if (hang.Count == 0)
+            {
+                <p role="status">Không còn hạng vé đang mở và còn chỗ trên chuyến này.</p>
+            }
+            else
+            {
+                <form asp-action="Index" method="get" class="row g-2 align-items-end">
+                    <input type="hidden" asp-for="MaChuyenBay" />
+                    <div class="col-sm">
+                        <label asp-for="MaHangVe" class="form-label">Hạng vé còn chỗ</label>
+                        <select asp-for="MaHangVe" class="form-select" required>
+                            <option value="">Chọn hạng vé</option>
+                            @foreach (var item in hang)
+                            {
+                                <option value="@item.MaHangVe">@item.TenHangVe (@item.MaHangVe)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="MaHangVe" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-auto">
+                        <button class="btn btn-primary" type="submit">Xem chuyến</button>
+                    </div>
+                </form>
+            }
+            <a asp-action="Index" class="d-inline-block mt-3">Chọn chuyến khác</a>
+        }
+        else
+        {
+            <form asp-action="Index" method="get" class="row g-2 align-items-end">
+                <div class="col-sm">
+                    <label asp-for="MaChuyenBay" class="form-label"></label>
+                    <input asp-for="MaChuyenBay" class="form-control" maxlength="10" required />
+                    <span asp-validation-for="MaChuyenBay" class="text-danger"></span>
+                </div>
+                <div class="col-sm">
+                    <label asp-for="MaHangVe" class="form-label"></label>
+                    <input asp-for="MaHangVe" class="form-control" maxlength="10" required />
+                    <span asp-validation-for="MaHangVe" class="text-danger"></span>
+                </div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-outline-primary" type="submit">Xem chuyến</button>
+                </div>
+            </form>
+        }
 
         @if (Model.ChuyenHang is { } cap)
         {

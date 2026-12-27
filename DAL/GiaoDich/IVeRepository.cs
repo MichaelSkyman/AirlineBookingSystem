@@ -4,6 +4,7 @@ namespace AirlineBooking.DAL.GiaoDich;
 
 public interface IVeRepository
 {
+    Task<string?> MaVeTheoPhieuAsync(string maPhieuDat, CancellationToken ct = default);
     Task<VeDto?> LayAsync(string maVe, CancellationToken ct = default);
 
     /// <summary>

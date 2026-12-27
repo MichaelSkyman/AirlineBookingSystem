@@ -1,0 +1,21 @@
+@model int
+@{
+    var cacBuoc = new[] { "Chuyến bay & hạng vé", "Thông tin hành khách", "Xác nhận giao dịch", "Hoàn tất" };
+}
+<nav aria-label="Tiến trình giao dịch" class="tv4-progress mb-3">
+    <ol class="tv4-progress-list list-unstyled mb-0">
+        @for (var i = 0; i < cacBuoc.Length; i++)
+        {
+            var buoc = i + 1;
+            var hienTai = buoc == Model;
+            var daXong = buoc < Model || Model == cacBuoc.Length;
+            <li class="tv4-progress-step @(daXong ? "tv4-step-done" : hienTai ? "tv4-step-current" : "tv4-step-pending")" data-step="@buoc" aria-current="@(hienTai ? "step" : null)">
+                <span class="tv4-step-number" aria-hidden="true">@(daXong ? "✓" : buoc.ToString())</span>
+                <span>
+                    <span class="tv4-step-label">@cacBuoc[i]</span>
+                    <span class="tv4-step-status">@(daXong ? "Hoàn thành" : hienTai ? "Đang thực hiện" : "Chưa thực hiện")</span>
+                </span>
+            </li>
+        }
+    </ol>
+</nav>

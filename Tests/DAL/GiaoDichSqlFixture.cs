@@ -14,7 +14,8 @@ public sealed class GiaoDichSqlFixture : IAsyncLifetime
     private readonly string _tenDb = "AirlineBookingTv4Test_" + Guid.NewGuid().ToString("N");
     private string? _chuoiKetNoiQuanTri;
     private string? _chuoiKetNoi;
-    private bool _daTaoDb;
+    private int _id;
+    private DateTime _tao;
     private int _maNguoiDung;
 
     public async Task InitializeAsync()
@@ -25,10 +26,11 @@ public sealed class GiaoDichSqlFixture : IAsyncLifetime
             return;
         }
 
-        var chuoi = new SqlConnectionStringBuilder(cauHinh) { InitialCatalog = "master", Pooling = false };
+        var chuoi = DichThu.KiemTra(cauHinh, Environment.GetEnvironmentVariable("AIRLINE_TEST_RUN"),
+            Environment.GetEnvironmentVariable("AIRLINE_TEST_SERVER"));
         _chuoiKetNoiQuanTri = chuoi.ConnectionString;
         await DoiDbAsync("DECLARE @Sql nvarchar(256) = N'CREATE DATABASE ' + QUOTENAME(@Ten); EXEC (@Sql);");
-        _daTaoDb = true;
+        chuoi.ApplicationName = $"TV4Fixture:{_tenDb}:{_id}:{_tao.Ticks}";
         chuoi.InitialCatalog = _tenDb;
         _chuoiKetNoi = chuoi.ConnectionString;
 
@@ -94,18 +96,42 @@ public sealed class GiaoDichSqlFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        if (_daTaoDb)
+        if (_id > 4)
         {
             await DoiDbAsync("DECLARE @Sql nvarchar(256) = N'DROP DATABASE ' + QUOTENAME(@Ten); EXEC (@Sql);");
-            _daTaoDb = false;
+            _id = 0;
         }
     }
 
     private async Task DoiDbAsync(string sql)
     {
-        await using var phien = new DbSession(_chuoiKetNoiQuanTri!);
-        await using var cmd = await phien.CreateCommandAsync(sql);
+        await using var admin = new SqlConnection(_chuoiKetNoiQuanTri!);
+        await admin.OpenAsync();
+        await using var cmd = admin.CreateCommand();
+        cmd.CommandText = "SELECT CONVERT(nvarchar(128),SERVERPROPERTY('ServerName')), DB_NAME()";
+        await using (var r = await cmd.ExecuteReaderAsync())
+        {
+            if (!await r.ReadAsync() || r.GetString(1) != "master" ||
+                !string.Equals(r.GetString(0), Environment.GetEnvironmentVariable("AIRLINE_TEST_INSTANCE"), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Sai instance thử nghiệm.");
+        }
         cmd.Parameters.Add("@Ten", SqlDbType.NVarChar, 128).Value = _tenDb;
-        await cmd.ExecuteNonQueryAsync();
+        if (_id == 0)
+        {
+            cmd.CommandText = sql;
+            await cmd.ExecuteNonQueryAsync();
+            cmd.CommandText = "SELECT database_id,create_date FROM sys.databases WHERE name=@Ten AND database_id>4";
+            await using var reader = await cmd.ExecuteReaderAsync();
+            if (!await reader.ReadAsync()) throw new InvalidOperationException("Không xác minh được DB vừa cấp.");
+            _tao = reader.GetDateTime(1);
+            _id = reader.GetInt32(0);
+        }
+        else
+        {
+            cmd.Parameters.Add("@Id", SqlDbType.Int).Value = _id;
+            cmd.Parameters.Add("@Tao", SqlDbType.DateTime).Value = _tao;
+            cmd.CommandText = "IF NOT EXISTS (SELECT 1 FROM sys.databases WHERE name=@Ten AND database_id=@Id AND create_date=@Tao AND database_id>4) THROW 51000, N'Sai DB', 1; " + sql;
+            await cmd.ExecuteNonQueryAsync();
+        }
     }
 }

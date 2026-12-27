@@ -115,7 +115,33 @@ public sealed class GiaoDichHttpFixture : IAsyncLifetime
         }
     }
 
-    private async Task<Uri> KhoiDongWebAsync()
+    internal async Task<Uri> KhoiDongLaiAsync()
+    {
+        var host = _web!;
+        host.Kill(entireProcessTree: true);
+        await host.WaitForExitAsync();
+        host.Dispose();
+        _web = null;
+        _diaChi = await KhoiDongWebAsync();
+        return _diaChi;
+    }
+
+    internal async Task VoiWorkerKhacAsync(Func<Uri,Task> test)
+    {
+        Process? phu = null;
+        try { await test(await KhoiDongWebAsync(p => phu = p)); }
+        finally
+        {
+            if (phu != null)
+            {
+                if (!phu.HasExited) phu.Kill(entireProcessTree: true);
+                await phu.WaitForExitAsync();
+                phu.Dispose();
+            }
+        }
+    }
+
+    private async Task<Uri> KhoiDongWebAsync(Action<Process>? nhan = null)
     {
         var bin = new DirectoryInfo(AppContext.BaseDirectory);
         var config = bin.Parent!.Name;
@@ -149,7 +175,8 @@ public sealed class GiaoDichHttpFixture : IAsyncLifetime
 
         var diaChi = new TaskCompletionSource<Uri>(TaskCreationOptions.RunContinuationsAsynchronously);
         var host = Process.Start(info) ?? throw new InvalidOperationException("Không khởi động được host MVC.");
-        _web = host;
+        if (nhan == null) _web = host;
+        else nhan(host);
         host.OutputDataReceived += (_, args) =>
         {
             const string dauDong = "Now listening on: ";

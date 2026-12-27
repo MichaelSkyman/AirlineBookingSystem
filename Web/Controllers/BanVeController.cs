@@ -15,47 +15,14 @@ namespace AirlineBooking.Web.Controllers;
 public sealed class BanVeController(IBanVeService banVe, IDatVeService datVe) : GiaoDichControllerBase(banVe)
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index([FromQuery] string? maChuyenBay, [FromQuery] string? maHangVe, CancellationToken ct)
-    {
-        var model = new GiaoDichFormModel { MaChuyenBay = maChuyenBay, MaHangVe = maHangVe };
-        await NapChuyenHangVaGoiYAsync(model, ct);
-        return View(model);
-    }
+    public Task<IActionResult> Index([FromQuery] BoLocGiaoDich loc, [FromServices] IChonChuyenService doc, CancellationToken ct) =>
+        ChonAsync(loc, doc, datTruoc: false, ct);
 
     [HttpPost("")]
     [GioiHanTaiKhoan]
-    public async Task<IActionResult> BanTrucTiep([FromForm] GiaoDichFormModel model, CancellationToken ct)
-    {
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                var ve = await BanVe.BanTrucTiepAsync(model.TaoYeuCau(), ct);
-                TempData["ThongBao"] = "Đã lưu vé.";
-                return RedirectToAction(nameof(ChiTiet), new { maVe = ve.MaVe });
-            }
-            catch (NghiepVuException loi) when (loi is DuLieuKhongHopLeException or KhongTimThayException or XungDotException)
-            {
-                GanLoi(loi);
-            }
-        }
-        else
-        {
-            Response.StatusCode = StatusCodes.Status400BadRequest;
-        }
-
-        await NapChuyenHangVaGoiYAsync(model, ct);
-        return View(nameof(Index), model);
-    }
-
-    private async Task NapChuyenHangVaGoiYAsync(GiaoDichFormModel model, CancellationToken ct)
-    {
-        await NapChuyenHangAsync(model, ct);
-        if (model.ChuyenHang is { SoGheTrong: <= 0 } cap)
-        {
-            model.HangVeGoiY = await BanVe.GoiYHangConGheAsync(cap.MaChuyenBay, cap.MaHangVe, ct);
-        }
-    }
+    public Task<IActionResult> BanTrucTiep([FromForm] GiaoDichFormModel model, CancellationToken ct) =>
+        GhiTaiQuayAsync(model, false, async nhom => (await BanVe.BanNhomAsync(nhom, ct)).Select(v => v.MaVe).ToArray(),
+            ma => RedirectToAction(nameof(ChiTiet), new { maVe = ma }), ct);
 
     [HttpGet("phieu")]
     public async Task<IActionResult> TraCuuPhieu([FromQuery] string? maPhieuDat, CancellationToken ct) =>
@@ -63,18 +30,29 @@ public sealed class BanVeController(IBanVeService banVe, IDatVeService datVe) : 
 
     [HttpPost("phieu/xuat")]
     [GioiHanTaiKhoan]
-    public async Task<IActionResult> XuatTuPhieu([FromForm] string? maPhieuDat, CancellationToken ct)
+    public async Task<IActionResult> XuatTuPhieu([FromForm] string? maPhieuDat, [FromForm] string? thanhToan, [FromForm] string? daThu, CancellationToken ct)
     {
-        var ve = await BanVe.XuatTuPhieuAsync(maPhieuDat ?? "", ct);
+        if (daThu != "co" || maPhieuDat == null || Request.Form["DauPhieu"] != Kho.DauPhieu(User,maPhieuDat)
+            || Request.Form.Any(x => x.Value.Count != 1))
+            throw new DuLieuKhongHopLeException("Cần xác nhận thanh toán tại quầy.");
+        var ve = await BanVe.XuatTaiQuayAsync(maPhieuDat ?? "", thanhToan ?? "", ct);
         TempData["ThongBao"] = "Đã xuất vé từ phiếu đặt chỗ.";
         return RedirectToAction(nameof(ChiTiet), new { maVe = ve.MaVe });
     }
 
     [HttpGet("chi-tiet")]
     public async Task<IActionResult> ChiTiet([FromQuery] string? maVe, CancellationToken ct) =>
-        View(await BanVe.LayVeAsync(maVe ?? "", ct));
+        await HienVeAsync(maVe, ct);
+
+    private async Task<IActionResult> HienVeAsync(string? maVe, CancellationToken ct)
+    {
+        var ve = await BanVe.LayVeAsync(maVe ?? "", ct);
+        ViewData[nameof(LichChungTu)] = await HttpContext.RequestServices.GetRequiredService<IChonChuyenService>()
+            .DocLichVeAsync(ve.MaChuyenBay, ve.MaHangVe, ct);
+        return View(ve);
+    }
 
     [HttpGet("in")]
     public async Task<IActionResult> In([FromQuery] string? maVe, CancellationToken ct) =>
-        View(await BanVe.LayVeAsync(maVe ?? "", ct));
+        await HienVeAsync(maVe, ct);
 }

@@ -27,7 +27,7 @@
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.BanVeDatVe))
             {
                 <a asp-controller="BanVe" asp-action="Index" aria-current="@(TrangHienTai("BanVe"))">Bán vé</a>
-                <a asp-controller="DatVe" asp-action="Index" aria-current="@(TrangHienTai("DatVe"))">Đặt vé</a>
+                <a asp-controller="DatVe" asp-action="Index" aria-current="@(TrangHienTai("DatVe"))">Đặt trước</a>
             }
             @if (PhanQuyen.DuocPhep(vaiTro, PhanQuyen.NhanLichBay))
             {
