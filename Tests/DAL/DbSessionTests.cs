@@ -2,12 +2,12 @@ using AirlineBooking.DAL.Data;
 
 namespace AirlineBooking.Tests.DAL;
 
-public class DbSessionTests
+public class DbSessionTests(GiaoDichSqlFixture fixture) : IClassFixture<GiaoDichSqlFixture>
 {
     // Bảng tạm #t sống theo kết nối, nên test không phụ thuộc lược đồ của nhóm.
-    private static async Task<DbSession> TaoPhienAsync()
+    private async Task<DbSession> TaoPhienAsync()
     {
-        var phien = new DbSession(DbFactAttribute.ChuoiKetNoi);
+        var phien = fixture.TaoPhien();
         await ChayAsync(phien, "CREATE TABLE #t (Id INT PRIMARY KEY);");
         return phien;
     }
@@ -94,11 +94,11 @@ public class DbSessionTests
     public async Task HuyPhienKhiChuaCommit_DuLieuKhongDuocLuu()
     {
         var bang = "dbsession_test_" + Guid.NewGuid().ToString("N");
-        await using var kiemTra = new DbSession(DbFactAttribute.ChuoiKetNoi);
+        await using var kiemTra = fixture.TaoPhien();
         await ChayAsync(kiemTra, $"CREATE TABLE {bang} (Id INT);");
         try
         {
-            await using (var phien = new DbSession(DbFactAttribute.ChuoiKetNoi))
+            await using (var phien = fixture.TaoPhien())
             {
                 await phien.BeginTransactionAsync();
                 await ChayAsync(phien, $"INSERT INTO {bang} VALUES (1);");

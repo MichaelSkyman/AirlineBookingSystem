@@ -1,0 +1,27 @@
+@media screen and (max-width: 991px) {
+    .bang-chuyen, .bang-chuyen tbody, .bang-chuyen tr,
+    .bang-chuyen th, .bang-chuyen td {
+        display: block;
+        width: 100%;
+    }
+
+    .bang-chuyen thead {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+
+    .bang-chuyen tbody th {
+        background: #eaf5fc;
+    }
+
+    .bang-chuyen td[data-nhan]::before {
+        content: attr(data-nhan);
+        display: block;
+        font-size: .8rem;
+        font-weight: 700;
+        color: #445d73;
+    }
+}

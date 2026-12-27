@@ -237,7 +237,7 @@ public sealed class TraCuuBaoCaoHttpTests(GiaoDichHttpFixture fixture) : IClassF
             Assert.Contains("Ghế theo hạng vé", html);
             Assert.Contains("maHangVe=HV1", html);
             Assert.Contains("Bán vé", html);
-            Assert.Contains("Đặt vé", html);
+            Assert.Contains("Đặt trước", html);
             using var lich = await client.GetAsync("/chuyen-bay");
             Assert.Equal(HttpStatusCode.Forbidden, lich.StatusCode);
         }

@@ -43,8 +43,8 @@ DECLARE @HangVeMau TABLE (
 );
 
 INSERT INTO @HangVeMau (MaHangVe, TenHangVe, TiLeDonGia, TrangThai) VALUES
-    ('HV1', N'Hạng 1', 105.00, 1),
-    ('HV2', N'Hạng 2', 100.00, 1);
+    ('HV1', N'Thương gia', 105.00, 1),
+    ('HV2', N'Phổ thông', 100.00, 1);
 
 DECLARE @HomNayDt DATETIME2(0) = CAST(CAST(SYSDATETIME() AS DATE) AS DATETIME2(0));
 

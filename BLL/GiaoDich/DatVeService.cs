@@ -20,16 +20,28 @@ public sealed class DatVeService(
     IDongHo dongHo,
     INhatKyService nhatKy) : IDatVeService
 {
-    public Task<PhieuDatChoDto> TaoPhieuAsync(YeuCauGiaoDichDto yeuCau, CancellationToken ct = default)
+    public async Task<PhieuDatChoDto> TaoPhieuAsync(YeuCauGiaoDichDto yeuCau, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(yeuCau);
+        return (await GhiAsync([yeuCau], yeuCau.MaChuyenBay, yeuCau.MaHangVe, null, null, ct))[0];
+    }
+
+    public Task<IReadOnlyList<PhieuDatChoDto>> DatNhomAsync(NhomTaiQuay nhom, CancellationToken ct = default)
+    {
+        QuyTacGiaoDich.YeuCauQuyen(auth);
+        if (nhom.ThanhToan != null) throw new DuLieuKhongHopLeException("Đặt trước không thu tiền.");
+        return GhiAsync(nhom.Khach, nhom.BaoGia.MaChuyenBay, nhom.BaoGia.MaHangVe, nhom.BaoGia, nhom.HanXuat, ct);
+    }
+
+    private Task<IReadOnlyList<PhieuDatChoDto>> GhiAsync(IReadOnlyList<YeuCauGiaoDichDto> ds, string chuyen, string hang,
+        ChuyenHangGiaoDichDto? daXem, DateTime? hanXuat, CancellationToken ct)
     {
         var maNguoiDung = QuyTacGiaoDich.YeuCauQuyen(auth);
-        ArgumentNullException.ThrowIfNull(yeuCau);
-        QuyTacGiaoDich.KiemTraMaCap(yeuCau.MaChuyenBay, yeuCau.MaHangVe);
-        var hanhKhach = QuyTacHanhKhach.KiemTraVaChuanHoa(yeuCau);
+        var khach = NhomTaiQuay.KiemTra(ds, chuyen, hang);
 
-        return session.ExecuteInTransactionAsync(async token =>
+        return session.ExecuteInTransactionAsync<IReadOnlyList<PhieuDatChoDto>>(async token =>
         {
-            var cap = await KhoaGiaoDich.KhoaCapAsync(sucChua, yeuCau.MaChuyenBay, yeuCau.MaHangVe, token);
+            var cap = await KhoaGiaoDich.KhoaCapAsync(sucChua, chuyen, hang, token);
             QuyTacGiaoDich.KiemTraCapHoatDong(cap);
             // Giữ cả hai tham số tới commit để lần kiểm tra cuối dùng cùng cấu hình.
             var soNgayDat = await thamSo.KhoaGiaTriAsync(TenThamSo.SoNgayDatVeTruocToiThieu, token);
@@ -40,16 +52,24 @@ public sealed class DatVeService(
             QuyTacGiaoDich.KiemTraConGhe(cap, "BR-3.2");
 
             var gia = QuyTacGiaoDich.TinhGiaHienTai(cap.ChuyenBay, cap.HangVe);
-            var duLieu = new DuLieuChungTu(cap.ChuyenBay.MaChuyenBay, cap.HangVe.MaHangVe, hanhKhach, gia, maNguoiDung);
-            var phieu = await phieuRepository.ThemAsync(duLieu, thoiDiem, token);
-            await nhatKy.GhiAsync(HanhDong.DatVe, $"PHIEUDATCHO {phieu.MaPhieuDat}",
-                giaTriMoi: NhatKyHoTro.Json(new { phieu.MaChuyenBay, phieu.MaHangVe, phieu.GiaTien, phieu.TrangThai }),
-                cancellationToken: token);
+            NhomTaiQuay.DoiChieu(cap, khach.Length, gia, daXem);
+            if (hanXuat.HasValue && hanXuat != cap.ChuyenBay.NgayGioKhoiHanh.Date.AddDays(-soNgayHuy!.Value))
+                throw new XungDotException("Hạn giữ chỗ đã thay đổi. Vui lòng chọn lại chuyến.");
+            var ketQua = new List<PhieuDatChoDto>(khach.Length);
+            foreach (var hanhKhach in khach)
+            {
+                var duLieu = new DuLieuChungTu(cap.ChuyenBay.MaChuyenBay, cap.HangVe.MaHangVe, hanhKhach, gia, maNguoiDung);
+                var phieu = await phieuRepository.ThemAsync(duLieu, thoiDiem, token);
+                await nhatKy.GhiAsync(HanhDong.DatVe, $"PHIEUDATCHO {phieu.MaPhieuDat}",
+                    giaTriMoi: NhatKyHoTro.Json(new { phieu.MaChuyenBay, phieu.MaHangVe, phieu.GiaTien, phieu.TrangThai }),
+                    cancellationToken: token);
+                ketQua.Add(phieu);
+            }
 
             var truocCommit = dongHo.BayGio;
             QuyTacGiaoDich.KiemTraChuaKhoiHanh(cap.ChuyenBay, truocCommit);
             QuyTacGiaoDich.KiemTraHanDat(cap.ChuyenBay, soNgayDat, soNgayHuy, truocCommit);
-            return phieu;
+            return ketQua;
         }, cancellationToken: ct);
     }
 

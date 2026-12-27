@@ -1,0 +1,8 @@
+@model IReadOnlyList<AirlineBooking.Common.DTOs.YeuCauGiaoDichDto>
+@for (var i = 1; i <= Model.Count; i++)
+{
+    var k = Model[i - 1];
+        <input type="hidden" name="@(i == 1 ? "HoTenHanhKhach" : $"Ten{i}")" value="@k.HoTenHanhKhach" />
+        <input type="hidden" name="@(i == 1 ? "CMND" : $"Giay{i}")" value="@k.CMND" />
+        <input type="hidden" name="@(i == 1 ? "DienThoai" : $"Sdt{i}")" value="@k.DienThoai" />
+}

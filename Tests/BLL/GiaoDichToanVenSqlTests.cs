@@ -343,6 +343,9 @@ public sealed class GiaoDichToanVenSqlTests(GiaoDichSqlFixture fixture) : IClass
 
     private sealed class KhoCoTinHieu(ISucChuaRepository kho, Action truocKhoa) : ISucChuaRepository
     {
+        public Task<ChuyenVaHangConGhe?> DocHangConGheAsync(string maChuyenBay, CancellationToken ct) =>
+            kho.DocHangConGheAsync(maChuyenBay, ct);
+
         public Task<SucChuaGiaoDich?> DocAsync(string maChuyenBay, string maHangVe, CancellationToken ct) =>
             kho.DocAsync(maChuyenBay, maHangVe, ct);
 

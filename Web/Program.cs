@@ -23,6 +23,7 @@ builder.Services.AddDal(chuoiKetNoi).AddBll();
 
 builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<KhoYDinh>();
 builder.Services.AddScoped<IAuthContext, AuthContextHttp>();
 
 // Development chạy được qua http; môi trường khác chỉ gửi cookie qua HTTPS (SE-4).

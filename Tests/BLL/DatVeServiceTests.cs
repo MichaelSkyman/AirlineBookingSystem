@@ -257,6 +257,11 @@ public sealed class DatVeServiceTests
         public Action? SauThem { get; set; }
         public List<string> Luot { get; } = [];
 
+        public Task<ChuyenVaHangConGhe?> DocHangConGheAsync(string maChuyenBay, CancellationToken ct) =>
+            ThaoTac<ChuyenVaHangConGhe?>("Đọc hạng", SucChua is { } cap
+                ? new(cap.ChuyenBay, cap.HangVe.TrangThai && cap.SoGheTrong > 0 ? [cap.HangVe] : [])
+                : null, coKhoa: false);
+
         public Task<SucChuaGiaoDich?> DocAsync(string maChuyenBay, string maHangVe, CancellationToken ct) =>
             ThaoTac("Đọc cặp", SucChua, coKhoa: false);
 

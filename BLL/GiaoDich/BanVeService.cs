@@ -21,6 +21,17 @@ public sealed class BanVeService(
     IDongHo dongHo,
     INhatKyService nhatKy) : IBanVeService
 {
+    public async Task<IReadOnlyList<HangVeDto>> LayHangConGheAsync(string maChuyenBay, CancellationToken ct = default)
+    {
+        QuyTacGiaoDich.YeuCauQuyen(auth);
+        QuyTacGiaoDich.KiemTraMaChuyen(maChuyenBay);
+        var duLieu = await sucChua.DocHangConGheAsync(maChuyenBay, ct)
+            ?? throw new KhongTimThayException("Không tìm thấy chuyến bay.");
+        QuyTacGiaoDich.KiemTraChuyenHoatDong(duLieu.ChuyenBay);
+        QuyTacGiaoDich.KiemTraChuaKhoiHanh(duLieu.ChuyenBay, dongHo.BayGio);
+        return duLieu.CacHang;
+    }
+
     public async Task<ChuyenHangGiaoDichDto> XemChuyenHangAsync(string maChuyenBay, string maHangVe, CancellationToken ct = default)
     {
         QuyTacGiaoDich.YeuCauQuyen(auth);
@@ -45,38 +56,71 @@ public sealed class BanVeService(
         return sucChua.DocHangConGheAsync(maChuyenBay, maHangVe, ct);
     }
 
-    public Task<VeDto> BanTrucTiepAsync(YeuCauGiaoDichDto yeuCau, CancellationToken ct = default)
+    public async Task<VeDto> BanTrucTiepAsync(YeuCauGiaoDichDto yeuCau, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(yeuCau);
+        try
+        {
+            return (await GhiAsync([yeuCau], yeuCau.MaChuyenBay, yeuCau.MaHangVe, null, null, ct))[0];
+        }
+        catch (XungDotException loi) when (loi.MaQuyDinh == "BR-2.4")
+        {
+            // Giao dịch đã rollback. Chỉ đọc gợi ý sau khi nhả khóa của lần bán thất bại.
+            var goiY = await GoiYHangConGheAsync(yeuCau.MaChuyenBay, yeuCau.MaHangVe, ct);
+            throw new XungDotException(QuyTacGiaoDich.TaoThongBaoHetGhe(goiY), loi.MaQuyDinh);
+        }
+    }
+
+    public Task<IReadOnlyList<VeDto>> BanNhomAsync(NhomTaiQuay nhom, CancellationToken ct = default)
+    {
+        QuyTacGiaoDich.YeuCauQuyen(auth);
+        NhomTaiQuay.KiemTraThanhToan(nhom.ThanhToan);
+        return GhiAsync(nhom.Khach, nhom.BaoGia.MaChuyenBay, nhom.BaoGia.MaHangVe, nhom.BaoGia, nhom.ThanhToan, ct);
+    }
+
+    private Task<IReadOnlyList<VeDto>> GhiAsync(IReadOnlyList<YeuCauGiaoDichDto> ds, string chuyen, string hang,
+        ChuyenHangGiaoDichDto? daXem, string? thanhToan, CancellationToken ct)
     {
         var maNguoiDung = QuyTacGiaoDich.YeuCauQuyen(auth);
-        ArgumentNullException.ThrowIfNull(yeuCau);
-        QuyTacGiaoDich.KiemTraMaCap(yeuCau.MaChuyenBay, yeuCau.MaHangVe);
-        var hanhKhach = QuyTacHanhKhach.KiemTraVaChuanHoa(yeuCau);
+        var khach = NhomTaiQuay.KiemTra(ds, chuyen, hang);
 
-        return session.ExecuteInTransactionAsync(async token =>
+        return session.ExecuteInTransactionAsync<IReadOnlyList<VeDto>>(async token =>
         {
-            var cap = await KhoaGiaoDich.KhoaCapAsync(sucChua, yeuCau.MaChuyenBay, yeuCau.MaHangVe, token);
+            var cap = await KhoaGiaoDich.KhoaCapAsync(sucChua, chuyen, hang, token);
             QuyTacGiaoDich.KiemTraCapHoatDong(cap);
             var thoiDiem = dongHo.BayGio;
             QuyTacGiaoDich.KiemTraChuaKhoiHanh(cap.ChuyenBay, thoiDiem);
-            if (cap.SoGheTrong <= 0)
-            {
-                var goiY = await sucChua.DocHangConGheAsync(cap.ChuyenBay.MaChuyenBay, cap.HangVe.MaHangVe, token);
-                throw new XungDotException(QuyTacGiaoDich.TaoThongBaoHetGhe(goiY), "BR-2.4");
-            }
+            QuyTacGiaoDich.KiemTraConGhe(cap, "BR-2.4");
 
             var gia = QuyTacGiaoDich.TinhGiaHienTai(cap.ChuyenBay, cap.HangVe);
-            var duLieu = new DuLieuChungTu(cap.ChuyenBay.MaChuyenBay, cap.HangVe.MaHangVe, hanhKhach, gia, maNguoiDung);
-            var ve = await veRepository.ThemAsync(duLieu, null, thoiDiem, token);
-            await nhatKy.GhiAsync(HanhDong.BanVe, $"VE {ve.MaVe}",
-                giaTriMoi: NhatKyHoTro.Json(new { ve.MaChuyenBay, ve.MaHangVe, ve.GiaTien }), cancellationToken: token);
+            NhomTaiQuay.DoiChieu(cap, khach.Length, gia, daXem);
+            var ketQua = new List<VeDto>(khach.Length);
+            foreach (var hanhKhach in khach)
+            {
+                var duLieu = new DuLieuChungTu(cap.ChuyenBay.MaChuyenBay, cap.HangVe.MaHangVe, hanhKhach, gia, maNguoiDung);
+                var ve = await veRepository.ThemAsync(duLieu, null, thoiDiem, token);
+                await nhatKy.GhiAsync(HanhDong.BanVe, $"VE {ve.MaVe}",
+                    giaTriMoi: NhatKyHoTro.Json(new { ve.MaChuyenBay, ve.MaHangVe, ve.GiaTien, ThanhToan = thanhToan }), cancellationToken: token);
+                ketQua.Add(ve);
+            }
 
             // Việc cấp mã hoặc ghi audit có thể phải chờ khóa sau lần kiểm tra đầu tiên.
             QuyTacGiaoDich.KiemTraChuaKhoiHanh(cap.ChuyenBay, dongHo.BayGio);
-            return ve;
+            return ketQua;
         }, cancellationToken: ct);
     }
 
-    public async Task<VeDto> XuatTuPhieuAsync(string maPhieuDat, CancellationToken ct = default)
+    public Task<VeDto> XuatTaiQuayAsync(string maPhieuDat, string thanhToan, CancellationToken ct = default)
+    {
+        QuyTacGiaoDich.YeuCauQuyen(auth);
+        NhomTaiQuay.KiemTraThanhToan(thanhToan);
+        return XuatAsync(maPhieuDat, thanhToan, ct);
+    }
+
+    public Task<VeDto> XuatTuPhieuAsync(string maPhieuDat, CancellationToken ct = default) =>
+        XuatAsync(maPhieuDat, null, ct);
+
+    private async Task<VeDto> XuatAsync(string maPhieuDat, string? thanhToan, CancellationToken ct)
     {
         var maNguoiDung = QuyTacGiaoDich.YeuCauQuyen(auth);
         QuyTacGiaoDich.KiemTraMaChungTu(maPhieuDat, HangSoChung.TienToMa.PhieuDatCho, nameof(maPhieuDat));
@@ -109,7 +153,7 @@ public sealed class BanVeService(
 
             await nhatKy.GhiAsync(HanhDong.XuatVeTuPhieu, $"VE {ve.MaVe}",
                 giaTriCu: NhatKyHoTro.Json(new { phieu.MaPhieuDat, phieu.TrangThai }),
-                giaTriMoi: NhatKyHoTro.Json(new { ve.MaPhieuDat, ve.GiaTien, TrangThai = TrangThaiPhieuDat.DaXuatVe }),
+                giaTriMoi: NhatKyHoTro.Json(new { ve.MaPhieuDat, ve.GiaTien, ThanhToan = thanhToan, TrangThai = TrangThaiPhieuDat.DaXuatVe }),
                 cancellationToken: token);
 
             var truocCommit = dongHo.BayGio;
@@ -117,6 +161,13 @@ public sealed class BanVeService(
             QuyTacGiaoDich.KiemTraHanXuat(cap.ChuyenBay, soNgayHuy, truocCommit);
             return ve;
         }, cancellationToken: ct);
+    }
+
+    public Task<string?> MaVeTheoPhieuAsync(string maPhieuDat, CancellationToken ct = default)
+    {
+        QuyTacGiaoDich.YeuCauQuyen(auth);
+        QuyTacGiaoDich.KiemTraMaChungTu(maPhieuDat, HangSoChung.TienToMa.PhieuDatCho, nameof(maPhieuDat));
+        return veRepository.MaVeTheoPhieuAsync(maPhieuDat, ct);
     }
 
     public async Task<VeDto> LayVeAsync(string maVe, CancellationToken ct = default)

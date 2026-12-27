@@ -1,3 +1,4 @@
+using AirlineBooking.BLL.GiaoDich;
 using AirlineBooking.BLL.TraCuu;
 using AirlineBooking.Common.BaoMat;
 using AirlineBooking.Common.DTOs;
@@ -13,7 +14,7 @@ namespace AirlineBooking.Web.Controllers;
 /// <summary>4.4 Tra cứu chuyến bay (BM4).</summary>
 [Authorize(Roles = PhanQuyen.TraCuu)]
 [Route("tra-cuu")]
-public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controller
+public class TraCuuController(ITraCuuService service, IDongHo dongHo, IChonChuyenService chon) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index(
@@ -64,6 +65,8 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
                     chiConGhe,
                     baoGomDaKhoiHanh);
                 vm.KetQua = await service.TraCuuChuyenBayAsync(dieuKien, ct);
+                if (vm.CoQuyenBanDatVe)
+                    vm.CanhBaoHanDat = await chon.CanhBaoHanDatAsync(vm.KetQua.DanhSach, ct);
             }
         }
         catch (DuLieuKhongHopLeException loi)
@@ -82,6 +85,9 @@ public class TraCuuController(ITraCuuService service, IDongHo dongHo) : Controll
         return View(new TraCuuViewModel
         {
             ChiTiet = chiTiet,
+            CanhBaoHanDat = User.IsInRole(VaiTro.NhanVienBanVe) || User.IsInRole(VaiTro.QuanLy)
+                ? await chon.CanhBaoHanDatAsync([chiTiet.ChuyenBay], ct)
+                : new Dictionary<string, string>(),
             SoNgayDatVeTruoc = boLoc.SoNgayDatVeTruoc,
             CoQuyenBanDatVe = User.IsInRole(VaiTro.NhanVienBanVe) || User.IsInRole(VaiTro.QuanLy),
             ThoiDiemHienTai = dongHo.BayGio,

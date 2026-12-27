@@ -1,3 +1,4 @@
+@inject AirlineBooking.Web.BaoMat.KhoYDinh Kho
 @using AirlineBooking.Common.Enums
 @model TraCuuPhieuModel
 @{
@@ -5,53 +6,52 @@
 }
 
 <h1 class="h3 mb-3">Tra cứu phiếu đặt chỗ</h1>
-<partial name="_TimPhieu" model="Model" />
-<form asp-action="TimTheoHanhKhach" method="post" class="mb-4" autocomplete="off">
-    <div class="row g-2 align-items-end">
-        <div class="col-sm-auto">
-            <label for="cmnd-tra-cuu" class="form-label">CMND/CCCD</label>
-            <input id="cmnd-tra-cuu" name="cmnd" maxlength="12" inputmode="numeric" class="form-control" />
-        </div>
-        <div class="col-sm-auto">
-            <label for="dien-thoai-tra-cuu" class="form-label">Điện thoại</label>
-            <input id="dien-thoai-tra-cuu" name="dienThoai" maxlength="10" inputmode="tel" class="form-control" />
-        </div>
-        <div class="col-sm-auto">
-            <button type="submit" class="btn btn-primary">Tìm theo hành khách</button>
-        </div>
-    </div>
-</form>
-@if (Model.KetQuaTheoHanhKhach is { Count: 0 })
-{
-    <p>Không tìm thấy phiếu đặt chỗ phù hợp.</p>
+@{
+    var ds = Model.Phieu is { } daLuu ? Kho.CungLan(User, daLuu.MaPhieuDat) : Array.Empty<string>();
+    var hoanTat = ds.Length > 0 && Model.Phieu is { TrangThai: TrangThaiPhieuDat.DangCho };
 }
-else if (Model.KetQuaTheoHanhKhach is { } ketQua)
+@if (!hoanTat)
 {
-    <div class="table-responsive">
-        <table class="table">
-            <thead><tr><th scope="col">Mã phiếu</th><th scope="col">Chuyến bay</th><th scope="col">Hạng vé</th></tr></thead>
-            <tbody>
-                @foreach (var muc in ketQua)
-                {
-                    <tr>
-                        <td><a asp-action="TraCuuPhieu" asp-route-maPhieuDat="@muc.MaPhieuDat">@muc.MaPhieuDat</a></td>
-                        <td>@muc.MaChuyenBay</td>
-                        <td>@muc.MaHangVe</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <partial name="_TimPhieuDatTruoc" model="Model" />
 }
 @if (Model.Phieu is { } phieu)
 {
+    @if (hoanTat)
+    {
+        <partial name="_TienTrinhGiaoDich" model="@(4)" />
+    }
+    @if (ds.Length > 0)
+    {
+        <partial name="_KetQuaTaiQuay" model="@(new KetQuaTaiQuayModel(ds, phieu.MaPhieuDat, phieu.GiaTien, true, hoanTat))" />
+    }
     <partial name="_ThongTinPhieu" model="phieu" />
+    <a class="btn btn-primary mb-3" asp-action="InPhieu" asp-route-maPhieuDat="@phieu.MaPhieuDat">In phiếu đặt chỗ</a>
+    @if (phieu.TrangThai == TrangThaiPhieuDat.DaXuatVe)
+    {
+        <div class="alert alert-info">Đã xuất vé. Không thu tiền lại.
+            @if (Model.MaVe is string maVe)
+            {
+                <a asp-controller="BanVe" asp-action="ChiTiet" asp-route-maVe="@maVe">Xem và in lại @maVe</a>
+            }
+            else { <span>Cần đối soát với quản lý.</span> }
+        </div>
+    }
     @if (phieu.TrangThai == TrangThaiPhieuDat.DangCho)
     {
         <div class="d-flex flex-wrap gap-2 mb-3">
-            <a asp-controller="BanVe" asp-action="TraCuuPhieu" asp-route-maPhieuDat="@phieu.MaPhieuDat" class="btn btn-outline-primary">Xuất vé</a>
+            @if (ViewData["LichChungTu"] is AirlineBooking.BLL.GiaoDich.LichChungTu { LyDo: null })
+            {
+                <a asp-controller="BanVe" asp-action="TraCuuPhieu" asp-route-maPhieuDat="@phieu.MaPhieuDat" class="btn btn-outline-primary">Xuất vé</a>
+            }
             <a asp-action="XacNhanHuy" asp-route-maPhieuDat="@phieu.MaPhieuDat" class="btn btn-outline-danger">Hủy phiếu</a>
         </div>
     }
 }
 <a asp-action="Index" class="btn btn-outline-secondary">Tạo phiếu mới</a>
+@if (hoanTat)
+{
+    <details class="card card-body mt-3">
+        <summary class="fw-semibold">Tra cứu phiếu khác</summary>
+        <div class="mt-3"><partial name="_TimPhieuDatTruoc" model="Model" /></div>
+    </details>
+}

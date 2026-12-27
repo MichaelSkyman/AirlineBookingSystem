@@ -1,0 +1,48 @@
+@using AirlineBooking.Common.TienIch
+@model GiaoDichFormModel
+@{
+    var bao = Model.ChuyenHang!;
+    var so = Math.Clamp(Model.SoKhach, 1, 5);
+    var chuyen = Model.TimChuyen?.Chon?.Chuyen;
+    var coHang = Model.TimChuyen?.Chon?.DaChon is not null;
+}
+<section class="card card-body tv4-summary" aria-labelledby="tv4-summary-title">
+    <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-3">
+        <h2 class="h5 mb-0" id="tv4-summary-title">Thông tin chuyến bay</h2>
+        <a asp-action="Index" data-tv4-return-search="@bao.MaChuyenBay">Đổi chuyến</a>
+    </div>
+    <div class="tv4-itinerary mb-3">
+        <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+            <strong>@bao.MaChuyenBay</strong>
+            <span class="small">Khởi hành @DinhDangHelper.NgayGio(bao.NgayGioKhoiHanh) (UTC+7)</span>
+        </div>
+        <div class="tv4-route">
+            <div><span class="small">Sân bay đi</span><strong>@bao.MaSanBayDi</strong></div>
+            <span class="tv4-route-arrow" aria-hidden="true">→</span>
+            <div class="text-end"><span class="small">Sân bay đến</span><strong>@bao.MaSanBayDen</strong></div>
+        </div>
+        @if (chuyen is not null && chuyen.MaChuyenBay == bao.MaChuyenBay && chuyen.NgayGioKhoiHanh == bao.NgayGioKhoiHanh)
+        {
+            <div class="text-center small mt-2">Thời gian bay @DinhDangHelper.ThoiGianBay(chuyen.ThoiGianBay)</div>
+        }
+    </div>
+    <dl class="tv4-summary-details mb-3">
+        <div><dt>Hạng vé</dt><dd>@bao.TenHangVe (@bao.MaHangVe)</dd></div>
+        <div><dt>Ghế trống</dt><dd>@bao.SoGheTrong / @bao.SoGhe</dd></div>
+        <div><dt>Hành khách</dt><dd><span data-tv4-count>@so</span> người</dd></div>
+        <div><dt>Giá dự kiến/khách</dt><dd>@DinhDangHelper.TienVnd(bao.GiaDuKien)</dd></div>
+    </dl>
+    @if (Model.HanXuat is DateTime han)
+    {
+        <p class="small mb-3">Xuất vé trước <strong>@DinhDangHelper.NgayGio(han)</strong> (UTC+7).</p>
+    }
+    <div class="tv4-summary-total">
+        <span>Tổng dự kiến</span>
+        <strong data-tv4-total>@DinhDangHelper.TienVnd(bao.GiaDuKien * so)</strong>
+    </div>
+    <p class="small text-muted mt-2 mb-0">Giá và số ghế được kiểm tra lại khi lưu.</p>
+    @if (coHang && !Model.XemLai)
+    {
+        <a class="mt-3" asp-action="Index" asp-route-maChuyenBay="@bao.MaChuyenBay">Đổi hạng vé</a>
+    }
+</section>

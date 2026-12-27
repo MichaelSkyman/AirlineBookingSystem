@@ -39,7 +39,17 @@ dotnet build AirlineBookingSystem.sln --configuration Release
 dotnet test AirlineBookingSystem.sln --configuration Release --no-build
 ```
 
-Đặt `AIRLINE_TEST_DB` tới SQL Server kiểm thử. Fixture cần quyền tạo và xóa DB thử riêng. Khi thiếu biến này, các ca SQL và HTTP tích hợp được bỏ qua. Workflow [CI](.github/workflows/ci.yml) dùng container SQL Server riêng.
+Các fixture SQL/HTTP cần một instance SQL Server kiểm thử riêng, không phải catalog thật. Dùng cấu hình fail-closed cùng bốn biến môi trường (ví dụ SQL Express cục bộ trên Windows):
+
+```powershell
+$env:AIRLINE_TEST_SERVER = 'lpc:.\SQLEXPRESS'
+$env:AIRLINE_TEST_RUN = [guid]::NewGuid().ToString('N')
+$env:AIRLINE_TEST_INSTANCE = (sqlcmd -S $env:AIRLINE_TEST_SERVER -E -C -b -h -1 -W -Q "SET NOCOUNT ON; SELECT CONVERT(nvarchar(128),SERVERPROPERTY('ServerName'));" | Where-Object { $_.Trim() } | Select-Object -First 1).Trim()
+$env:AIRLINE_TEST_DB = "Server=$env:AIRLINE_TEST_SERVER;Database=TV4Run_$env:AIRLINE_TEST_RUN;Integrated Security=True;TrustServerCertificate=True"
+dotnet test AirlineBookingSystem.sln --configuration Release --no-build --logger "trx;LogFileName=full.trx"
+```
+
+Chỉ chạy sau khi xác minh instance là instance thử nghiệm do bạn quản lý. Fixture cần quyền tạo/xóa DB riêng, tự kiểm tra instance và danh tính DB trước khi dọn. Catalog TV4Run chỉ là mã định danh của lượt, không phải DB dùng chung. Khi thiếu cấu hình, ca SQL/HTTP có thể skip; không coi kết quả đó là regression đầy đủ. Workflow [CI](.github/workflows/ci.yml) dùng container SQL Server riêng.
 
 ## Quy ước tích hợp
 

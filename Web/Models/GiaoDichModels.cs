@@ -27,15 +27,29 @@ public sealed class GiaoDichFormModel
     public string? DienThoai { get; set; }
 
     [BindNever]
-    public ChuyenHangGiaoDichDto? ChuyenHang { get; set; }
+    public TimChuyenModel? TimChuyen { get; set; }
 
     [BindNever]
-    public IReadOnlyList<HangVeConGheDto> HangVeGoiY { get; set; } = [];
+    public IReadOnlyList<HangVeDto>? HangConGhe { get; set; }
+
+    [BindNever]
+    public ChuyenHangGiaoDichDto? ChuyenHang { get; set; }
+
+    public string? YDinh { get; set; }
+    public string? Buoc { get; set; }
+    public int SoKhach { get; set; } = 1;
+    public string? ThanhToan { get; set; }
+    public string? DaThu { get; set; }
+    [BindNever] public decimal? DonGiaCu { get; set; }
+    [BindNever] public bool XemLai { get; set; }
+    [BindNever] public bool DatTruoc { get; set; }
+    [BindNever] public DateTime? HanXuat { get; set; }
+    [BindNever] public IReadOnlyList<YeuCauGiaoDichDto> Khach { get; set; } = [];
 
     public YeuCauGiaoDichDto TaoYeuCau() => new(MaChuyenBay!, MaHangVe!, HoTenHanhKhach, CMND, DienThoai);
 }
 
-public sealed record TraCuuPhieuModel(string? MaPhieuDat, PhieuDatChoDto? Phieu)
+public sealed record TraCuuPhieuModel(string? MaPhieuDat, PhieuDatChoDto? Phieu, string? MaVe = null)
 {
     public IReadOnlyList<PhieuDatChoDto>? KetQuaTheoHanhKhach { get; init; }
 }

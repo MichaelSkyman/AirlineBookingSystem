@@ -1,0 +1,27 @@
+@using AirlineBooking.BLL.GiaoDich
+@using AirlineBooking.Common.TienIch
+@if (ViewData[nameof(LichChungTu)] is LichChungTu lich)
+{
+    @if (lich.Chuyen is { } cb)
+    {
+        <dt class="col-sm-4">Hành trình</dt>
+        <dd class="col-sm-8">@cb.MaSanBayDi → @cb.MaSanBayDen</dd>
+        <dt class="col-sm-4">Khởi hành</dt>
+        <dd class="col-sm-8">@DinhDangHelper.NgayGio(cb.NgayGioKhoiHanh) (UTC+7)</dd>
+    }
+    @if (lich.TenHang != null)
+    {
+        <dt class="col-sm-4">Hạng hiện tại</dt>
+        <dd class="col-sm-8 text-break">@lich.TenHang</dd>
+    }
+    @if (lich.HanXuat is DateTime han)
+    {
+        <dt class="col-sm-4">Xuất vé trước</dt>
+        <dd class="col-sm-8"><strong>@DinhDangHelper.NgayGio(han) (UTC+7)</strong> · Theo quy định hiện hành</dd>
+    }
+    @if (lich.LyDo != null)
+    {
+        <dt class="col-sm-4">Lưu ý</dt>
+        <dd role="alert" class="col-sm-8 text-danger">@lich.LyDo</dd>
+    }
+}

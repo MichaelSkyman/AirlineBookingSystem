@@ -6,6 +6,13 @@ namespace AirlineBooking.DAL.GiaoDich;
 
 public sealed class VeRepository(IDbSession session) : IVeRepository
 {
+    public async Task<string?> MaVeTheoPhieuAsync(string maPhieuDat, CancellationToken ct = default)
+    {
+        await using var cmd = await session.CreateCommandAsync("SELECT MaVe FROM VE WHERE MaPhieuDat = @MaPhieuDat;", ct);
+        cmd.Parameters.Add("@MaPhieuDat", SqlDbType.VarChar, 15).Value = maPhieuDat;
+        return await cmd.ExecuteScalarAsync(ct) as string;
+    }
+
     public async Task<VeDto?> LayAsync(string maVe, CancellationToken ct = default)
     {
         await using var cmd = await session.CreateCommandAsync(
