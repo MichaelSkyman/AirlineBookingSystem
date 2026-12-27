@@ -42,7 +42,10 @@
             <form asp-action="BanTrucTiep" method="post" class="card card-body" autocomplete="off">
                 <h2 id="hanh-khach" class="h5 mb-3">Hành khách</h2>
                 <partial name="_NhapHanhKhach" model="Model" />
-                <div><button type="submit" class="btn btn-primary">Lưu vé</button></div>
+                <div>
+                    <button type="submit" class="btn btn-primary"
+                            disabled="@(Model.ChuyenHang.SoGheTrong <= 0)">Lưu vé</button>
+                </div>
             </form>
         </section>
     }
