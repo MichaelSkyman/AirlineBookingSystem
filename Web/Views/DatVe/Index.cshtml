@@ -36,6 +36,10 @@
         @if (Model.ChuyenHang is not null)
         {
             <partial name="_TomTatGiaoDich" model="Model" />
+            @if (Model.XemLai)
+            {
+                <partial name="_KhachXemLai" model="Model.Khach" />
+            }
         }
         else if (Model.TimChuyen is { } tim)
         {

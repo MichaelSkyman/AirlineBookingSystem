@@ -5,12 +5,29 @@
     var so = Math.Clamp(Model.SoKhach, 1, 5);
 }
 <input type="hidden" name="YDinh" value="@Model.YDinh" />
-@if (Model.DonGiaCu is decimal cu)
+@if (Model.DaDoiHang || Model.DonGiaCu.HasValue)
 {
-    <section class="alert alert-warning" aria-label="Thay đổi giá">
-        <h2 class="h6">Đối chiếu giá cho @so hành khách</h2>
-        <div>Giá cũ @DinhDangHelper.TienVnd(cu) · Tổng cũ @DinhDangHelper.TienVnd(cu * so)</div>
-        <strong>Giá mới @DinhDangHelper.TienVnd(bao.GiaDuKien) · Tổng mới @DinhDangHelper.TienVnd(bao.GiaDuKien * so)</strong>
+    <section class="alert @(Model.DaDoiHang ? "alert-info" : "alert-warning") py-3"
+             role="status" aria-labelledby="tv4-price-title">
+        <h2 id="tv4-price-title" class="h6 mb-2">
+            @(Model.DaDoiHang ? $"Đã chọn hạng {bao.TenHangVe}" : "Giá vé đã thay đổi")
+        </h2>
+        <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-1">
+            <span>Tổng mới cho <span data-tv4-count>@so</span> khách</span>
+            <strong data-tv4-total>@DinhDangHelper.TienVnd(bao.GiaDuKien * so)</strong>
+        </div>
+        <div class="small">@DinhDangHelper.TienVnd(bao.GiaDuKien)/khách</div>
+        @if (Model.DonGiaCu is decimal cu)
+        {
+            <p class="small mb-0 mt-2">
+                @(Model.DaDoiHang ? "Trước khi đổi hạng" : "Tổng trước đó")
+                <strong data-tv4-prior-price="@cu.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">@DinhDangHelper.TienVnd(cu * so)</strong>
+                @if (!Model.DaDoiHang)
+                {
+                    <span>(@DinhDangHelper.TienVnd(cu)/khách)</span>
+                }
+            </p>
+        }
     </section>
 }
 @if (Model.XemLai)
@@ -19,26 +36,19 @@
     <input type="hidden" name="MaChuyenBay" value="@bao.MaChuyenBay" />
     <input type="hidden" name="MaHangVe" value="@bao.MaHangVe" />
     <input type="hidden" name="SoKhach" value="@so" />
-    @for (var i = 1; i <= so; i++)
-    {
-        var k = Model.Khach[i-1];
-        <div class="border-bottom py-2 text-break">
-            <strong>@i. @k.HoTenHanhKhach</strong>
-            <div class="small">CMND/CCCD @k.CMND · ĐT @k.DienThoai</div>
-        </div>
-    }
     <partial name="_DuLieuKhach" model="Model.Khach" />
-    <div class="my-3 d-flex justify-content-between flex-wrap gap-2">
-        <span>@so × @DinhDangHelper.TienVnd(bao.GiaDuKien)</span>
-        <strong class="text-primary">Tổng @DinhDangHelper.TienVnd(bao.GiaDuKien*so)</strong>
-    </div>
     @if (Model.DatTruoc)
     {
+        <p class="mb-2">
+            @so × @DinhDangHelper.TienVnd(bao.GiaDuKien) ·
+            <strong>Tổng <span data-tv4-total>@DinhDangHelper.TienVnd(bao.GiaDuKien * so)</span></strong>
+        </p>
         <p>Giữ chỗ cho từng khách. Chưa thu tiền.</p>
     }
     else
     {
         <input type="hidden" name="ThanhToan" value="@Model.ThanhToan" />
+        <p class="small text-muted mb-0">@so khách × @DinhDangHelper.TienVnd(bao.GiaDuKien)</p>
         <partial name="_ThanhToanTaiQuay" model="@(new ThanhToanTaiQuayModel(bao.GiaDuKien * so, Model.ThanhToan, bao.MaChuyenBay))" />
     }
     <button type="submit" class="btn @(Model.DatTruoc ? "btn-success" : "btn-primary")" name="Buoc" value="luu">@(Model.DatTruoc ? "Xác nhận đặt trước" : "Xác nhận bán vé")</button>
@@ -54,6 +64,35 @@ else
             </select>
         </label>
     </div>
+    <div data-tv4-capacity="@bao.SoGheTrong" data-tv4-fare-name="@bao.TenHangVe" class="mb-3" hidden>
+        <div class="alert alert-warning py-2 mb-2" data-tv4-shortage role="status">
+            <div class="d-flex align-items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" class="flex-shrink-0" aria-hidden="true" focusable="false">
+                    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                          d="M10.3 4.7a2 2 0 0 1 3.4 0l7.5 12.9a2 2 0 0 1-1.7 3H4.5a2 2 0 0 1-1.7-3L10.3 4.7ZM12 9v4m0 3.5h.01" />
+                </svg>
+                <strong data-tv4-shortage-title></strong>
+            </div>
+            <span data-tv4-shortage-detail></span>
+        </div>
+        <div data-tv4-fare-options class="vstack gap-2">
+            @foreach (var hang in bao.HangGoiY)
+            {
+                <div data-tv4-fare-seats="@hang.SoGheTrong"
+                     data-tv4-fare-price="@hang.Gia.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                     hidden="@(hang.SoGheTrong < so)">
+                    <button type="button" class="btn btn-outline-primary w-100 text-start text-break"
+                            data-tv4-switch="@hang.MaHangVe">
+                        <strong>Đổi sang @hang.TenHangVe (@hang.MaHangVe)</strong>
+                        <span class="d-block small fw-normal text-body">Còn @hang.SoGheTrong ghế · @DinhDangHelper.TienVnd(hang.Gia)/khách</span>
+                        <span class="d-block mt-1" data-tv4-fare-total></span>
+                    </button>
+                </div>
+            }
+        </div>
+        <p class="small text-muted mt-2 mb-0" data-tv4-switch-help></p>
+    </div>
+    <input type="hidden" name="MaHangGoiY" value="" />
     <partial name="_NhapHanhKhach" model="Model" />
     <noscript>Điền các dòng tiếp theo đúng số khách đã chọn.</noscript>
     @for (var i = 2; i <= 5; i++)
@@ -79,7 +118,8 @@ else
     }
     <div class="d-flex justify-content-between gap-2 flex-wrap mb-3">
         <span>Tổng dự kiến</span>
-        <strong id="tong-tien" class="text-primary" data-gia="@bao.GiaDuKien.ToString("0")" aria-live="polite">@DinhDangHelper.TienVnd(bao.GiaDuKien*so)</strong>
+        <strong id="tong-tien" class="text-primary" data-gia="@bao.GiaDuKien.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" aria-live="polite">@DinhDangHelper.TienVnd(bao.GiaDuKien*so)</strong>
     </div>
     <button type="submit" class="btn @(Model.DatTruoc ? "btn-success" : "btn-primary")" name="Buoc" value="xem">Xem lại giao dịch</button>
+    <button type="submit" name="Buoc" value="doi-hang-nhap" formnovalidate hidden>Đổi hạng</button>
 }

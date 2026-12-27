@@ -37,10 +37,12 @@ public sealed class GiaoDichFormModel
 
     public string? YDinh { get; set; }
     public string? Buoc { get; set; }
+    public string? MaHangGoiY { get; set; }
     public int SoKhach { get; set; } = 1;
     public string? ThanhToan { get; set; }
     public string? DaThu { get; set; }
     [BindNever] public decimal? DonGiaCu { get; set; }
+    [BindNever] public bool DaDoiHang { get; set; }
     [BindNever] public bool XemLai { get; set; }
     [BindNever] public bool DatTruoc { get; set; }
     [BindNever] public DateTime? HanXuat { get; set; }

@@ -81,6 +81,19 @@ public sealed class KhoYDinh(TimeProvider time)
         lock (_gate) { var m = Doc(id,user,dat); return (m.Gia,m.HanXuat); }
     }
 
+    public string DoiHangNhap(string id, ClaimsPrincipal user, bool dat, ChuyenHangGiaoDichDto gia, DateTime? hanXuat)
+    {
+        lock (_gate)
+        {
+            var cu = Doc(id, user, dat);
+            if (cu.Thai != TrangThai.Nhap)
+                throw new XungDotException("Chỉ có thể đổi hạng trước khi xem lại giao dịch.");
+            var moi = Cap(user, dat, gia, hanXuat);
+            cu.Thai = TrangThai.Dong;
+            return moi;
+        }
+    }
+
     public string[]? BatDau(string id, ClaimsPrincipal user, bool dat, HanhKhachDto[] khach, string? cach, bool xem, bool thuHoi = false)
     {
         var dau = HMACSHA256.HashData(_key, JsonSerializer.SerializeToUtf8Bytes(new { id, dat, khach, cach }));

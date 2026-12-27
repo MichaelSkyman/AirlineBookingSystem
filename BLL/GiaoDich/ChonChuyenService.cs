@@ -11,10 +11,24 @@ public sealed record HangGiaoDich(HangVeDto Hang, int Tong, long Trong, decimal?
 public sealed record ChonHang(ChuyenBayDto Chuyen, IReadOnlyList<HangGiaoDich> Hang,
     DateTime? HanXuat, string? LyDo, HangGiaoDich? DaChon)
 {
+    public string? TenSanBayDi { get; init; }
+    public string? TenSanBayDen { get; init; }
+
     public ChuyenHangGiaoDichDto? BaoGia => DaChon is { LyDo: null, Gia: decimal gia } h
         ? new(Chuyen.MaChuyenBay, Chuyen.MaSanBayDi, Chuyen.MaSanBayDen, Chuyen.NgayGioKhoiHanh,
             h.Hang.MaHangVe, h.Hang.TenHangVe, gia, h.Tong, h.Trong)
+        {
+            TenSanBayDi = TenSanBayDi,
+            TenSanBayDen = TenSanBayDen,
+            HangGoiY = GoiYHangKhac(h.Hang.MaHangVe)
+        }
         : null;
+
+    public IReadOnlyList<HangVeGoiYDto> GoiYHangKhac(string maHangHienTai) =>
+        Hang.Where(h => !string.Equals(h.Hang.MaHangVe, maHangHienTai, StringComparison.OrdinalIgnoreCase)
+            && h.LyDo is null && h.Gia.HasValue)
+            .Select(h => new HangVeGoiYDto(h.Hang.MaHangVe, h.Hang.TenHangVe, h.Gia!.Value, h.Trong))
+            .ToArray();
 }
 public sealed record DongTimChuyen(ChuyenBayDto Chuyen, string TenDi, string TenDen, long? Trong, string? LyDo);
 public sealed record KetQuaTimChuyen(IReadOnlyList<SanBayDto> SanBay, KetQuaPhanTrang<DongTimChuyen>? Trang);
@@ -211,6 +225,10 @@ public sealed class ChonChuyenService(ITimChuyenService tim, IPhanBoRepository k
         if (ds.All(h => h.LyDo != null))
             lyDo ??= ds.FirstOrDefault(h => h.Hang.TrangThai && (h.Gia is null || h.Trong < 0))?.LyDo
                 ?? "Không còn hạng vé đang mở và còn chỗ trên chuyến này.";
-        return new(chuyen, ds, hanXuat, lyDo, null);
+        return new(chuyen, ds, hanXuat, lyDo, null)
+        {
+            TenSanBayDi = p.TenSanBayDi,
+            TenSanBayDen = p.TenSanBayDen
+        };
     }
 }

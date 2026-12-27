@@ -1,6 +1,9 @@
 (() => {
     const modes = ["CASH", "QR", "POS"];
-    const money = value => value.toLocaleString("vi-VN") + " VNĐ";
+    const number = new Intl.NumberFormat("vi-VN");
+    const money = value => number.format(value) + " VNĐ";
+    const plainCash = /^\d{1,22}$/;
+    const groupedCash = /^\d{1,3}(?:\.\d{3})+$/;
     for (const panel of document.querySelectorAll("[data-tv4-payment]")) {
         const form = panel.closest("form");
         const method = form?.querySelector('[name="ThanhToan"]');
@@ -26,11 +29,12 @@
             status.classList.remove("text-danger", "text-success");
             status.textContent = "Nhập số tiền để tính tiền thừa, hoặc xác nhận thủ công.";
             if (isCash && cash.value !== "") {
-                if (!/^\d{1,22}$/.test(cash.value)) {
-                    error = "Vui lòng nhập số tiền nguyên bằng chữ số, không dùng dấu phân cách.";
+                const digits = cash.value.replaceAll(".", "");
+                if (!plainCash.test(digits) || !(plainCash.test(cash.value) || groupedCash.test(cash.value))) {
+                    error = "Nhập số tiền nguyên bằng chữ số. Ví dụ 9.000.000.";
                     status.textContent = error;
                 } else {
-                    const tender = BigInt(cash.value);
+                    const tender = BigInt(digits);
                     if (tender < total) {
                         error = "Còn thiếu " + money(total - tender) + ".";
                         status.textContent = error;
@@ -58,11 +62,42 @@
         });
         cash.addEventListener("input", () => {
             confirm.checked = false;
+            // Giữ vị trí theo số chữ số, kể cả khi thêm dấu chấm giữa chuỗi.
+            const raw = cash.value;
+            const digits = raw.replaceAll(".", "");
+            if (/^[\d.]+$/.test(raw) && plainCash.test(digits)) {
+                const before = raw.slice(0, cash.selectionStart).replaceAll(".", "").length;
+                cash.value = number.format(BigInt(digits));
+                let caret = 0;
+                let kept = 0;
+                while (caret < cash.value.length && kept < before)
+                    if (cash.value[caret++] !== ".") kept++;
+                cash.setSelectionRange(caret, caret);
+            }
             sync();
+        });
+        cash.addEventListener("beforeinput", event => {
+            const start = cash.selectionStart;
+            if (start !== cash.selectionEnd) return;
+            if (event.inputType === "deleteContentBackward" && cash.value[start - 1] === ".")
+                cash.setSelectionRange(start - 1, start - 1);
+            if (event.inputType === "deleteContentForward" && cash.value[start] === ".")
+                cash.setSelectionRange(start + 1, start + 1);
+        });
+        cash.addEventListener("paste", event => {
+            const pasted = event.clipboardData?.getData("text").trim();
+            if (!pasted || plainCash.test(pasted) ||
+                (groupedCash.test(pasted) && plainCash.test(pasted.replaceAll(".", "")))) return;
+            event.preventDefault();
+            cash.value = "";
+            confirm.checked = false;
+            sync();
+            cash.setCustomValidity("Số tiền dán vào không đúng định dạng. Ví dụ 9.000.000.");
+            cash.reportValidity();
         });
         exact.addEventListener("click", () => {
             if (method.value !== "CASH") return;
-            cash.value = total.toString();
+            cash.value = number.format(total);
             confirm.checked = false;
             sync();
         });
