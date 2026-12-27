@@ -25,6 +25,7 @@
 - Dùng bảng trong vùng `.table-responsive`, và cho nhóm nút xuống dòng khi cần. Kiểm tra ở 1366 × 768.
 - Dùng `.d-print-none` với vùng điều khiển chỉ dành cho giao diện. Kiểm tra nội dung biểu mẫu, bảng và tiêu đề trong bản xem trước bằng Ctrl+P.
 - Giữ phím F1 mở trợ giúp chung. Tránh gán phím tắt trùng với hành vi nhập liệu.
+- `layout-tv5.js` xử lý Ctrl+S, Esc và Enter cho biểu mẫu POST có trường nhập và nút `btn-primary`. Màn hình tự xử lý phím phải gọi `preventDefault()`.
 
 ## 5. Kiểm thử và gộp code
 
