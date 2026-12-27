@@ -9,7 +9,14 @@ public sealed record ChuyenHangGiaoDichDto(
     string TenHangVe,
     decimal GiaDuKien,
     int SoGhe,
-    long SoGheTrong);
+    long SoGheTrong)
+{
+    public string? TenSanBayDi { get; init; }
+    public string? TenSanBayDen { get; init; }
+    public IReadOnlyList<HangVeGoiYDto> HangGoiY { get; init; } = [];
+}
+
+public sealed record HangVeGoiYDto(string MaHangVe, string TenHangVe, decimal Gia, long SoGheTrong);
 
 public sealed record HangVeConGheDto(
     string MaHangVe,

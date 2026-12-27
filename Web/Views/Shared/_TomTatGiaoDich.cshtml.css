@@ -6,9 +6,20 @@
     border-radius: .75rem;
     background: #f0f7fc;
 }
+.tv4-summary-review .tv4-itinerary { padding: .5rem .75rem; margin-bottom: .5rem !important; }
+.tv4-summary-review .tv4-summary-details { margin-bottom: 0 !important; }
+.tv4-summary-review .tv4-summary-details > div { padding: .2rem 0; }
+@media (min-width: 1200px) {
+    .tv4-summary-review .tv4-summary-details {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: .5rem;
+    }
+    .tv4-summary-review .tv4-summary-details > div { display: block; }
+}
 .tv4-route {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(3.4rem, 30%) minmax(0, 1fr);
     align-items: center;
     gap: .5rem;
 }
@@ -18,7 +29,12 @@
     color: #034e85;
     overflow-wrap: anywhere;
 }
-.tv4-route-arrow { color: #0665a9; font-size: 1.4rem; }
+.tv4-route .small { overflow-wrap: anywhere; }
+.tv4-flight-path { display: block; width: 100%; height: auto; }
+.tv4-flight-cloud { fill: #dcecf8; }
+.tv4-flight-line { fill: none; stroke: #84a8c5; stroke-width: 1.5; stroke-dasharray: 3 4; stroke-linecap: round; }
+.tv4-flight-origin { fill: #f0f7fc; stroke: #2875aa; stroke-width: 1.5; }
+.tv4-flight-destination, .tv4-flight-plane { fill: #0665a9; }
 .tv4-summary-details > div {
     display: flex;
     justify-content: space-between;

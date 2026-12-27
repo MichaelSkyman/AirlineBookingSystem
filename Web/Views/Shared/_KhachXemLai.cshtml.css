@@ -1,0 +1,3 @@
+.table.table-sm > :not(caption) > * > * {
+    padding: .32rem .5rem;
+}

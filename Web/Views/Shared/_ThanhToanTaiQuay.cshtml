@@ -4,17 +4,17 @@
 @{
     var tien = DinhDangHelper.TienVnd(Model.TongTien);
 }
-<section class="tv4-payment border rounded-3 p-3 my-3" data-tv4-payment data-total="@Model.TongTien.ToString("0", CultureInfo.InvariantCulture)" aria-labelledby="tv4-payment-title">
+<section class="tv4-payment border rounded-3 p-3 my-2" data-tv4-payment data-total="@Model.TongTien.ToString("0", CultureInfo.InvariantCulture)" aria-labelledby="tv4-payment-title">
     <div class="d-flex align-items-center flex-wrap justify-content-between gap-2 mb-3">
         <h3 id="tv4-payment-title" class="h6 mb-0">Tổng cần thu</h3>
-        <strong class="fs-5 text-primary">@tien</strong>
+        <strong class="fs-5 text-primary" data-tv4-total>@tien</strong>
     </div>
     <p class="small text-muted mb-2" data-payment-empty hidden="@(Model.PhuongThuc is not null)">Chọn phương thức thanh toán để xem hướng dẫn.</p>
     <div data-payment-mode="CASH" hidden="@(Model.PhuongThuc != "CASH")">
         <h4 class="h6">Tiền mặt</h4>
         <label class="form-label" for="tv4-cash-tender">Tiền khách đưa (VNĐ)</label>
         <div class="d-flex flex-wrap gap-2">
-            <input id="tv4-cash-tender" class="form-control tv4-cash-input" type="text" inputmode="numeric" maxlength="22" autocomplete="off" data-cash-input aria-describedby="tv4-cash-status" disabled />
+            <input id="tv4-cash-tender" class="form-control tv4-cash-input" type="text" inputmode="numeric" maxlength="29" autocomplete="off" data-cash-input aria-describedby="tv4-cash-status" disabled />
             <button class="btn btn-outline-primary" type="button" data-cash-exact disabled>Đưa đủ</button>
         </div>
         <p id="tv4-cash-status" class="small mt-2 mb-0" data-cash-status aria-live="polite">Nhập số tiền để tính tiền thừa, hoặc xác nhận thủ công.</p>

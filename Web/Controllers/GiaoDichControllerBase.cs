@@ -90,6 +90,9 @@ public abstract class GiaoDichControllerBase(IBanVeService banVe) : Controller
         m.Khach = ds;
         try
         {
+            if (m.Buoc == "doi-hang-nhap")
+                return await DoiHangNhapAsync(m, ds, dat, ct);
+
             // Nhân viên chọn hạng mới trước khi thu. Chỉ cấp nháp, phải xem lại trước khi lưu.
             if (m.Buoc == "chon-lai")
             {
@@ -197,9 +200,54 @@ public abstract class GiaoDichControllerBase(IBanVeService banVe) : Controller
                 if (moi == null && lyDo != null) ModelState.AddModelError("", lyDo);
                 BaoLai(m, moi);
             }
-            else if (loi.MaHttp != 400 || m.Buoc != "xem") m.ChuyenHang = null;
+            else if ((loi.MaHttp != 400 || m.Buoc != "xem") && m.Buoc != "doi-hang-nhap") m.ChuyenHang = null;
             return View("Index",m);
         }
+    }
+
+    private async Task<IActionResult> DoiHangNhapAsync(GiaoDichFormModel m, List<YeuCauGiaoDichDto> khach,
+        bool dat, CancellationToken ct)
+    {
+        // Có thể đổi hạng khi chưa nhập khách. Khi xem lại, giữ đầy đủ validation cũ.
+        foreach (var ten in new[] { nameof(m.HoTenHanhKhach), nameof(m.CMND), nameof(m.DienThoai) })
+            ModelState.Remove(ten);
+        if (!ModelState.IsValid || m.DaThu is not null || (dat && m.ThanhToan is not null) ||
+            khach.Any(k => k.HoTenHanhKhach?.Length > 100 || k.CMND?.Length > 12 || k.DienThoai?.Length > 10))
+            throw new DuLieuKhongHopLeException("Thông tin đổi hạng không hợp lệ.");
+
+        var (cu, han) = Kho.BaoGia(m.YDinh, User, dat);
+        if (cu.MaChuyenBay != m.MaChuyenBay || cu.MaHangVe != m.MaHangVe ||
+            string.IsNullOrWhiteSpace(m.MaHangGoiY) || string.Equals(cu.MaHangVe, m.MaHangGoiY, StringComparison.OrdinalIgnoreCase))
+            throw new DuLieuKhongHopLeException("Vui lòng chọn hạng khác trên cùng chuyến bay.");
+
+        m.ChuyenHang = cu with { HangGoiY = [] };
+        m.HanXuat = han;
+        var doc = HttpContext.RequestServices.GetRequiredService<IChonChuyenService>();
+        var kq = await doc.XemAsync(cu.MaChuyenBay, m.MaHangGoiY, dat, ct);
+        if (kq.Chuyen.MaSanBayDi != cu.MaSanBayDi || kq.Chuyen.MaSanBayDen != cu.MaSanBayDen ||
+            kq.Chuyen.NgayGioKhoiHanh != cu.NgayGioKhoiHanh || kq.HanXuat != han)
+            throw new XungDotException("Lịch bay hoặc hạn giữ chỗ đã thay đổi. Vui lòng chọn lại chuyến.");
+
+        if (kq.BaoGia is not { } moi || moi.SoGheTrong < khach.Count)
+        {
+            var hangHienTai = kq.Hang.FirstOrDefault(h => string.Equals(
+                h.Hang.MaHangVe, cu.MaHangVe, StringComparison.OrdinalIgnoreCase));
+            // Chỉ cập nhật chỗ hiển thị. Bước xem lại vẫn so giá với báo giá của biểu mẫu hiện tại.
+            m.ChuyenHang = cu with
+            {
+                SoGhe = hangHienTai?.Tong ?? 0,
+                SoGheTrong = Math.Max(0, hangHienTai?.Trong ?? 0),
+                HangGoiY = kq.GoiYHangKhac(cu.MaHangVe)
+            };
+            throw new XungDotException(kq.DaChon?.LyDo ?? "Hạng vừa chọn không đủ chỗ cho cả nhóm.");
+        }
+
+        m.YDinh = Kho.DoiHangNhap(m.YDinh!, User, dat, moi, kq.HanXuat);
+        m.MaHangVe = moi.MaHangVe;
+        m.ChuyenHang = moi;
+        m.DaDoiHang = true;
+        if (cu.GiaDuKien != moi.GiaDuKien) m.DonGiaCu = cu.GiaDuKien;
+        return View("Index", m);
     }
 
     private static void HienGoiY(GiaoDichFormModel m, ChonHang chon)
