@@ -8,7 +8,11 @@ using Microsoft.Data.SqlClient;
 
 namespace AirlineBooking.DAL.GiaoDich;
 
-public sealed record PhanBo(ChuyenBayDto Chuyen, IReadOnlyList<SucChuaGiaoDich> CacHang);
+public sealed record PhanBo(ChuyenBayDto Chuyen, IReadOnlyList<SucChuaGiaoDich> CacHang)
+{
+    public string? TenSanBayDi { get; init; }
+    public string? TenSanBayDen { get; init; }
+}
 public sealed record HanPhieu(int? Dat, int? Huy);
 
 public interface IPhanBoRepository
@@ -39,8 +43,11 @@ public sealed class PhanBoRepository(IDbSession session) : IPhanBoRepository
                                WHERE v.MaChuyenBay = ct.MaChuyenBay AND v.MaHangVe = ct.MaHangVe)
                             - (SELECT COUNT_BIG(*) FROM PHIEUDATCHO p
                                WHERE p.MaChuyenBay = ct.MaChuyenBay AND p.MaHangVe = ct.MaHangVe
-                                 AND p.TrangThai = @Cho)
+                                 AND p.TrangThai = @Cho),
+                   di.TenSanBay, den.TenSanBay
             FROM CHUYENBAY cb
+            INNER JOIN SANBAY di ON di.MaSanBay = cb.MaSanBayDi
+            INNER JOIN SANBAY den ON den.MaSanBay = cb.MaSanBayDen
             LEFT JOIN CT_HANGVE_CHUYENBAY ct ON ct.MaChuyenBay = cb.MaChuyenBay
             LEFT JOIN HANGVE h ON h.MaHangVe = ct.MaHangVe
             WHERE cb.MaChuyenBay IN ({string.Join(", ", ten)})
@@ -60,7 +67,11 @@ public sealed class PhanBoRepository(IDbSession session) : IPhanBoRepository
             {
                 var hang = cacHang[id] = [];
                 dong = new(new(id, r.GetString(1), r.GetString(2), r.GetDateTime(3), r.GetInt32(4),
-                    r.GetDecimal(5), r.GetBoolean(6)), hang);
+                    r.GetDecimal(5), r.GetBoolean(6)), hang)
+                {
+                    TenSanBayDi = r.GetString(13),
+                    TenSanBayDen = r.GetString(14)
+                };
                 ds.Add(id, dong);
             }
             if (!r.IsDBNull(7))

@@ -1,0 +1,20 @@
+@model IReadOnlyList<AirlineBooking.Common.DTOs.YeuCauGiaoDichDto>
+
+<section class="card card-body mt-2" aria-labelledby="khach-xem-lai">
+    <h2 class="h6" id="khach-xem-lai">Hành khách (@Model.Count)</h2>
+    <table class="table table-sm small align-middle mb-0">
+        <thead>
+            <tr><th scope="col">Họ và tên</th><th scope="col">CMND/CCCD</th><th scope="col">Điện thoại</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var khach in Model)
+            {
+                <tr>
+                    <th scope="row" class="fw-normal text-break">@khach.HoTenHanhKhach</th>
+                    <td class="text-break">@khach.CMND</td>
+                    <td class="text-break">@khach.DienThoai</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

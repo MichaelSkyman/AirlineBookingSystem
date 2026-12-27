@@ -321,6 +321,26 @@ body {
     margin: 0;
   }
 
+  @media (min-width: 1200px) and (max-width: 1599px) {
+    body[data-app-page="TraCuu"] main > .table-responsive > .table-hover {
+      --cell-x: .32rem;
+    }
+
+    body[data-app-page="TraCuu"] main > .table-responsive td:nth-child(5) {
+      min-width: 7.4rem;
+      text-wrap: balance;
+    }
+
+    body[data-app-page="TraCuu"] main > .table-responsive td:is(:nth-child(5), :nth-child(6), :nth-child(7)) {
+      white-space: normal;
+    }
+
+    body[data-app-page="TraCuu"] main .cot-thao-tac .btn-group {
+      display: grid;
+      gap: .25rem;
+    }
+  }
+
   .app-shell main form.card > .row > .d-flex {
     flex-wrap: wrap;
   }

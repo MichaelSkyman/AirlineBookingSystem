@@ -50,7 +50,8 @@ public class BaoCaoController(IBaoCaoService service, IDongHo dongHo) : Controll
         }
         catch (DuLieuKhongHopLeException loi)
         {
-            ModelState.AddModelError(loi.TenTruong ?? string.Empty, loi.Message);
+            ModelState.AddModelError(loi.TenTruong ?? string.Empty,
+                loi.MaQuyDinh is null ? loi.Message : $"{loi.Message} – {loi.MaQuyDinh}");
         }
 
         return View(vm);

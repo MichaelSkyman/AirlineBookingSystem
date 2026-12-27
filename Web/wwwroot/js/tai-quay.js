@@ -2,17 +2,62 @@
     const select = document.getElementById("SoKhach");
     const total = document.getElementById("tong-tien");
     if (select && total) {
+        const form = select.form;
+        const capacity = form.querySelector("[data-tv4-capacity]");
+        const shortageTitle = capacity?.querySelector("[data-tv4-shortage-title]");
+        const shortageDetail = capacity?.querySelector("[data-tv4-shortage-detail]");
+        const offers = capacity?.querySelectorAll("[data-tv4-fare-seats]") ?? [];
+        const help = capacity?.querySelector("[data-tv4-switch-help]");
+        const switchField = form.elements.namedItem("MaHangGoiY");
+        const review = form.querySelector('button[value="xem"]');
+        const money = value => value.toLocaleString("vi-VN") + " VNĐ";
+
+        function updateCapacity(count) {
+            if (!capacity || !shortageTitle || !shortageDetail) return;
+            const seats = Number(capacity.dataset.tv4Capacity);
+            const short = seats < count;
+            capacity.hidden = !short;
+            if (review) review.textContent = short ? "Kiểm tra lại ghế" : "Xem lại giao dịch";
+            if (!short) return;
+            shortageTitle.textContent = `${capacity.dataset.tv4FareName} thiếu ${count - seats} ghế`;
+            shortageDetail.textContent = `Còn ${seats} ghế. Nhóm có ${count} khách.`;
+            let hasOffer = false;
+            for (const offer of offers) {
+                offer.hidden = Number(offer.dataset.tv4FareSeats) < count;
+                if (offer.hidden) continue;
+                hasOffer = true;
+                offer.querySelector("[data-tv4-fare-total]").textContent =
+                    `Tổng cho ${count} khách · ${money(BigInt(offer.dataset.tv4FarePrice) * BigInt(count))}`;
+            }
+            help.textContent = hasOffer
+                ? "Đổi hạng vẫn giữ thông tin khách đã nhập."
+                : "Chưa có hạng khác đủ chỗ. Hãy giảm số khách hoặc tìm chuyến khác.";
+        }
+
         function update() {
             const n = Number(select.value);
             if (!Number.isInteger(n) || n < 1 || n > 5) return;
-            for (const row of select.form.querySelectorAll("[data-khach]")) {
+            for (const row of form.querySelectorAll("[data-khach]")) {
                 row.disabled = row.hidden = Number(row.dataset.khach) > n;
                 for (const field of row.querySelectorAll("input")) field.required = !row.disabled;
             }
-            const tien = (BigInt(total.dataset.gia) * BigInt(n)).toLocaleString("vi-VN") + " VNĐ";
+            const tien = money(BigInt(total.dataset.gia) * BigInt(n));
             total.textContent = tien;
             for (const target of document.querySelectorAll("[data-tv4-total]")) target.textContent = tien;
             for (const target of document.querySelectorAll("[data-tv4-count]")) target.textContent = String(n);
+            for (const target of form.querySelectorAll("[data-tv4-prior-price]"))
+                target.textContent = money(BigInt(target.dataset.tv4PriorPrice) * BigInt(n));
+            updateCapacity(n);
+        }
+        const switchSubmit = form.querySelector('button[value="doi-hang-nhap"]');
+        if (switchField && switchSubmit) {
+            for (const offer of form.querySelectorAll("[data-tv4-switch]")) {
+                offer.addEventListener("click", () => {
+                    switchField.value = offer.dataset.tv4Switch;
+                    switchSubmit.click();
+                    switchField.value = "";
+                });
+            }
         }
         select.addEventListener("change", update);
         window.addEventListener("pageshow", update);
