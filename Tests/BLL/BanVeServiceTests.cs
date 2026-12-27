@@ -34,6 +34,23 @@ public sealed class BanVeServiceTests
     }
 
     [Fact]
+    public async Task LayHangConGhe_ChiDocKhiDuQuyenVaDungMa()
+    {
+        _auth.VaiTro = VaiTro.NhanVienDieuHanh;
+        await Assert.ThrowsAsync<KhongDuQuyenException>(() => _service.LayHangConGheAsync("TV401"));
+        _auth.VaiTro = VaiTro.NhanVienBanVe;
+        await Assert.ThrowsAsync<DuLieuKhongHopLeException>(() => _service.LayHangConGheAsync("TV!"));
+        Assert.Empty(_kho.Luot);
+        await Assert.ThrowsAsync<KhongTimThayException>(() => _service.LayHangConGheAsync("TV401"));
+        _kho.CacHang = new(Cap.ChuyenBay, [Cap.HangVe]);
+        Assert.Equal(Cap.HangVe, Assert.Single(await _service.LayHangConGheAsync("TV401")));
+        _dongHo.BayGio = NgayBay;
+        await Assert.ThrowsAsync<DuLieuKhongHopLeException>(() => _service.LayHangConGheAsync("TV401"));
+        Assert.Equal(0, _phien.SoCommit);
+        Assert.Empty(_nhatKy.Dong);
+    }
+
+    [Fact]
     public async Task XemChuyenHang_HetGheVanHienThi_KhongMoTransactionGhi()
     {
         _kho.SucChua = Cap with { SoGheTrong = 0 };
@@ -331,6 +348,11 @@ public sealed class BanVeServiceTests
         public bool PhieuConKhiKhoa { get; set; } = true;
         public List<string> Luot { get; } = [];
 
+        public ChuyenVaHangConGhe? CacHang { get; set; }
+
+        public Task<ChuyenVaHangConGhe?> DocHangConGheAsync(string maChuyenBay, CancellationToken ct) =>
+            ThaoTac("Đọc hạng", CacHang, coKhoa: false);
+
         public Task<SucChuaGiaoDich?> DocAsync(string maChuyenBay, string maHangVe, CancellationToken ct) =>
             ThaoTac("Đọc cặp", SucChua, coKhoa: false);
 
@@ -340,10 +362,10 @@ public sealed class BanVeServiceTests
         public Task<IReadOnlyList<HangVeConGheDto>> DocHangConGheAsync(
             string maChuyenBay, string maHangVeBoQua, CancellationToken ct)
         {
-            Luot.Add("Đọc hạng còn ghế");
-            return Task.FromResult(HangConGhe);
+            return ThaoTac("Đọc hạng còn ghế", HangConGhe, coKhoa: false);
         }
 
+        public Task<string?> MaVeTheoPhieuAsync(string maPhieuDat, CancellationToken ct = default) => throw new NotSupportedException();
         Task<VeDto?> IVeRepository.LayAsync(string maVe, CancellationToken ct) => ThaoTac("Đọc vé", VeDaLuu, coKhoa: false);
 
         Task<PhieuDatChoDto?> IPhieuDatChoRepository.LayAsync(string maPhieuDat, CancellationToken ct) =>

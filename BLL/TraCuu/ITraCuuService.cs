@@ -14,6 +14,8 @@ public interface ITraCuuService
 
     Task<ChiTietTraCuuDto> LayChiTietAsync(string maChuyenBay, CancellationToken ct = default);
 
+    Task<IReadOnlyList<SanBayDto>> LaySanBayAsync(CancellationToken ct);
+
     Task<BoLocTraCuu> LayBoLocAsync(CancellationToken ct = default);
 
     Task<KetQuaPhanTrang<KetQuaTraCuuChuyenBay>> TraCuuChuyenBayAsync(

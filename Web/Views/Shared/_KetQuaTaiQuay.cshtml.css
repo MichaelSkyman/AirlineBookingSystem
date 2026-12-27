@@ -1,0 +1,27 @@
+/* Chỉ sử dụng cho chứng từ đã có trong kết quả cùng phiên. */
+.tv4-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .9rem;
+    padding: 1rem;
+    border: 1px solid #b3dacc;
+    border-radius: .8rem;
+    background: #f0faf5;
+    color: #075c3a;
+}
+.tv4-result-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: #fff;
+    background: #11724c;
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+.tv4-result-main { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.tv4-result-price { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.tv4-result-price strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }

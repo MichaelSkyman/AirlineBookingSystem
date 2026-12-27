@@ -13,5 +13,5 @@ public sealed class DbFactAttribute : FactAttribute
         }
     }
 
-    public static string ChuoiKetNoi => Environment.GetEnvironmentVariable(TenBien)!;
+
 }

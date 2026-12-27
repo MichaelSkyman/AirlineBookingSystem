@@ -500,7 +500,7 @@ public sealed class QuyDinhService(
         if (ngayDat <= ngayHuy)
         {
             throw new DuLieuKhongHopLeException(
-                "Thời gian chậm nhất đặt vé trước khởi hành phải lớn hơn thời gian hủy phiếu.",
+                "Số ngày đặt trước tối thiểu phải lớn hơn thời gian hủy phiếu.",
                 "BR-6.2",
                 TenThamSo.SoNgayDatVeTruocToiThieu);
         }

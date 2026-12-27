@@ -133,7 +133,8 @@ BEGIN TRY
         THROW 50034, N'Mã giao dịch demo đã nằm trên nhiều cặp chuyến bay và hạng vé.', 1;
 
     SELECT @MaChuyenBay = MaChuyenBay, @MaHangVe = MaHangVe FROM @CapDaCo;
-    DECLARE @HienTai DATETIME2(0) = SYSDATETIME();
+    -- Hiệu lực chuyến dùng giờ Việt Nam hiện tại, độc lập múi giờ máy chạy SQL.
+    DECLARE @HienTai DATETIME2(7) = DATEADD(HOUR, 7, SYSUTCDATETIME());
     DECLARE @SoNgayDatToiThieu INT = (
         SELECT GiaTri FROM dbo.THAMSO WITH (HOLDLOCK) WHERE TenThamSo = 'SoNgayDatVeTruocToiThieu'
     );
@@ -223,7 +224,7 @@ BEGIN TRY
 
     IF @SoVeMoi + @SoPhieuMoi > 0
     BEGIN
-        SET @HienTai = SYSDATETIME();
+        SET @HienTai = DATEADD(HOUR, 7, SYSUTCDATETIME());
         IF @DaXoa = 1 OR @HangVeHoatDong = 0 OR @KhoiHanh <= @HienTai
             THROW 50035, N'Chuyến phải còn hiệu lực và chưa khởi hành, hạng vé phải đang hoạt động.', 1;
 
@@ -252,10 +253,36 @@ BEGIN TRY
         )
             THROW 50037, N'Giá từ chuyến bay và hạng vé ngoài phạm vi GiaTien.', 1;
 
+        -- Fixture lịch sử: giữ nguyên 8 mã cho TV5. Ngày địa phương lấy từ yyyyMMdd
+        -- trong mã, dùng đầu ngày UTC+7. Không sửa thời điểm hoặc giá của dòng cũ.
+        -- Không trộn ngày lịch sử cũ với mã mới, hoặc tạo lại cùng hành khách
+        -- demo dưới mã khác. Bộ cũ đầy đủ vẫn được giữ nguyên để đối chiếu.
+        IF EXISTS (
+            SELECT 1 FROM @GiaoDichDemo AS Demo
+            JOIN dbo.PHIEUDATCHO AS Phieu ON Phieu.MaPhieuDat = Demo.MaPhieuDat
+            WHERE CONVERT(CHAR(8), Phieu.NgayDat, 112) <> SUBSTRING(Demo.MaPhieuDat, 3, 8)
+        ) OR EXISTS (
+            SELECT 1 FROM @GiaoDichDemo AS Demo
+            JOIN dbo.VE AS Ve ON Ve.MaVe = Demo.MaVe
+            WHERE CONVERT(CHAR(8), Ve.NgayBan, 112) <> SUBSTRING(Demo.MaVe, 3, 8)
+        ) OR EXISTS (
+            SELECT 1 FROM @GiaoDichDemo AS Demo
+            JOIN dbo.PHIEUDATCHO AS Phieu ON Phieu.CMND = Demo.CMND AND Phieu.HoTenHanhKhach = Demo.HoTenHanhKhach
+            WHERE Demo.MaPhieuDat IS NOT NULL AND Phieu.MaNguoiDung = @MaNguoiDung
+              AND NOT EXISTS (SELECT 1 FROM dbo.PHIEUDATCHO WHERE MaPhieuDat = Demo.MaPhieuDat)
+        ) OR EXISTS (
+            SELECT 1 FROM @GiaoDichDemo AS Demo
+            JOIN dbo.VE AS Ve ON Ve.CMND = Demo.CMND AND Ve.HoTenHanhKhach = Demo.HoTenHanhKhach
+            WHERE Demo.MaVe IS NOT NULL AND Ve.MaNguoiDung = @MaNguoiDung
+              AND NOT EXISTS (SELECT 1 FROM dbo.VE WHERE MaVe = Demo.MaVe)
+        )
+            THROW 50034, N'Bộ demo chưa đủ và có ngày hoặc mã xung đột. Hãy tạo database demo mới.', 1;
+
         INSERT INTO dbo.PHIEUDATCHO (MaPhieuDat, MaChuyenBay, MaHangVe, HoTenHanhKhach,
                                     CMND, DienThoai, GiaTien, NgayDat, TrangThai, MaNguoiDung)
         SELECT Demo.MaPhieuDat, @MaChuyenBay, @MaHangVe, Demo.HoTenHanhKhach,
-               Demo.CMND, Demo.DienThoai, @GiaMoi, @HienTai, Demo.TrangThai, @MaNguoiDung
+               Demo.CMND, Demo.DienThoai, @GiaMoi,
+               CONVERT(DATETIME2(0), SUBSTRING(Demo.MaPhieuDat, 3, 8), 112), Demo.TrangThai, @MaNguoiDung
         FROM @GiaoDichDemo AS Demo
         WHERE Demo.MaPhieuDat IS NOT NULL AND NOT EXISTS (
             SELECT 1 FROM dbo.PHIEUDATCHO WHERE MaPhieuDat = Demo.MaPhieuDat
@@ -265,7 +292,8 @@ BEGIN TRY
                            CMND, DienThoai, GiaTien, NgayBan, MaNguoiDung)
         SELECT Demo.MaVe, @MaChuyenBay, @MaHangVe, Demo.MaPhieuDat, Demo.HoTenHanhKhach,
                Demo.CMND, Demo.DienThoai, COALESCE(Phieu.GiaTien, @GiaMoi),
-               CASE WHEN Phieu.NgayDat > @HienTai THEN Phieu.NgayDat ELSE @HienTai END, @MaNguoiDung
+               COALESCE(Phieu.NgayDat, CONVERT(DATETIME2(0), SUBSTRING(Demo.MaVe, 3, 8), 112)),
+               @MaNguoiDung
         FROM @GiaoDichDemo AS Demo
         LEFT JOIN dbo.PHIEUDATCHO AS Phieu ON Phieu.MaPhieuDat = Demo.MaPhieuDat
         WHERE Demo.MaVe IS NOT NULL AND NOT EXISTS (

@@ -17,7 +17,7 @@ public static class PhanQuyen
     [
         new("Nhận lịch chuyến bay", NhanLichBay, MaChucNang.NhanLichBay),
         new("Bán vé", BanVeDatVe, MaChucNang.BanVe),
-        new("Ghi nhận đặt vé", BanVeDatVe, MaChucNang.DatVe),
+        new("Đặt trước", BanVeDatVe, MaChucNang.DatVe),
         new("Tra cứu chuyến bay", TraCuu, MaChucNang.TraCuu),
         new("Lập báo cáo", BaoCao, MaChucNang.BaoCao),
         new("Thay đổi quy định", QuyDinh, MaChucNang.QuyDinh),

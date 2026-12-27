@@ -125,6 +125,24 @@ public sealed class DbSession : IDbSession
         }
     }
 
+    // Trong runner thử, cả Web con và BLL đều xác minh trên chính kết nối vừa mở.
+    private static async Task KiemTraDichThuAsync(SqlConnection connection, CancellationToken ct)
+    {
+        var cs = new SqlConnectionStringBuilder(connection.ConnectionString);
+        const string prefix = "AirlineBookingTv4Test_";
+        if (!cs.InitialCatalog.StartsWith(prefix, StringComparison.Ordinal)
+            || !Guid.TryParseExact(cs.InitialCatalog[prefix.Length..], "N", out _)
+            || cs.DataSource != Environment.GetEnvironmentVariable("AIRLINE_TEST_SERVER")
+            || cs.ConnectRetryCount != 0 || cs.Pooling)
+            throw new InvalidOperationException("Từ chối catalog ngoài fixture.");
+        await using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT CONVERT(nvarchar(128),SERVERPROPERTY('ServerName')),DB_NAME(),CONVERT(int,DB_ID()),create_date FROM sys.databases WHERE database_id=DB_ID() AND database_id>4";
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        if (!await r.ReadAsync(ct) || !string.Equals(r.GetString(0), Environment.GetEnvironmentVariable("AIRLINE_TEST_INSTANCE"), StringComparison.OrdinalIgnoreCase)
+            || r.GetString(1) != cs.InitialCatalog || cs.ApplicationName != $"TV4Fixture:{r.GetString(1)}:{r.GetInt32(2)}:{r.GetDateTime(3).Ticks}")
+            throw new InvalidOperationException("Không xác nhận được định danh fixture.");
+    }
+
     private async Task<SqlConnection> GetOpenConnectionAsync(CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -145,7 +163,18 @@ public sealed class DbSession : IDbSession
         }
 
         _connection = new SqlConnection(_connectionString);
-        await _connection.OpenAsync(cancellationToken);
+        try
+        {
+            await _connection.OpenAsync(cancellationToken);
+            if (Environment.GetEnvironmentVariable("AIRLINE_TEST_RUN") != null)
+                await KiemTraDichThuAsync(_connection, cancellationToken);
+        }
+        catch
+        {
+            await _connection.DisposeAsync();
+            _connection = null;
+            throw;
+        }
         return _connection;
     }
 }

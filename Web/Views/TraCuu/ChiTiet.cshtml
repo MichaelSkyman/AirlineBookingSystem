@@ -3,6 +3,7 @@
 @{
     var chiTiet = Model.ChiTiet!;
     var cb = chiTiet.ChuyenBay;
+    Model.CanhBaoHanDat.TryGetValue(cb.MaChuyenBay, out var lyDo);
     ViewData["Title"] = $"Chi tiết chuyến bay {cb.MaChuyenBay}";
 }
 <h1 class="h3">Chuyến bay @cb.MaChuyenBay</h1>
@@ -23,8 +24,10 @@
           <td>
             @if (h.DangHoatDong && Model.ChoPhepBan(h.SoGheTrong, cb.NgayGioKhoiHanh))
             { <a class="btn btn-sm btn-success" asp-controller="BanVe" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@h.MaHangVe">Bán vé</a> }
-            @if (h.DangHoatDong && Model.ChoPhepDat(h.SoGheTrong, cb.NgayGioKhoiHanh))
-            { <a class="btn btn-sm btn-outline-primary" asp-controller="DatVe" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@h.MaHangVe">Đặt vé</a> }
+            @if (h.DangHoatDong && lyDo is null && Model.ChoPhepDat(h.SoGheTrong, cb.NgayGioKhoiHanh))
+            { <a class="btn btn-sm btn-outline-primary" asp-controller="DatVe" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@h.MaHangVe">Đặt trước</a> }
+            else if (h.DangHoatDong && Model.ChoPhepBan(h.SoGheTrong, cb.NgayGioKhoiHanh) && lyDo is not null)
+            { <button type="button" disabled class="btn btn-sm btn-outline-secondary" title="@lyDo">Không thể đặt trước</button> }
           </td>
         }
       </tr>
@@ -32,7 +35,7 @@
     </tbody>
   </table>
 </div>
-<p class="text-muted">Đặt vé trước ngày khởi hành ít nhất @Model.SoNgayDatVeTruoc ngày theo quy định hiện hành.</p>
+<p class="text-muted">Đặt trước ngày khởi hành ít nhất @Model.SoNgayDatVeTruoc ngày theo quy định hiện hành.</p>
 <h2 class="h5">Sân bay trung gian</h2>
 @if (chiTiet.SanBayTrungGian.Count == 0)
 { <p>Chuyến bay không có sân bay trung gian.</p> }

@@ -183,6 +183,11 @@ public sealed class TestCheoGiaoDichTv3Tests
         public SucChuaGiaoDich? Cap { get; set; }
         public PhieuDatChoDto? Phieu { get; set; }
 
+        public Task<ChuyenVaHangConGhe?> DocHangConGheAsync(string maChuyenBay, CancellationToken ct) =>
+            Task.FromResult<ChuyenVaHangConGhe?>(Cap is { } cap && cap.ChuyenBay.MaChuyenBay == maChuyenBay
+                ? new(cap.ChuyenBay, cap.HangVe.TrangThai && cap.SoGheTrong > 0 ? [cap.HangVe] : [])
+                : null);
+
         public Task<SucChuaGiaoDich?> DocAsync(string maChuyenBay, string maHangVe, CancellationToken ct = default) =>
             Task.FromResult(Cap);
 
@@ -193,6 +198,7 @@ public sealed class TestCheoGiaoDichTv3Tests
             string maChuyenBay, string maHangVeBoQua, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<HangVeConGheDto>>([]);
 
+        public Task<string?> MaVeTheoPhieuAsync(string maPhieuDat, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<VeDto?> LayAsync(string maVe, CancellationToken ct = default) =>
             Task.FromResult<VeDto?>(null);
 

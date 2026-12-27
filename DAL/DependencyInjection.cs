@@ -23,6 +23,8 @@ public static class DependencyInjection
         services.AddScoped<IBaoCaoRepository, BaoCaoRepository>();
         services.AddScoped<ISucChuaRepository, SucChuaRepository>();
         services.AddScoped<IVeRepository, VeRepository>();
+        services.AddScoped<ITraChuyenRepository, TraChuyenRepository>();
+        services.AddScoped<IPhanBoRepository, PhanBoRepository>();
         services.AddScoped<IPhieuDatChoRepository, PhieuDatChoRepository>();
         services.AddScoped<IChuyenBayRepository, ChuyenBayRepository>();
         services.AddScoped<IQuyDinhRepository, QuyDinhRepository>();

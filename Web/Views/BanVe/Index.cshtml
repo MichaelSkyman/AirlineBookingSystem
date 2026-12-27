@@ -4,48 +4,53 @@
 }
 
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
-    <h1 class="h3 mb-0">Bán vé trực tiếp</h1>
+    <div class="d-flex align-items-center gap-2">
+        <img class="flex-shrink-0" src="~/img/tv4/ticket.png" asp-append-version="true" width="44" height="44" alt="" aria-hidden="true" />
+        <div>
+            <h1 class="h3 mb-1">Bán vé trực tiếp</h1>
+            <span class="badge rounded-pill bg-primary text-white">Thanh toán tại quầy</span>
+        </div>
+    </div>
     <a asp-action="TraCuuPhieu" class="btn btn-outline-primary">Xuất vé từ phiếu</a>
 </div>
-<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-@if (Model.ChuyenHang is { SoGheTrong: <= 0 } capHet)
+<div asp-validation-summary="All" class="text-danger" role="alert" tabindex="-1" data-tv4-errors></div>
+@{
+    var buocHienTai = Model.ChuyenHang is null ? 1 : Model.XemLai ? 3 : 2;
+}
+<partial name="_TienTrinhGiaoDich" model="buocHienTai" />
+@if (Model.ChuyenHang is null && Model.TimChuyen?.Chon is not null && Model.Khach.Count > 0)
 {
-    <div class="alert alert-warning" role="alert">
-        <strong>Hạng vé đã hết chỗ.</strong>
-        @if (Model.HangVeGoiY.Count > 0)
+    <details class="card card-body mb-3">
+        <summary>Thông tin @Model.Khach.Count khách vừa nhập (chỉ xem)</summary>
+        <p class="small text-muted mt-2">Chưa lưu giao dịch. Nếu chọn hạng gợi ý, hãy xem lại thông tin và xác nhận giá mới.</p>
+        <ol class="mb-0">
+            @foreach (var k in Model.Khach)
+            {
+                <li class="text-break">@k.HoTenHanhKhach · @k.CMND · @k.DienThoai</li>
+            }
+        </ol>
+    </details>
+}
+<div class="row g-3">
+    <div class="@(Model.ChuyenHang is null ? "col-12" : "col-lg-6")">
+        @if (Model.ChuyenHang is not null)
         {
-            <span>Gợi ý hạng vé khác còn ghế trên chuyến @capHet.MaChuyenBay:</span>
-            <ul class="mb-0 mt-1">
-                @foreach (var hang in Model.HangVeGoiY)
-                {
-                    <li>
-                        <a asp-action="Index" asp-route-maChuyenBay="@capHet.MaChuyenBay" asp-route-maHangVe="@hang.MaHangVe">
-                            @hang.TenHangVe (@hang.MaHangVe) — còn @hang.SoGheTrong ghế
-                        </a>
-                    </li>
-                }
-            </ul>
+            <partial name="_TomTatGiaoDich" model="Model" />
+        }
+        else if (Model.TimChuyen is { } tim)
+        {
+            <partial name="@(tim.Chon is null ? "_TimChuyenGiaoDich" : "_HangGiaoDich")" model="tim" />
         }
         else
         {
-            <span>Chuyến bay hiện không còn hạng vé khác trống.</span>
+            <a asp-action="Index" class="btn btn-outline-primary" data-tv4-return-search="@Model.MaChuyenBay">Tìm chuyến</a>
         }
-    </div>
-}
-<div class="row g-3">
-    <div class="col-lg-6">
-        <partial name="_ChonChuyenHang" model="Model" />
     </div>
     @if (Model.ChuyenHang is not null)
     {
         <section class="col-lg-6" aria-labelledby="hanh-khach">
-            <form asp-action="BanTrucTiep" method="post" class="card card-body" autocomplete="off">
-                <h2 id="hanh-khach" class="h5 mb-3">Hành khách</h2>
-                <partial name="_NhapHanhKhach" model="Model" />
-                <div>
-                    <button type="submit" class="btn btn-primary"
-                            disabled="@(Model.ChuyenHang.SoGheTrong <= 0)">Lưu vé</button>
-                </div>
+            <form asp-action="BanTrucTiep" method="post" class="card card-body" autocomplete="off" data-tv4-form="@(Model.XemLai ? "review" : "entry")">
+                <partial name="_TaiQuay" model="Model" />
             </form>
         </section>
     }
@@ -60,5 +65,7 @@
 </form>
 
 @section Scripts {
+    <script src="~/js/tai-quay.js" asp-append-version="true"></script>
+    <script src="~/js/thanh-toan-tai-quay.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
 }

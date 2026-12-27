@@ -1,12 +1,33 @@
 @{
     var loiBieuMau = Context.Response.StatusCode == 400;
+    var doc = Context.Request.Method == "GET" && !loiBieuMau;
     ViewData["Title"] = loiBieuMau ? "Biểu mẫu không hợp lệ" : "Lỗi xử lý giao dịch";
 }
 
 <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+@if (doc)
+{
+    var keys = new[] { "di", "den", "ngay", "maChuyenTim", "trang", "thaoTac", "maChuyenBay", "maHangVe", "maVe", "maPhieuDat" };
+    <p role="alert" class="alert alert-warning">Không tải được dữ liệu. Hãy thử lại sau ít phút.</p>
+    <form method="get" action="@Context.Request.Path" class="mb-3">
+        @foreach (var key in keys)
+        {
+            if (Context.Request.Query.TryGetValue(key, out var value) && value.Count == 1 && value.ToString().Length <= 64)
+            {
+                <input type="hidden" name="@key" value="@value" />
+            }
+        }
+        <button class="btn btn-primary" type="submit">Thử lại</button>
+    </form>
+}
+else
+{
 <p role="alert" class="alert alert-danger">
     @(loiBieuMau
         ? "Phiên biểu mẫu không hợp lệ hoặc đã hết hạn. Hãy mở lại biểu mẫu và thử lại."
         : "Hệ thống gặp lỗi khi xử lý. Hãy kiểm tra chứng từ trước khi thử lại.")
 </p>
+<p>Nếu đã thu tiền, không thu lại. Tra cứu chứng từ và đối soát tại quầy trước khi tiếp tục.</p>
+}
+<small class="d-block mb-3">Mã hỗ trợ @Context.TraceIdentifier</small>
 <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>

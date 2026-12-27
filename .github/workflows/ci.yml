@@ -41,7 +41,15 @@ jobs:
               -U sa -C -I -b -f 65001 -d "$db" -i "/tmp/se104-db/${script#database/}"
           done
       - run: dotnet build --configuration Release
-      - run: dotnet test --configuration Release --no-build --logger "trx;LogFileName=full.trx" --results-directory TestResults/ci
+      - name: Run on fresh fixture databases
+        env:
+          AIRLINE_TEST_SERVER: "localhost,1433"
+          SQL_CONTAINER: ${{ job.services.sqlserver.id }}
+        run: |
+          export AIRLINE_TEST_RUN=$(tr -d '-' </proc/sys/kernel/random/uuid)
+          export AIRLINE_TEST_DB="${AIRLINE_TEST_DB/Database=tempdb/Database=TV4Run_$AIRLINE_TEST_RUN}"
+          export AIRLINE_TEST_INSTANCE=$(docker exec "$SQL_CONTAINER" hostname)
+          dotnet test --configuration Release --no-build --logger "trx;LogFileName=full.trx" --results-directory TestResults/ci
       - name: Lưu kết quả kiểm thử
         if: always()
         uses: actions/upload-artifact@v4

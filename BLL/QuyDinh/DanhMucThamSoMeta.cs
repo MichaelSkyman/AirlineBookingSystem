@@ -19,7 +19,7 @@ public static class DanhMucThamSoMeta
                 "Số nguyên ≥ 1"),
             new(TenThamSo.ThoiGianDungToiDa, "QĐ1", "Thời gian dừng tối đa", "phút",
                 "Số nguyên ≥ thời gian dừng tối thiểu"),
-            new(TenThamSo.SoNgayDatVeTruocToiThieu, "QĐ3", "Thời gian chậm nhất đặt vé trước khởi hành", "ngày",
+            new(TenThamSo.SoNgayDatVeTruocToiThieu, "QĐ3", "Số ngày đặt trước tối thiểu", "ngày",
                 "Số nguyên lớn hơn thời gian hủy phiếu"),
             new(TenThamSo.SoNgayHuyPhieuTruocKhoiHanh, "QĐ3", "Thời gian hủy phiếu đặt trước khởi hành", "ngày",
                 "Số nguyên ≥ 0"),

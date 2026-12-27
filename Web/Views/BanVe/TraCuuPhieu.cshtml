@@ -1,3 +1,4 @@
+@inject AirlineBooking.Web.BaoMat.KhoYDinh Kho
 @using AirlineBooking.Common.Enums
 @model TraCuuPhieuModel
 @{
@@ -6,15 +7,41 @@
 
 <h1 class="h3 mb-3">Xuất vé từ phiếu</h1>
 <partial name="_TimPhieu" model="Model" />
+<p><a asp-controller="DatVe" asp-action="TraCuuPhieu">Tìm phiếu bằng CMND/CCCD hoặc điện thoại</a></p>
 @if (Model.Phieu is { } phieu)
 {
     <partial name="_ThongTinPhieu" model="phieu" />
-    @if (phieu.TrangThai == TrangThaiPhieuDat.DangCho)
+    @if (phieu.TrangThai == TrangThaiPhieuDat.DaXuatVe)
+    {
+        <div class="alert alert-info">Đã xuất vé. Không thu tiền lại.
+            @if (Model.MaVe is string maVe)
+            {
+                <a asp-controller="BanVe" asp-action="ChiTiet" asp-route-maVe="@maVe">Xem và in lại @maVe</a>
+            }
+            else { <span>Cần đối soát với quản lý.</span> }
+        </div>
+    }
+    @if (phieu.TrangThai == TrangThaiPhieuDat.DangCho && ViewData["LichChungTu"] is AirlineBooking.BLL.GiaoDich.LichChungTu { LyDo: null })
     {
         <form asp-action="XuatTuPhieu" method="post" class="mb-3">
+            <input type="hidden" name="DauPhieu" value="@Kho.DauPhieu(User, phieu.MaPhieuDat)" />
+            <p>Nếu đã thu tiền, hãy kiểm tra vé và đối soát trước khi tiếp tục. Không thu lần hai.</p>
             <input type="hidden" name="maPhieuDat" value="@phieu.MaPhieuDat" />
+            <div class="mb-3">
+                <label>Thanh toán tại quầy
+                    <select class="form-select" name="ThanhToan" required>
+                        <option value="">Chọn phương thức</option><option value="CASH">Tiền mặt</option>
+                        <option value="QR">QR · Chuyển khoản</option><option value="POS">POS · Thẻ ngân hàng</option>
+                    </select>
+                </label>
+            </div>
+            <partial name="_ThanhToanTaiQuay" model="@(new ThanhToanTaiQuayModel(phieu.GiaTien, null, phieu.MaPhieuDat))" />
             <button type="submit" class="btn btn-primary">Xuất vé</button>
         </form>
     }
 }
 <a asp-action="Index" class="btn btn-outline-secondary">Bán vé trực tiếp</a>
+
+@section Scripts {
+    <script src="~/js/thanh-toan-tai-quay.js" asp-append-version="true"></script>
+}
