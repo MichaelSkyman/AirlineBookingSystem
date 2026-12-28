@@ -551,3 +551,8 @@ body {
     break-inside: avoid;
   }
 }
+
+/* Khung biểu mẫu nhận focus để dùng phím tắt, không cần viền như ô nhập. */
+main form[tabindex="-1"]:focus {
+    outline: none;
+}

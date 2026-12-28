@@ -1,26 +1,28 @@
 # Test Report toàn nhóm
 
-Người lập: TV5. Ngày chạy: 28/12/2026 (UTC+7). Mã nguồn: `develop` tại `e54155a` ghép thử với nhánh `feature/tv5-hoan-thien` tại `720588e`, chưa merge vào `develop`.
+Người lập: TV5. Ngày chạy: 28/12/2026 (UTC+7). Mã nguồn: `develop` tại `1383b88` ghép với nhánh `feature/tv5-hoan-thien`, gồm phần sửa phím tắt theo review của TV4.
 
 ## 1. Kết luận
 
 | Nội dung | Kết quả |
 |---|---|
-| Test tự động | **475/475 đạt**, 0 lỗi, 0 bỏ qua, 50 giây, gồm test SQL Server và HTTP |
-| Độ phủ tầng BLL | **91,79%** dòng, 82,27% nhánh. Phân công yêu cầu từ 70% |
-| Yêu cầu trong SRS | 66 mã: **62 đạt, 4 đạt một phần** (BR-2.4, BR-2.5, BR-2.7, BR-3.1), 0 không đạt |
+| Test tự động | **480/480 đạt**, 0 lỗi, 0 bỏ qua, 55 giây, gồm test SQL Server và HTTP |
+| Độ phủ tầng BLL | **91,70%** dòng, 82,27% nhánh. Phân công yêu cầu từ 70% |
+| Yêu cầu trong SRS | 66 mã: **65 đạt, 1 đạt một phần** (BR-2.5), 0 không đạt |
 | Tự hủy phiếu lúc 00:00 | Đạt toàn luồng, xem JOB-01 đến JOB-06 |
-| Tải 20 người dùng | Tra cứu lâu nhất 121 ms, lưu vé 86 ms, lưu phiếu 74 ms, 0 hạng vé bị bán vượt ghế |
+| Tải 20 người dùng | Tra cứu lâu nhất 319 ms, lưu vé 255 ms, lưu phiếu 271 ms, 0 hạng vé bị bán vượt ghế |
 | Build Release | 0 lỗi, 1 cảnh báo xUnit2013 tại `Tests/Http/GiaoDichHttpTests.cs:415` |
 
-Cả 4 mã đạt một phần thuộc phần bán vé và đặt trước của TV4, chi tiết ở mục 7.
+BR-2.5 chỉ khác câu thông báo so với SRS. TV4 quyết định giữ câu hiện tại, chi tiết ở mục 7.
 
 ## 2. Môi trường và cách chạy
 
 - Windows 11, .NET SDK 8.0.428, SQL Server 15.0 cục bộ.
 - **Test tự động:** mỗi nhóm test tự tạo DB tên ngẫu nhiên rồi tự xóa. Bộ test của TV4 chỉ cho chạy trên `.\SQLEXPRESS` hoặc `localhost,1433`. Máy này dùng `localhost`, nên lượt chạy dùng một bản sao có thêm `localhost` vào danh sách trong `Tests/DAL/DichThu.cs`. Thay đổi đó không nằm trong mã nộp.
 - **Web:** các DB thử dựng mới bằng script 01–05. Thao tác thật gửi tới web, đọc trang và thông báo trả về. DB demo `AirlineBooking` chỉ được đọc.
-- **Phạm vi chạy lại ngày 28/12:** toàn bộ test tự động, UI-01, UI-02, tải 20 người và các ca web của mục 4.1, 4.2, 4.3, 4.6 trong bảng 66 mã. JOB-02 có thêm lượt chạy bù ngày 28/12. Bằng chứng web của các ca JOB, BM4, BM5 khác, UI-03, PE-2 và thời gian đăng nhập ở PE-3 lấy từ các lượt trước trên `2992e7d` hoặc bản cũ hơn.
+- **Chạy lại trên `1383b88`:** toàn bộ test tự động, UI-01, tải 20 người và ca web của BR-2.4, BR-2.5, BR-2.7, BR-3.1.
+- **Chạy trên `e54155a`:** UI-02 và các ca web còn lại của mục 4.1, 4.2, 4.3, 4.6 trong bảng 66 mã. JOB-02 có thêm lượt chạy bù ngày 28/12 trên DB thử riêng.
+- **Chạy trên `2992e7d` hoặc bản cũ hơn:** bằng chứng web của các ca JOB, BM4, BM5 khác, UI-03, PE-2 và thời gian đăng nhập ở PE-3.
 - **Đạt một phần:** quy tắc chạy đúng nhưng thiếu hoặc khác một yêu cầu cụ thể của SRS.
 
 Lệnh chạy lại toàn bộ test nằm trong `README.md` của repo.
@@ -32,10 +34,10 @@ Lệnh chạy lại toàn bộ test nằm trong `README.md` của repo.
 | Đăng nhập, phân quyền, tài khoản, giới hạn tần suất | TV1 | `DangNhapServiceTests`, `TaiKhoanServiceTests`, `PhanQuyenTests`, `TanSuatTests`, `TaiHeThongTv1HttpTests` | Đạt |
 | Tra cứu, báo cáo | TV2 | `TraCuuServiceTests`, `BaoCaoServiceTests`, `TraCuuBaoCaoHttpTests`, `TraCuuHieuNangSqlTests` | 19/19 mã đạt |
 | Lịch chuyến bay, quy định | TV3 | `ChuyenBayServiceTests`, `QuyDinhServiceTests`, `KhaiThacBayQuyDinhSqlTests` | 23/23 mã đạt |
-| Bán vé, đặt trước | TV4 | `BanVeServiceTests`, `DatVeServiceTests`, `GiaoDichHttpTests`, `GiaoDichTaiTests` | 20/24 mã đạt, 4 đạt một phần. REQ-3.4 và BR-3.4 do TV5 làm |
+| Bán vé, đặt trước | TV4 | `BanVeServiceTests`, `DatVeServiceTests`, `GiaoDichHttpTests`, `GiaoDichTaiTests`, `Issue27HttpTests` | 23/24 mã đạt, 1 đạt một phần. REQ-3.4 và BR-3.4 do TV5 làm |
 | Tự hủy phiếu, giao diện chung | TV5 | `HuyPhieuQuaHanServiceTests`, `HuyPhieuQuaHanSqlTests`, `HuyPhieuQuaHanHttpTests`, `JobHuyPhieuSqlTests` | Đạt |
 
-Độ phủ theo service: `HuyPhieuQuaHanService`, `TaiKhoanService`, `DangNhapService`, `BaoCaoService`, `TimChuyenService` đạt 100%. `TraCuuService` 98,5%, `BanVeService` 97,4%, `ChuyenBayService` 95,1%, `DatVeService` 87,3%, `QuyDinhService` 87,2%. Thấp nhất là `ChonChuyenService` 67,1%.
+Độ phủ theo service: `HuyPhieuQuaHanService`, `TaiKhoanService`, `DangNhapService`, `BaoCaoService`, `TimChuyenService` đạt 100%. `TraCuuService` 98,5%, `BanVeService` 97,4%, `ChuyenBayService` 95,1%, `DatVeService` 87,3%, `QuyDinhService` 87,2%. Thấp nhất là `ChonChuyenService` 62,3%.
 
 ## 4. Ca kiểm thử của TV5
 
@@ -62,13 +64,13 @@ Lệnh chạy lại toàn bộ test nằm trong `README.md` của repo.
 | BM5-04 | BR-5.1 | Kiểm tra đường dẫn báo cáo và URL xuất tệp bằng cả bốn vai trò. | Quản lý được truy cập. Vai trò khác bị từ chối truy cập. | Đạt. Quản lý xem và xuất được. Ba vai trò còn lại nhận 403 ở cả ba đường dẫn. |
 | BM5-05 | BR-5.2 | Chọn kỳ tương lai và kỳ hiện tại theo giờ UTC+7. | Kỳ tương lai bị từ chối. Kỳ hiện tại hiển thị ngày tạm tính. | Đạt. Tháng 01/2027 và năm 2027 báo “Kỳ báo cáo không được ở tương lai. – BR-5.2”. Bốn yêu cầu xuất tệp trả 400. Kỳ hiện tại hiện “Số liệu tạm tính đến 27/12/2026 17:51”. |
 | BM5-06 | REQ-5.4 | Với từng loại báo cáo, xuất PDF, Excel và in thử. Mở tệp, so kỳ, số dòng, tổng doanh thu với màn hình. | Tệp mở được, đúng kỳ và số liệu. Bản in đọc được và ẩn menu. | Đạt. Bốn tệp đúng kỳ, có ghi chú tạm tính. BM5.1 đủ 8 chuyến, tổng 8 vé, 10.170.000 VNĐ. BM5.2 đủ 12 tháng, tổng 9 chuyến, 10.170.000 VNĐ. Bản in được xuất ra PDF từ Edge trên DB `_P4`: BM5.1 đủ 8 chuyến, BM5.2 đủ 12 tháng, có dòng tạm tính, mỗi báo cáo gọn một trang và không còn menu, nút bấm. |
-| UI-01 | SRS 3.1, thông báo và phím tắt | Mở trình duyệt thật, lưu vé, tạo phiếu, đổi quy định, tạo tài khoản bằng bàn phím. | Thông báo ẩn sau 3 giây. Ctrl+S lưu, Esc hủy, Enter sang trường kế tiếp, F1 và F3 giữ nguyên. | Đạt trên bản có phần sửa của TV5. Thông báo ẩn sau khoảng 3,1 giây. BM1, BM2, BM3, QĐ6 đều nhận phím tắt. Ở BM2, Ctrl+S không lưu khi chưa chọn “Đã nhận đủ tiền tại quầy”, và không sang bước xem lại khi hạng vé thiếu ghế. |
+| UI-01 | SRS 3.1, thông báo và phím tắt | Mở trình duyệt thật, lưu vé, tạo phiếu, đổi quy định, tạo tài khoản bằng bàn phím. | Thông báo ẩn sau 3 giây. Ctrl+S lưu, Esc hủy, Enter sang trường kế tiếp, F1 và F3 giữ nguyên. | Đạt trên bản có phần sửa của TV5. Thông báo ẩn sau khoảng 3,1 giây. BM1, BM2, BM3, QĐ6 đều nhận phím tắt. Ở BM2, Ctrl+S không lưu khi chưa chọn “Đã nhận đủ tiền tại quầy”, và không sang bước xem lại khi hạng vé thiếu ghế. Sau review của TV4, đã kiểm thêm trên Edge với bán trực tiếp, đặt trước và xuất vé từ phiếu. Esc đưa số khách, tổng tiền, cảnh báo ghế, lỗi thiếu tiền, hướng dẫn thanh toán và ô xác nhận về trạng thái ban đầu. Ctrl+S và Esc chỉ chạy khi con trỏ ở trong biểu mẫu, nhấn từ menu trái không gửi hay xóa gì. |
 | UI-02 | SRS 3.1, bố cục 1366×768 | Đo 23 màn hình ở ba bề rộng 1366, 1536 và 1920: bảng tràn, nút xuống dòng, trang cuộn ngang. | Không tràn, không có nút xuống dòng. | Đạt trên bản có phần sửa của TV5. 69/69 lượt đo đạt. Bước đổi hạng và xem lại với 5 khách của TV4 đo riêng ở 1366 và 1920, không tràn. |
 | UI-03 | REQ-2.6, REQ-3.3 | Mở bản in của vé và phiếu đặt chỗ. | Đủ thông tin, đúng mã. | Đạt. Bản in vé có hành trình, giờ khởi hành, hành khách và giá. Bản in phiếu có thêm hạn xuất vé. |
 
 ## 5. Đối chiếu 66 mã REQ và BR
 
-Cột “Ca tự động” ghi tên ca trong thư mục `Tests`, tất cả đều đạt trong lượt 475 ca. Mã JOB, CON, BM4, BM5 nằm ở mục 4.
+Cột “Ca tự động” ghi tên ca trong thư mục `Tests`, tất cả đều đạt trong lượt 480 ca. Mã JOB, CON, BM4, BM5 nằm ở mục 4.
 
 ### 4.1 Nhận lịch chuyến bay (TV3)
 
@@ -101,10 +103,10 @@ Cột “Ca tự động” ghi tên ca trong thư mục `Tests`, tất cả đ�
 | BR-2.1 | Còn ghế mới bán, hết ghế thì gợi ý hạng khác | `BanTrucTiep_HetGhe_TraXungDot`, `HetGhe_409_VaChungTuKhongTonTai_404` | VN113/HV1 hết ghế: báo “Hạng vé của chuyến bay đã hết ghế.”, gợi ý Phổ thông còn 4 ghế kèm nút “Chọn hạng này”. Nhóm 5 khách khi hạng Thương gia còn 4 ghế: báo thiếu 1 ghế, bấm “Đổi sang Phổ thông (HV2)” thì giữ nguyên thông tin khách | Đạt |
 | BR-2.2 | Không bán chuyến đã khởi hành | `BanTrucTiep_DaDenGioKhoiHanh_TuChoi`, `BanVe_GiaTriBienThoiDiemKhoiHanh` | VN111 bị chặn ngay khi mở. Chuyến đến giờ bay giữa lúc xem lại và lúc xác nhận: nhận 400, không lưu vé | Đạt |
 | BR-2.3 | Họ tên, CMND, điện thoại | `HoTen_Thieu`, `Cmnd_SaiDinhDang`, `DienThoai_SaiDinhDang`, `HanhKhach_HopDenVaGiaTriBien` | CMND `123` và số `1912345678` nhận 400 | Đạt |
-| BR-2.4 | Trừ ghế và ghi vé trong một giao dịch, báo “Ghế vừa hết, vui lòng chọn hạng khác” | `BanGheCuoi_HaiKetNoi_DungMotVe`, `BanTrucTiep_LoiSauGhiAudit_RollbackCaVeVaNhatKy`, `BanBan_TranhGheCuoi` | Hai người cùng xem lại ghế cuối, một người lưu trước: người sau nhận 409, DB chỉ có thêm 1 vé. Câu hiện ra là “Hạng vé của chuyến bay đã hết ghế. Đối soát tiền và chứng từ với quản lý, không thu lại tiền.” Trang này không gợi ý hạng khác như SRS yêu cầu. | Đạt một phần |
-| BR-2.5 | Phiếu trạng thái 1, giá theo phiếu, không trừ thêm ghế, báo “Phiếu đặt không còn hiệu lực” | `XuatTuPhieu_TrangThaiDaDoiSauDinhVi_TuChoi`, `GiaGiuCho_KhiDonGiaDoi_Bm2VanXuatDungGiaCu` | Xuất lại phiếu trạng thái 2 và 3 đều nhận 409, không phát sinh vé. Câu hiện ra là “Phiếu đặt chỗ không còn ở trạng thái chờ xuất vé.”, khác câu “Phiếu đặt không còn hiệu lực” của SRS. | Đạt một phần |
+| BR-2.4 | Trừ ghế và ghi vé trong một giao dịch, báo “Ghế vừa hết, vui lòng chọn hạng khác” | `BanGheCuoi_HaiKetNoi_DungMotVe`, `BanTrucTiep_LoiSauGhiAudit_RollbackCaVeVaNhatKy`, `BanBan_TranhGheCuoi`, `BanVe_GheCuoiBiLaySauXem_ChiGoiYDeDoiSoat` | Hai người cùng xem lại ghế cuối, một người lưu trước: người sau nhận 409, DB chỉ có thêm 1 vé. Trang báo “Hạng vé của chuyến bay đã hết ghế.”, giữ thông tin khách và gợi ý Phổ thông còn 4 ghế. Vì đã thu tiền nên gợi ý chỉ để tham khảo, nhân viên phải đối soát trước. | Đạt |
+| BR-2.5 | Phiếu trạng thái 1, giá theo phiếu, không trừ thêm ghế, báo “Phiếu đặt không còn hiệu lực” | `XuatTuPhieu_TrangThaiDaDoiSauDinhVi_TuChoi`, `GiaGiuCho_KhiDonGiaDoi_Bm2VanXuatDungGiaCu` | Xuất lại phiếu trạng thái 2 và 3 đều nhận 409, không phát sinh vé. Câu hiện ra là “Phiếu đặt chỗ không còn ở trạng thái chờ xuất vé.”, khác câu “Phiếu đặt không còn hiệu lực” của SRS. TV4 giữ câu này vì nêu rõ lý do phiếu không xuất được vé. | Đạt một phần |
 | BR-2.6 | Mã `VE` + ngày + 5 số, in lại được | `MaVe_DongThoiTrenHaiCap_KhongTrung`, `MaVe_VaNgayLuu_DoiCungNhauQuaNuaDemUtc7`, `LayVe_MaChungTuSaiBien_Tra400` | Hai vé liên tiếp có mã 00001 và 00002 | Đạt |
-| BR-2.7 | 20 lượt/phút/tài khoản, 60 lượt/phút/IP | `TaiKhoan_20LuotDat_Luot21Bi429VaGhiNhatKy`, `Ip_60LuotDat_Luot61Bi429_IpKhacKhongAnhHuong`, `GioiHanTaiKhoan_QuaNguongTra429` | Nhận 429, nhật ký có “Vượt tần suất”. Bước “Xem lại giao dịch” cũng bị tính vào hạn mức tài khoản: trong một phút chỉ lưu được 10 vé, yêu cầu thứ 21 bị chặn. Theo mã nguồn, thao tác đổi hạng cũng gửi tới cùng địa chỉ POST nên bị tính. SRS tính 20 thao tác lưu. | Đạt một phần |
+| BR-2.7 | 20 lượt/phút/tài khoản, 60 lượt/phút/IP | `TaiKhoan_20LuotDat_Luot21Bi429VaGhiNhatKy`, `Ip_60LuotDat_Luot61Bi429_IpKhacKhongAnhHuong`, `GioiHanTaiKhoan_QuaNguongTra429`, `BanVe_XemLaiDoiHang_KhongTruHanMucLuu` | Lưu được đủ 20 vé trong một phút. Bước xem lại đếm riêng, lần thứ 21 nhận 429. | Đạt |
 
 ### 4.3 Đặt vé (TV4, phần tự động hủy của TV5)
 
@@ -115,7 +117,7 @@ Cột “Ca tự động” ghi tên ca trong thư mục `Tests`, tất cả đ�
 | REQ-3.3 | Lưu phiếu, giữ ghế, chốt giá, trả mã phiếu và hạn chót xuất vé | `SucChua_CacFixtureDocLap_DatConBa_HuyLenNam_XuatVanBon` | Phiếu có mã, giá giữ chỗ và dòng “Xuất vé trước 02/01/2027 00:00 (UTC+7)”. Bản in phiếu cũng có dòng này. | Đạt |
 | REQ-3.4 | Tự động hủy lúc 00:00 | `QuetThat_ChoGiaoDichDangKhoaChuyen_HuyThuCongThang`, `JobThat_KhongGhiDuocAudit_RollbackRoiChayBu` | JOB-01 đến JOB-06, CON-02 | Đạt |
 | REQ-3.5 | Hủy theo yêu cầu, tìm theo mã, CMND, điện thoại | `TimPhieuTheoHanhKhach_TheoTungTieuChiVaTheoCap`, `HuyPhieu_GetChiXacNhan_PostHuyVaHuyLapTra409` | Tìm bằng CMND ra đúng phiếu, hủy thành công | Đạt |
-| BR-3.1 | Đặt chậm nhất 1 ngày trước, báo “Chỉ được đặt vé chậm nhất 1 ngày trước ngày khởi hành” | `DatVe_GiaTriBienNuaDemTheoQd3` | VN109 bay trong ngày bị chặn. Hết hạn giữa lúc xem lại và lúc xác nhận: nhận 400, không lưu phiếu. Câu hiện ra là “Đã hết thời hạn đặt trước của chuyến bay.”, khác câu của SRS. | Đạt một phần |
+| BR-3.1 | Đặt chậm nhất 1 ngày trước, báo “Chỉ được đặt vé chậm nhất 1 ngày trước ngày khởi hành” | `DatVe_GiaTriBienNuaDemTheoQd3`, `HetHanDat_HienSoNgayTheoQd3` | VN109 bay trong ngày bị chặn. Hết hạn giữa lúc xem lại và lúc xác nhận: nhận 400, không lưu phiếu. Câu hiện ra là “Chỉ được đặt trước chậm nhất 1 ngày trước ngày khởi hành.”, số ngày lấy từ `THAMSO`. | Đạt |
 | BR-3.2 | Còn ghế mới giữ chỗ, chống tranh chấp | `HaiDatGheCuoi_ChiMotPhieuVaMotAudit`, `BanVaDatGheCuoi_ChiMotChungTuVaMotAudit`, `DatDat_TranhGheCuoi` | Hết ghế thì không mở được biểu mẫu, có gợi ý hạng khác | Đạt |
 | BR-3.3 | Hành khách theo BR-2.3, mã `PD` + ngày + 5 số | `TaoPhieu_HanhKhachSai_KhongKhoaHayGhi`, `MaPhieu_DongThoiTrenHaiCap_KhongTrung` | `PD2026122700001` | Đạt |
 | BR-3.4 | Hủy phiếu trạng thái 1 vào ngày khởi hành, chạy bù, không hoàn ghế hai lần | `QuetThat_AuditLoiThiRollback_SauDoQuetLaiDungMotLan`, `ProcedureHuyThat_GiuKhoaTruoc_XuatKhongTaoVeVaChiTraGheMotLan` | JOB-01 đến JOB-06 | Đạt |
@@ -170,7 +172,7 @@ Cột “Ca tự động” ghi tên ca trong thư mục `Tests`, tất cả đ�
 
 | Mã | Bằng chứng | Trạng thái |
 |---|---|---|
-| PE-1 | 20 người dùng cùng lúc: tra cứu lâu nhất 121 ms (1.416 lượt), lưu vé 86 ms (536 lượt), lưu phiếu 74 ms (533 lượt). 319 lượt bị từ chối ở bước xem lại, chưa lưu gì. `DuTamIndex_TraCuu10000ChuyenDuoi2Giay_VaThuExecutionPlan` đạt với 10.000 chuyến. | Đạt trên máy phát triển |
+| PE-1 | 20 người dùng cùng lúc: tra cứu lâu nhất 319 ms (1.380 lượt), lưu vé 255 ms (537 lượt), lưu phiếu 271 ms (529 lượt). 295 lượt bị từ chối ở bước xem lại, chưa lưu gì. `DuTamIndex_TraCuu10000ChuyenDuoi2Giay_VaThuExecutionPlan` đạt với 10.000 chuyến. | Đạt trên máy phát triển |
 | PE-2 | Xem, xuất PDF, xuất Excel hai loại báo cáo, mỗi loại 5 lượt: lâu nhất 40 ms. Test của TV1 với 20 người: 52 ms. | Đạt với dữ liệu demo |
 | PE-3 | Test tải của TV1 với 10 và 20 người đăng nhập, tra cứu, xem báo cáo đều đạt. Lượt 25 giây của TV5 không có lỗi 5xx. Đăng nhập 20 người cùng lúc mất trung bình 1,45 giây. | Đạt |
 | SA-1 | `ExecuteInTransaction_CoLoiThiRollbackVaGiuLoiGoc`, `HuyPhienKhiChuaCommit_DuLieuKhongDuocLuu` | Đạt |
@@ -188,15 +190,12 @@ Cách đo tải của TV5: 20 phiên trong 25 giây, khoảng một nửa là tr
 
 | Người phụ trách | Mã | Việc cần làm | Vị trí |
 |---|---|---|---|
-| TV4 | BR-2.7 | Không tính bước “Xem lại giao dịch” và đổi hạng vào hạn mức 20 lượt lưu/phút | `Web/Controllers/BanVeController.cs:22`, `DatVeController.cs:23` |
-| TV4 | BR-2.4 | Khi ghế cuối vừa bị bán, gợi ý hạng khác ngay trên trang báo lỗi | Bước xác nhận của BM2 |
-| TV4 | BR-2.5 | Dùng câu “Phiếu đặt không còn hiệu lực” | `BLL/GiaoDich/BanVeService.cs:136` |
-| TV4 | BR-3.1 | Dùng câu của SRS, số ngày lấy từ `THAMSO` | `BLL/GiaoDich/QuyTacGiaoDich.cs`, hàm `KiemTraHanDat` |
+| Cả nhóm | BR-2.5 | TV4 giữ câu “Phiếu đặt chỗ không còn ở trạng thái chờ xuất vé.” Nếu nhóm đồng ý thì sửa câu tương ứng trong SRS | `BLL/GiaoDich/BanVeService.cs:136` |
 | TV1 | Code Freeze | Đưa `develop` lên `main`. `origin/main` vẫn ở `23820a4` | Git |
 | Người giữ máy demo | Thủ tục hủy phiếu | Nếu demo trên máy khác: chạy `04_job_huy_phieu.sql`. Máy TV5 đã sao lưu và chạy ngày 28/12/2026, thủ tục khớp repo, dữ liệu không đổi | `database/README.md` |
 | Cả nhóm | SRS mục 6 | Chuỗi giao diện chưa tách tệp tài nguyên. Cần thống nhất làm hay điều chỉnh SRS | `Web/Views` |
 
-**Chưa xác minh:** kết quả GitHub Actions của bản ghép `e54155a` với `720588e`, bản phát hành trên `main` và việc chạy trên máy mang đi demo.
+**Chưa xác minh:** bản phát hành trên `main` và việc chạy trên máy mang đi demo. Kết quả GitHub Actions xem tại PR 24.
 
 ## 8. Lấy bằng chứng tác vụ 00:00
 

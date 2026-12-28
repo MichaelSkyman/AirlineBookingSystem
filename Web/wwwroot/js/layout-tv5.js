@@ -44,8 +44,30 @@ function layCacTruong(form) {
 }
 
 const giaTriTruong = truong => truong.type === "checkbox" || truong.type === "radio" ? truong.checked : truong.value;
-const giaTriBanDau = new Map(formNhap ? layCacTruong(formNhap).map(truong => [truong, giaTriTruong(truong)]) : []);
+// Gồm cả trường đang ẩn hoặc khóa, vì chúng có thể mở ra sau khi đổi số khách hoặc phương thức thanh toán.
+const giaTriBanDau = new Map(formNhap
+    ? [...formNhap.querySelectorAll("input:not([type='hidden']), select, textarea")].map(truong => [truong, giaTriTruong(truong)])
+    : []);
 const daThayDoi = () => [...giaTriBanDau].some(([truong, giaTri]) => giaTriTruong(truong) !== giaTri);
+
+if (formNhap) {
+    // Bấm vào vùng trống trong biểu mẫu vẫn tính là đang thao tác biểu mẫu.
+    formNhap.tabIndex = -1;
+    // Màn xác nhận chưa có ô nào được chọn. Đặt focus vào khung biểu mẫu, không đặt vào nút lưu.
+    if (formNhap.dataset.tv4Form === "review" && document.activeElement === document.body
+        && !document.querySelector(".validation-summary-errors")) {
+        formNhap.focus({ preventScroll: true });
+    }
+}
+
+// reset() không phát sự kiện change, nên phải báo lại để trang tính lại số khách, tổng tiền, ghế và thanh toán.
+function datLaiBieuMau() {
+    formNhap.reset();
+    for (const truong of formNhap.querySelectorAll("select, [name='ThanhToan']")) {
+        truong.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (!layCacTruong(formNhap).includes(document.activeElement)) formNhap.focus({ preventScroll: true });
+}
 
 document.addEventListener("keydown", event => {
     if (event.defaultPrevented || event.isComposing) return;
@@ -55,15 +77,16 @@ document.addEventListener("keydown", event => {
         return;
     }
     if (!formNhap) return;
+    const trongBieuMau = formNhap.contains(event.target);
 
     if (event.ctrlKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        if (!event.repeat) formNhap.requestSubmit(formNhap.querySelector(nutChinh));
-    } else if (event.key === "Escape") {
+        if (trongBieuMau && !event.repeat) formNhap.requestSubmit(formNhap.querySelector(nutChinh));
+    } else if (event.key === "Escape" && trongBieuMau) {
         if (daThayDoi() && !window.confirm("Hủy nội dung đang nhập?")) return;
         const nutHuy = [...document.querySelectorAll("main a.btn")].find(a => a.textContent.trim() === "Hủy");
         if (nutHuy) nutHuy.click();
-        else formNhap.reset();
+        else datLaiBieuMau();
     } else if (event.key === "Enter" && !event.ctrlKey && !event.shiftKey && !event.altKey) {
         const cacTruong = layCacTruong(formNhap);
         const viTri = cacTruong.indexOf(event.target);
