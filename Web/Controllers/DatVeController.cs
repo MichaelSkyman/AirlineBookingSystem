@@ -20,7 +20,7 @@ public sealed class DatVeController(IDatVeService datVe, IBanVeService banVe) : 
         ChonAsync(loc, doc, datTruoc: true, ct);
 
     [HttpPost("")]
-    [GioiHanTaiKhoan]
+    [GioiHanTaiKhoan(PhamViGioiHanTaiKhoan.TheoBuocGiaoDich)]
     public Task<IActionResult> TaoPhieu([FromForm] GiaoDichFormModel model, CancellationToken ct) =>
         GhiTaiQuayAsync(model, true, async nhom => (await datVe.DatNhomAsync(nhom, ct)).Select(p => p.MaPhieuDat).ToArray(),
             ma => RedirectToAction(nameof(TraCuuPhieu), new { maPhieuDat = ma }), ct);
@@ -30,7 +30,7 @@ public sealed class DatVeController(IDatVeService datVe, IBanVeService banVe) : 
         View(await TimPhieuAsync(datVe, maPhieuDat, ct));
 
     [HttpPost("phieu/tim-hanh-khach")]
-    [GioiHanTaiKhoan]
+    [GioiHanTaiKhoan(PhamViGioiHanTaiKhoan.ChuanBi)]
     public async Task<IActionResult> TimTheoHanhKhach([FromForm] string? cmnd, [FromForm] string? dienThoai, CancellationToken ct)
     {
         var model = new TraCuuPhieuModel(null, null);

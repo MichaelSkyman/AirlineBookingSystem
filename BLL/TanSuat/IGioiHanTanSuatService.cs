@@ -8,4 +8,7 @@ public interface IGioiHanTanSuatService
 
     /// <summary>Thao tác lưu vé hoặc phiếu đặt, tính theo tài khoản.</summary>
     Task KiemTraTaiKhoanAsync(int maNguoiDung, string duongDan, CancellationToken ct = default);
+
+    /// <summary>Bước chuẩn bị và tra cứu qua POST, đếm riêng với thao tác lưu.</summary>
+    Task KiemTraChuanBiTheoTaiKhoanAsync(int maNguoiDung, string duongDan, CancellationToken ct = default);
 }

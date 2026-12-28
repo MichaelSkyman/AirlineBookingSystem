@@ -19,7 +19,7 @@ public sealed class BanVeController(IBanVeService banVe, IDatVeService datVe) : 
         ChonAsync(loc, doc, datTruoc: false, ct);
 
     [HttpPost("")]
-    [GioiHanTaiKhoan]
+    [GioiHanTaiKhoan(PhamViGioiHanTaiKhoan.TheoBuocGiaoDich)]
     public Task<IActionResult> BanTrucTiep([FromForm] GiaoDichFormModel model, CancellationToken ct) =>
         GhiTaiQuayAsync(model, false, async nhom => (await BanVe.BanNhomAsync(nhom, ct)).Select(v => v.MaVe).ToArray(),
             ma => RedirectToAction(nameof(ChiTiet), new { maVe = ma }), ct);

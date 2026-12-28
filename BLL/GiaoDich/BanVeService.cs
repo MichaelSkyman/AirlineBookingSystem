@@ -93,7 +93,7 @@ public sealed class BanVeService(
             QuyTacGiaoDich.KiemTraConGhe(cap, "BR-2.4");
 
             var gia = QuyTacGiaoDich.TinhGiaHienTai(cap.ChuyenBay, cap.HangVe);
-            NhomTaiQuay.DoiChieu(cap, khach.Length, gia, daXem);
+            NhomTaiQuay.DoiChieu(cap, khach.Length, gia, daXem, "BR-2.4");
             var ketQua = new List<VeDto>(khach.Length);
             foreach (var hanhKhach in khach)
             {

@@ -46,10 +46,11 @@ public sealed record NhomTaiQuay(ChuyenHangGiaoDichDto BaoGia, IReadOnlyList<Yeu
         return (moi, null);
     }
 
-    internal static void DoiChieu(SucChuaGiaoDich cap, int soKhach, decimal gia, ChuyenHangGiaoDichDto? daXem)
+    internal static void DoiChieu(SucChuaGiaoDich cap, int soKhach, decimal gia, ChuyenHangGiaoDichDto? daXem,
+        string? maQuyDinhThieuGhe = null)
     {
         if (cap.SoGheTrong < soKhach)
-            throw new XungDotException($"Chỉ còn {cap.SoGheTrong} ghế cho {soKhach} hành khách. Chưa lưu giao dịch.");
+            throw new XungDotException($"Chỉ còn {cap.SoGheTrong} ghế cho {soKhach} hành khách. Chưa lưu giao dịch.", maQuyDinhThieuGhe);
         if (daXem is null) return;
         if (daXem.GiaDuKien != gia)
             throw new XungDotException($"Giá vé đã đổi từ {Common.TienIch.DinhDangHelper.TienVnd(daXem.GiaDuKien)} sang {Common.TienIch.DinhDangHelper.TienVnd(gia)}. Vui lòng xác nhận lại.", "DOI_GIA");

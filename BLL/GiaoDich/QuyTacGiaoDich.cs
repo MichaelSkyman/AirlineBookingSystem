@@ -111,7 +111,8 @@ internal static class QuyTacGiaoDich
         // Tạm tính theo ngày lịch UTC+7 và cho phép đặt khi chênh lệch đúng số ngày tối thiểu.
         if (SoNgayConLai(khoiHanh, thoiDiemUtc7) < soNgayDat.Value)
         {
-            throw new DuLieuKhongHopLeException("Đã hết thời hạn đặt trước của chuyến bay.",
+            throw new DuLieuKhongHopLeException(
+                $"Đã hết thời hạn đặt trước của chuyến bay. Chỉ được đặt trước chậm nhất {soNgayDat.Value} ngày trước ngày khởi hành.",
                 tenTruong: nameof(YeuCauGiaoDichDto.MaChuyenBay));
         }
     }
