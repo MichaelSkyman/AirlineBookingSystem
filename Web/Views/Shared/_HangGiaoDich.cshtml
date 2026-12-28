@@ -10,7 +10,10 @@
 <section class="card card-body" aria-labelledby="chon-hang">
     <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
         <h2 class="h5" id="chon-hang">@cb.MaChuyenBay · @cb.MaSanBayDi → @cb.MaSanBayDen</h2>
-        <a asp-action="Index" data-tv4-return-search="@cb.MaChuyenBay">Đổi chuyến</a>
+        @if (!Model.CanDoiSoatThanhToan)
+        {
+            <a asp-action="Index" data-tv4-return-search="@cb.MaChuyenBay">Đổi chuyến</a>
+        }
     </div>
     <p class="text-muted">Khởi hành @DinhDangHelper.NgayGio(cb.NgayGioKhoiHanh) (UTC+7) · @DinhDangHelper.ThoiGianBay(cb.ThoiGianBay)</p>
     @if (kq.HanXuat is DateTime han)
@@ -45,7 +48,7 @@
                 <section class="mb-3" aria-label="Gợi ý hạng vé còn chỗ">
                     <h4 class="h6 fw-bold mb-2">Gợi ý hạng vé khác còn đủ ghế</h4>
                     <p class="small text-muted mb-2">Cùng chuyến bay · @Model.SoKhachCan hành khách</p>
-                    @if (coKhachPhucHoi)
+                    @if (coKhachPhucHoi && !Model.CanDoiSoatThanhToan)
                     {
                         <form id="doi-hang" asp-action="@(Model.DatTruoc ? "TaoPhieu" : "BanTrucTiep")" method="post" autocomplete="off">
                             <input type="hidden" name="Buoc" value="chon-lai" />
@@ -72,27 +75,35 @@
                                         <dd class="mb-0 fw-bold">@DinhDangHelper.TienVnd(hang.Gia!.Value * Model.SoKhachCan)</dd>
                                     </div>
                                 </dl>
-                                @if (coKhachPhucHoi)
+                                @if (coKhachPhucHoi && !Model.CanDoiSoatThanhToan)
                                 {
                                     <button class="btn btn-primary w-100" type="submit" form="doi-hang" name="MaHangVe" value="@hang.Hang.MaHangVe" aria-label="Chọn hạng @hang.Hang.TenHangVe (@hang.Hang.MaHangVe)">Chọn hạng này</button>
                                 }
-                                else
+                                else if (!Model.CanDoiSoatThanhToan)
                                 {
                                     <a class="btn btn-primary w-100" asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay" asp-route-maHangVe="@hang.Hang.MaHangVe" aria-label="Chọn hạng @hang.Hang.TenHangVe (@hang.Hang.MaHangVe)">Chọn hạng này</a>
                                 }
                             </li>
                         }
                     </ul>
-                    <p class="small text-muted mb-0">@(coKhachPhucHoi ? "Thông tin khách được giữ lại. Hãy xem lại giao dịch và xác nhận giá mới." : "Cần xác nhận lại số khách và giá khi đổi hạng.")</p>
+                    @if (!Model.CanDoiSoatThanhToan)
+                    {
+                        <p class="small text-muted mb-0">@(coKhachPhucHoi ? "Thông tin khách được giữ lại. Hãy xem lại giao dịch và xác nhận giá mới." : "Cần xác nhận lại số khách và giá khi đổi hạng.")</p>
+                    }
                 </section>
             }
             else
             {
-                <p class="small text-muted">Không có hạng vé thay thế đủ điều kiện cho số khách này. Hãy tìm chuyến khác.</p>
+                <p class="small text-muted">Không có hạng vé khác đủ điều kiện cho số khách này.
+                    @(Model.CanDoiSoatThanhToan ? "Hãy tìm chuyến khác sau khi đối soát." : "Hãy tìm chuyến khác.")
+                </p>
             }
         }
         <p class="small text-muted">Giá và số ghế được kiểm tra lại khi lưu.</p>
-        <a asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay">Đổi hạng vé</a>
+        @if (!Model.CanDoiSoatThanhToan)
+        {
+            <a asp-action="Index" asp-route-maChuyenBay="@cb.MaChuyenBay">Đổi hạng vé</a>
+        }
     }
     else
     {

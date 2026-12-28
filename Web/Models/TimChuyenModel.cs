@@ -23,5 +23,6 @@ public sealed class TimChuyenModel(BoLocGiaoDich loc)
     public int SoKhachCan { get; set; } = 1;
     public IReadOnlyList<AirlineBooking.Common.DTOs.YeuCauGiaoDichDto> KhachPhucHoi { get; set; } = [];
     public bool DatTruoc { get; set; }
+    public bool CanDoiSoatThanhToan { get; set; }
     public bool ChiDoc => Loc.ThaoTac == "tat-ca";
 }
