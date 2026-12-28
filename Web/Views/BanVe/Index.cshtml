@@ -18,11 +18,16 @@
     var buocHienTai = Model.ChuyenHang is null ? 1 : Model.XemLai ? 3 : 2;
 }
 <partial name="_TienTrinhGiaoDich" model="buocHienTai" />
-@if (Model.ChuyenHang is null && Model.TimChuyen?.Chon is not null && Model.Khach.Count > 0)
+@if (Model.ChuyenHang is null && Model.TimChuyen is { } timLai &&
+     (timLai.Chon is not null || timLai.CanDoiSoatThanhToan) && Model.Khach.Count > 0)
 {
     <details class="card card-body mb-3">
         <summary>Thông tin @Model.Khach.Count khách vừa nhập (chỉ xem)</summary>
-        <p class="small text-muted mt-2">Chưa lưu giao dịch. Nếu chọn hạng gợi ý, hãy xem lại thông tin và xác nhận giá mới.</p>
+        <p class="small text-muted mt-2">
+            @(timLai.CanDoiSoatThanhToan
+                ? "Chưa lưu giao dịch. Hãy đối soát khoản đã thu trước khi bắt đầu giao dịch mới."
+                : "Chưa lưu giao dịch. Nếu chọn hạng gợi ý, hãy xem lại thông tin và xác nhận giá mới.")
+        </p>
         <ol class="mb-0">
             @foreach (var k in Model.Khach)
             {
@@ -41,11 +46,11 @@
                 <partial name="_KhachXemLai" model="Model.Khach" />
             }
         }
-        else if (Model.TimChuyen is { } tim)
+        else if (Model.TimChuyen is { } tim && (tim.Chon is not null || !tim.CanDoiSoatThanhToan))
         {
             <partial name="@(tim.Chon is null ? "_TimChuyenGiaoDich" : "_HangGiaoDich")" model="tim" />
         }
-        else
+        else if (Model.TimChuyen?.CanDoiSoatThanhToan != true)
         {
             <a asp-action="Index" class="btn btn-outline-primary" data-tv4-return-search="@Model.MaChuyenBay">Tìm chuyến</a>
         }

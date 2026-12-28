@@ -22,6 +22,10 @@ public sealed class GioiHanTanSuatService(
         KiemTraAsync($"tk:{maNguoiDung}", TenThamSo.RateLimitTaiKhoanMoiPhut, "TaiKhoan",
             maNguoiDung.ToString(), duongDan, ct);
 
+    public Task KiemTraChuanBiTheoTaiKhoanAsync(int maNguoiDung, string duongDan, CancellationToken ct = default) =>
+        KiemTraAsync($"tk-chuanbi:{maNguoiDung}", TenThamSo.RateLimitTaiKhoanMoiPhut, "TaiKhoanChuanBi",
+            maNguoiDung.ToString(), duongDan, ct);
+
     private async Task KiemTraAsync(
         string khoa, string tenThamSo, string phamVi, string doiTuongDem, string duongDan, CancellationToken ct)
     {

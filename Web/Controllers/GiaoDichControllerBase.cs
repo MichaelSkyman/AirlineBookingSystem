@@ -1,3 +1,4 @@
+using System.Data.Common;
 using AirlineBooking.Web.BaoMat;
 using AirlineBooking.BLL.GiaoDich;
 using AirlineBooking.Common.DTOs;
@@ -200,6 +201,12 @@ public abstract class GiaoDichControllerBase(IBanVeService banVe) : Controller
                 if (moi == null && lyDo != null) ModelState.AddModelError("", lyDo);
                 BaoLai(m, moi);
             }
+            else if (!dat && m.Buoc == "luu" && m.DaThu == "co" &&
+                     loi.MaQuyDinh == "BR-2.4" && m.ChuyenHang is { } giaDaXem)
+            {
+                m.ChuyenHang = null;
+                await DocGoiYSauTranhGheAsync(m, giaDaXem, ct);
+            }
             else if ((loi.MaHttp != 400 || m.Buoc != "xem") && m.Buoc != "doi-hang-nhap") m.ChuyenHang = null;
             return View("Index",m);
         }
@@ -250,18 +257,41 @@ public abstract class GiaoDichControllerBase(IBanVeService banVe) : Controller
         return View("Index", m);
     }
 
-    private static void HienGoiY(GiaoDichFormModel m, ChonHang chon)
+    private async Task DocGoiYSauTranhGheAsync(GiaoDichFormModel m, ChuyenHangGiaoDichDto giaDaXem, CancellationToken ct)
+    {
+        // Giao dịch đã rollback và biểu mẫu cũ đã đóng. Gợi ý sau khi thu tiền chỉ để tham khảo.
+        HienGoiY(m, null, canDoiSoatThanhToan: true);
+        try
+        {
+            var nhom = new NhomTaiQuay(giaDaXem, m.Khach, m.ThanhToan, m.HanXuat);
+            var (_, _, hienTai) = await DocLaiAsync(nhom, false, ct);
+            if (hienTai?.DaChon is { } hang && hang.Trong >= 0 && hang.Trong < nhom.Khach.Count &&
+                hienTai.Chuyen.MaSanBayDi == giaDaXem.MaSanBayDi && hienTai.Chuyen.MaSanBayDen == giaDaXem.MaSanBayDen &&
+                hienTai.Chuyen.NgayGioKhoiHanh == giaDaXem.NgayGioKhoiHanh)
+                HienGoiY(m, hienTai, canDoiSoatThanhToan: true);
+        }
+        catch (Exception loi) when (loi is DbException or TimeoutException)
+        {
+            // Không che lỗi 409 ban đầu nếu lần đọc bổ sung không thực hiện được.
+            HttpContext.RequestServices.GetRequiredService<ILogger<GiaoDichControllerBase>>().LogWarning(
+                "Không đọc được gợi ý hạng vé sau khi bán vé thiếu ghế. Trace ID {TraceId}. Loại lỗi {LoaiLoi}.",
+                HttpContext.TraceIdentifier, loi.GetType().Name);
+        }
+    }
+
+    private static void HienGoiY(GiaoDichFormModel m, ChonHang? chon, bool canDoiSoatThanhToan = false)
     {
         m.TimChuyen = new TimChuyenModel(new BoLocGiaoDich
         {
-            MaChuyenBay = chon.Chuyen.MaChuyenBay,
-            MaHangVe = chon.DaChon?.Hang.MaHangVe
+            MaChuyenBay = chon?.Chuyen.MaChuyenBay ?? m.MaChuyenBay,
+            MaHangVe = chon?.DaChon?.Hang.MaHangVe ?? m.MaHangVe
         })
         {
             Chon = chon,
             SoKhachCan = m.Khach.Count,
             KhachPhucHoi = m.Khach,
-            DatTruoc = m.DatTruoc
+            DatTruoc = m.DatTruoc,
+            CanDoiSoatThanhToan = canDoiSoatThanhToan
         };
     }
 
