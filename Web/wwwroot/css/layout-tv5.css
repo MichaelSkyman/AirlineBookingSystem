@@ -127,12 +127,13 @@ body {
   }
 
   .app-nav [data-quet-huy-phieu] .btn {
-    padding: .58rem .7rem;
+    padding: .58rem .5rem;
     border-color: #edcbc7;
     background: #fff6f4;
     color: #942c26;
-    font-size: .83rem;
+    font-size: .78rem;
     text-align: left;
+    white-space: nowrap;
   }
 
   .app-nav [data-quet-huy-phieu] .btn:hover {
@@ -204,8 +205,21 @@ body {
     font-weight: 750;
   }
 
-  .app-shell main a.btn:is(:hover, :focus-visible) {
+  .app-shell main a.btn:is(:hover, :focus-visible),
+  .app-shell main td > a:not(.btn) {
     text-decoration: none;
+  }
+
+  .app-shell main td > a:not(.btn) {
+    font-weight: 700;
+  }
+
+  .app-shell main .btn {
+    white-space: nowrap;
+  }
+
+  .app-shell main .validation-summary-valid {
+    display: none;
   }
 
   .app-shell main .btn-primary {
@@ -273,13 +287,13 @@ body {
   }
 
   body[data-app-page="ChuyenBay"] main > .table-responsive .table-hover td:not(:nth-child(2), :nth-child(3)),
-  body[data-app-page="TraCuu"] main > .table-responsive td:not(:nth-child(3), :nth-child(4), [colspan]),
+  body[data-app-page="TraCuu"] main > .table-responsive > .table-hover td:not(:nth-child(4), :nth-child(5), [colspan]),
   body[data-app-page="BaoCao"] main > .table-responsive td.text-end {
     white-space: nowrap;
   }
 
   body[data-app-page="ChuyenBay"] main > .table-responsive .table-hover td:is(:nth-child(2), :nth-child(3)),
-  body[data-app-page="TraCuu"] main > .table-responsive td:is(:nth-child(3), :nth-child(4)) {
+  body[data-app-page="TraCuu"] main > .table-responsive > .table-hover td:is(:nth-child(4), :nth-child(5)) {
     min-width: 7.4rem;
     text-wrap: balance;
   }
@@ -298,6 +312,9 @@ body {
 
   .app-shell main .cot-thao-tac .btn-group {
     gap: .35rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 9.5rem;
   }
 
   .app-shell main .cot-thao-tac .btn-group > .btn {
@@ -406,8 +423,8 @@ body {
 
   /* BM5: leave room for the full report title and keep export controls together. */
   body[data-app-page="BaoCao"] main > form.card > .row > :first-child {
-    flex: 1 1 21rem;
-    min-width: min(100%, 20rem);
+    flex: 1 1 18rem;
+    min-width: min(100%, 18rem);
   }
 
   body[data-app-page="BaoCao"] main > form.card > .row > :has(> :is(#thang, #nam)) {
@@ -415,7 +432,7 @@ body {
   }
 
   body[data-app-page="BaoCao"] main > form.card > .row > .d-flex {
-    flex: 1 1 24rem;
+    flex: 1 1 25rem;
     gap: .5rem;
   }
 
@@ -474,6 +491,7 @@ body {
   }
 
   #thong-bao {
+    top: 4.2rem !important;
     z-index: 1080;
     max-width: min(30rem, calc(100vw - 2rem));
     box-shadow: 0 .3rem 1rem #142d4e26;
@@ -532,4 +550,9 @@ body {
   .app-shell main tr {
     break-inside: avoid;
   }
+}
+
+/* Khung biểu mẫu nhận focus để dùng phím tắt, không cần viền như ô nhập. */
+main form[tabindex="-1"]:focus {
+    outline: none;
 }
